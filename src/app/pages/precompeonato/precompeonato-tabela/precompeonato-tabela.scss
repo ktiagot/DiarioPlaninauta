@@ -197,3 +197,46 @@
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.55);
 }
+
+.precompeonato-tabela__row--playoff {
+  .mat-mdc-cell {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  &:hover .mat-mdc-cell {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.precompeonato-tabela__zonas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.precompeonato-tabela__zona {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+
+  &--final {
+    background: rgba(212, 160, 23, 0.6);
+  }
+  &--semi {
+    background: color-mix(in srgb, var(--sys-color-primary) 45%, transparent);
+  }
+  &--playoff {
+    background: rgba(255, 255, 255, 0.25);
+  }
+}

@@ -9,6 +9,11 @@ import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 
 import { JogadorInscrito } from '../../../core/inscricoes/inscricoes.models';
 import { CampeonatoOpcao, RankingService } from '../../../core/ranking/ranking.service';
+import {
+  CLASSIF_PLAYOFF_ATE,
+  CLASSIF_SEMIFINAL_ATE,
+  zonaClassificacao,
+} from './classificacao.constants';
 
 // Valores especiais do seletor de campeonato.
 const FILTRO_ATUAL = 'atual';
@@ -33,6 +38,10 @@ export class PrecompeonatoTabelaComponent implements OnInit {
   private readonly rankingService = inject(RankingService);
 
   protected readonly faMagnifyingGlass = faMagnifyingGlass;
+  protected readonly SEMIFINAL_ATE = CLASSIF_SEMIFINAL_ATE;
+  protected readonly PLAYOFF_ATE = CLASSIF_PLAYOFF_ATE;
+  /** Zonas de mata-mata só valem para o campeonato atual. */
+  protected readonly mostrarZonas = computed(() => this.filtroCampeonato() === FILTRO_ATUAL);
   protected readonly searchQuery = signal('');
 
   protected readonly FILTRO_ATUAL = FILTRO_ATUAL;
@@ -104,10 +113,11 @@ export class PrecompeonatoTabelaComponent implements OnInit {
   }
 
   protected rowHighlightClass(jogador: JogadorInscrito): string {
-    if (jogador.ranking === 1) return 'precompeonato-tabela__row--primeiro';
-    if (jogador.ranking >= 2 && jogador.ranking <= 13) {
-      return 'precompeonato-tabela__row--secundario';
-    }
+    if (!this.mostrarZonas()) return '';
+    const zona = zonaClassificacao(jogador.ranking);
+    if (zona === 'final') return 'precompeonato-tabela__row--primeiro';
+    if (zona === 'semifinal') return 'precompeonato-tabela__row--secundario';
+    if (zona === 'playoff') return 'precompeonato-tabela__row--playoff';
     return '';
   }
 

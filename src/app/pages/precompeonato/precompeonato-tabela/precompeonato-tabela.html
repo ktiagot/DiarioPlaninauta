@@ -12,6 +12,13 @@
       Desempate: pontos, eliminações, PC e OPC. PC = pontos de cada rodada x peso da rodada;
       OPC = soma do PC dos oponentes enfrentados.
     </p>
+    @if (mostrarZonas()) {
+      <ul class="precompeonato-tabela__zonas" aria-label="Zonas de classificação">
+        <li><span class="precompeonato-tabela__zona precompeonato-tabela__zona--final"></span>1º: direto na final</li>
+        <li><span class="precompeonato-tabela__zona precompeonato-tabela__zona--semi"></span>2º ao {{ SEMIFINAL_ATE }}º: semifinais</li>
+        <li><span class="precompeonato-tabela__zona precompeonato-tabela__zona--playoff"></span>{{ SEMIFINAL_ATE + 1 }}º ao {{ PLAYOFF_ATE }}º: playoffs</li>
+      </ul>
+    }
   </header>
 
   <div class="precompeonato-tabela__filtros">
