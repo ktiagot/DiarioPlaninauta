@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { FaseRodada, Prisma } from '@prisma/client';
 
 export const PONTOS_VITORIA = 3;
 export const PONTOS_SEGUNDO = 1;
@@ -154,7 +154,8 @@ async function buscarMesasFinalizadas(
   campeonatoId: string,
 ): Promise<MesaParaRanking[]> {
   const mesas = await client.mesaTorneio.findMany({
-    where: { rodada: { campeonatoId, finalizada: true } },
+    // Só rodadas suíças contam para a classificação (mata-mata não soma pontos).
+    where: { rodada: { campeonatoId, finalizada: true, fase: FaseRodada.SUICA } },
     select: {
       empate: true,
       empatadosInscricaoIds: true,

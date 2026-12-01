@@ -30,6 +30,9 @@ export class MesasComponent implements OnInit {
   protected readonly numeroSelecionado = signal<number | null>(null);
   protected readonly carregandoRodada = signal(false);
 
+  /** Rodada suíça soma pontos; fases do mata-mata não. */
+  protected readonly ehSuica = computed(() => (this.rodada()?.fase ?? 'SUICA') === 'SUICA');
+
   protected readonly podeFinalizar = computed(() => {
     const rodada = this.rodada();
     if (!rodada || !this.session.isAdmin() || rodada.finalizada) return false;
@@ -114,7 +117,9 @@ export class MesasComponent implements OnInit {
     if (!rodada || !this.podeFinalizar() || this.finalizando()) return;
 
     const ok = window.confirm(
-      'Finalizar a rodada? Os pontos serão somados na classificação e os resultados ficarão travados.',
+      this.ehSuica()
+        ? 'Finalizar a rodada? Os pontos serão somados na classificação e os resultados ficarão travados.'
+        : 'Finalizar esta fase do mata-mata? Os resultados ficarão travados e a próxima fase poderá ser gerada no admin.',
     );
     if (!ok) return;
 

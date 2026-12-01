@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { FaseRodada } from '@prisma/client';
 
 export class RodadaAtualJogadorDto {
   @ApiProperty()
@@ -30,6 +31,9 @@ export class RodadaAtualJogadorDto {
 
   @ApiProperty()
   kills: number;
+
+  @ApiProperty({ description: 'Mata-mata: cabeça de chave (começa jogando).' })
+  cabecaChave: boolean;
 }
 
 export class RodadaAtualMesaDto {
@@ -72,6 +76,12 @@ export class RodadaAtualDto {
 
   @ApiProperty()
   numero: number;
+
+  @ApiProperty({ enum: FaseRodada })
+  fase: FaseRodada;
+
+  @ApiProperty({ example: 'Rodada 3' })
+  titulo: string;
 
   @ApiProperty()
   dataRodada: string;

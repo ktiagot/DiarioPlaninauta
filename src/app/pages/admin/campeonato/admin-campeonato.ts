@@ -22,6 +22,7 @@ import { AdminCampeonatosComponent } from './admin-campeonatos';
 import { AdminPreconsComponent } from './admin-precons';
 import { MesaCardComponent } from '../../mesas/mesa-card/mesa-card';
 import { AdminGerenciarComponent } from './admin-gerenciar';
+import { ChaveMataMataComponent } from '../../precompeonato/chave-mata-mata/chave-mata-mata';
 import { AdminInscritoEditarComponent } from './admin-inscrito-editar';
 
 @Component({
@@ -40,6 +41,7 @@ import { AdminInscritoEditarComponent } from './admin-inscrito-editar';
     MesaCardComponent,
     AdminGerenciarComponent,
     AdminInscritoEditarComponent,
+    ChaveMataMataComponent,
   ],
   templateUrl: './admin-campeonato.html',
   styleUrl: './admin-campeonato.scss',

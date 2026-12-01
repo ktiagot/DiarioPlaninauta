@@ -30,7 +30,7 @@
             [class.gerenciar-rodadas__item--ativa]="selecionadaId() === r.id"
             (click)="selecionar(r)"
           >
-            <strong>Rodada {{ r.numero }}</strong>
+            <strong>{{ r.titulo ?? 'Rodada ' + r.numero }}</strong>
             <span>{{ formatDate(r.dataRodada) }}</span>
             <span class="gerenciar-rodadas__status">{{ statusLabel(r.status) }}</span>
           </button>
@@ -43,7 +43,7 @@
     <div class="admin-page__loading"><mat-spinner diameter="28" /></div>
   } @else if (detalhe(); as rodada) {
     <div class="admin-section">
-      <h4>Rodada {{ rodada.numero }}</h4>
+      <h4>{{ rodada.titulo ?? 'Rodada ' + rodada.numero }}</h4>
 
       @if (somenteLeitura()) {
         <div class="gerenciar-aviso">

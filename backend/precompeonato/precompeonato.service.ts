@@ -6,7 +6,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { Campeonato, CampeonatoStatus } from '@prisma/client';
+import { Campeonato, CampeonatoStatus, FaseRodada } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { PreconsService } from '../precons/precons.service';
 import {
@@ -796,10 +796,10 @@ export class PrecompeonatoService {
     return campeonato;
   }
 
-  /** Rodada aberta para check-in (sem mesas sorteadas). */
+  /** Rodada suíça aberta para check-in (sem mesas sorteadas). */
   private async findRodadaCheckIn(campeonatoId: string) {
     const rodadas = await this.prisma.rodada.findMany({
-      where: { campeonatoId, finalizada: false },
+      where: { campeonatoId, finalizada: false, fase: FaseRodada.SUICA },
       orderBy: { numero: 'asc' },
       include: { _count: { select: { mesas: true } } },
     });

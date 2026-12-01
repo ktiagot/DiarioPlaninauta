@@ -211,7 +211,7 @@
             @for (rodada of rodadas(); track rodada.id) {
               <div class="rodada-historico">
                 <div class="rodada-historico__header">
-                  <strong>Rodada {{ rodada.numero }}</strong>
+                  <strong>{{ rodada.titulo ?? 'Rodada ' + rodada.numero }}</strong>
                   <span>{{ formatDate(rodada.dataRodada) }}</span>
                   <span [class]="statusBadgeClass(rodada.status)">{{ statusLabel(rodada.status) }}</span>
                   @if (rodada.totalCheckIns > 0) {
@@ -263,7 +263,7 @@
         } @else {
           <div class="resultados-header">
             <div>
-              <h3>Rodada {{ rodadaAtual()!.numero }}</h3>
+              <h3>{{ rodadaAtual()!.titulo ?? 'Rodada ' + rodadaAtual()!.numero }}</h3>
               <p class="admin-section__info">
                 @if (rodadaAtual()!.dataRodada) {
                   {{ formatDate(rodadaAtual()!.dataRodada) }} ·
@@ -353,6 +353,14 @@
       <div class="admin-tab-content">
         <app-admin-gerenciar (alterado)="recarregarListas()" />
       </div>
+    </mat-tab>
+
+    <mat-tab label="Mata-mata">
+      <ng-template matTabContent>
+        <div class="admin-tab-content">
+          <app-chave-mata-mata [admin]="true" (alterado)="recarregarListas()" />
+        </div>
+      </ng-template>
     </mat-tab>
 
     <mat-tab label="Inscritos">

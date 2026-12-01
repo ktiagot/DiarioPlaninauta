@@ -48,6 +48,7 @@ describe('GestaoService', () => {
     id: 'r-1',
     campeonatoId: 'camp-1',
     numero: 1,
+    fase: 'SUICA',
     finalizada: false,
     ...over,
   });

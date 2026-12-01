@@ -618,3 +618,16 @@
   font-weight: 600;
   color: var(--sys-color-primary);
 }
+
+.mesa-jogador__cabeca {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sys-color-primary) 22%, transparent);
+  color: var(--sys-color-primary);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  vertical-align: middle;
+}

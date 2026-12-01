@@ -1,4 +1,4 @@
-﻿import { Test, TestingModule } from '@nestjs/testing';
+import { Test, TestingModule } from '@nestjs/testing';
 import {
   ConflictException,
   ForbiddenException,
@@ -361,6 +361,7 @@ describe('SorteioService', () => {
     id: 'r-1',
     campeonatoId: 'camp-1',
     numero,
+    fase: 'SUICA',
     finalizada: false,
     mesas: [
       {
@@ -401,7 +402,7 @@ describe('SorteioService', () => {
 
   it('admin corrige resultado de rodada finalizada e o ranking é recalculado', async () => {
     prisma.mesaTorneio.findUnique.mockResolvedValue(
-      mesaBase({ validada: true, rodada: { id: 'r-1', campeonatoId: 'camp-1', numero: 1, dataRodada: new Date('2026-08-26T12:00:00.000Z'), ativa: false, finalizada: true } }),
+      mesaBase({ validada: true, rodada: { id: 'r-1', campeonatoId: 'camp-1', numero: 1, fase: 'SUICA', dataRodada: new Date('2026-08-26T12:00:00.000Z'), ativa: false, finalizada: true } }),
     );
     stubGetRodadaAtual(true);
 
@@ -412,7 +413,7 @@ describe('SorteioService', () => {
 
   it('jogador não edita resultado de rodada finalizada', async () => {
     prisma.mesaTorneio.findUnique.mockResolvedValue(
-      mesaBase({ rodada: { id: 'r-1', campeonatoId: 'camp-1', numero: 1, dataRodada: new Date('2026-08-26T12:00:00.000Z'), ativa: false, finalizada: true } }),
+      mesaBase({ rodada: { id: 'r-1', campeonatoId: 'camp-1', numero: 1, fase: 'SUICA', dataRodada: new Date('2026-08-26T12:00:00.000Z'), ativa: false, finalizada: true } }),
     );
 
     await expect(

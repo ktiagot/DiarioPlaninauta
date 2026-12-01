@@ -11,16 +11,19 @@ import { GruposController } from './grupos.controller';
 import { GruposService } from './grupos.service';
 import { GestaoController } from './gestao.controller';
 import { GestaoService } from './gestao.service';
+import { MataMataController } from './mata-mata/mata-mata.controller';
+import { MataMataService } from './mata-mata/mata-mata.service';
 
 @Module({
   imports: [PrismaModule, AuthModule, PreconsModule],
-  controllers: [PrecompeonatoController, GruposController, GestaoController],
+  controllers: [PrecompeonatoController, GruposController, GestaoController, MataMataController],
   providers: [
     PrecompeonatoService,
     SorteioService,
     CampeonatoAdminService,
     GruposService,
     GestaoService,
+    MataMataService,
     BannerStorage,
   ],
   exports: [SorteioService],

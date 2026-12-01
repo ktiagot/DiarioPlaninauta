@@ -45,6 +45,7 @@ function mapJogadorAtual(j: MesaJogadorAtualApi): MesaJogador {
     posicaoFinal: j.posicaoFinal ?? undefined,
 
     kills: j.kills,
+    cabecaChave: j.cabecaChave === true,
 
   };
 
@@ -87,6 +88,8 @@ export function mapRodadaAtual(r: RodadaAtualApi): Rodada {
     id: r.id,
 
     numero: r.numero,
+    fase: r.fase,
+    titulo: r.titulo,
 
     dataRodada: r.dataRodada,
 

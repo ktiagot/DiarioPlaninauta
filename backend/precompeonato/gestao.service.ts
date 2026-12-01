@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Campeonato, Prisma } from '@prisma/client';
+import { Campeonato, FaseRodada, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { PreconsService } from '../precons/precons.service';
 import { RodadaAtualDto } from './dto/rodada-atual.dto';
@@ -95,7 +95,7 @@ export class GestaoService {
         where: { id: rodadaId },
         data: { finalizada: false, ativa: true },
       });
-      await recalcularRanking(tx, campeonato.id);
+      if (rodada.fase === FaseRodada.SUICA) await recalcularRanking(tx, campeonato.id);
     });
 
     return this.sorteioService.getRodadaDetalhe(rodadaId);
@@ -217,7 +217,7 @@ export class GestaoService {
           validadaEm: null,
         },
       });
-      if (mesa.rodada.finalizada) {
+      if (mesa.rodada.finalizada && mesa.rodada.fase === FaseRodada.SUICA) {
         await recalcularRanking(tx, campeonato.id);
       }
     });

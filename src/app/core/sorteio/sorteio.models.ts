@@ -78,6 +78,8 @@ export interface RodadaListMesa {
 export interface RodadaListItem {
   id: string;
   numero: number;
+  fase?: import('../rodadas/rodadas.models').FaseRodada;
+  titulo?: string;
   dataRodada: string;
   status: 'CHECK_IN' | 'EM_ANDAMENTO' | 'FINALIZADA';
   totalCheckIns: number;

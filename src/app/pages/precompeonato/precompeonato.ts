@@ -1,4 +1,4 @@
-﻿import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -31,9 +31,10 @@ import { SorteioService } from '../../core/sorteio/sorteio.service';
 import { MesasComponent } from '../mesas/mesas';
 import { InscricaoFormComponent } from './inscricao-form/inscricao-form';
 import { JogadorCardComponent } from './jogador-card/jogador-card';
+import { ChaveMataMataComponent } from './chave-mata-mata/chave-mata-mata';
 import { PrecompeonatoTabelaComponent } from './precompeonato-tabela/precompeonato-tabela';
 
-type PrecompeonatoViewMode = 'jogadores' | 'mesas' | 'tabela';
+type PrecompeonatoViewMode = 'jogadores' | 'mesas' | 'tabela' | 'chave';
 
 interface CampeonatoAtual {
   id: string;
@@ -60,6 +61,7 @@ interface CampeonatoAtual {
     InscricaoFormComponent,
     MesasComponent,
     PrecompeonatoTabelaComponent,
+    ChaveMataMataComponent,
   ],
   templateUrl: './precompeonato.html',
   styleUrl: './precompeonato.scss',
@@ -104,9 +106,10 @@ export class PrecompeonatoComponent implements OnInit {
   protected readonly avisoProximaRodada = computed(() => {
     const p = this.proximaRodada();
     if (!p) return null;
-    if (p.diasRestantes === 0) return `A rodada ${p.numero} é hoje!`;
-    if (p.diasRestantes === 1) return `A rodada ${p.numero} é amanhã.`;
-    return `A rodada ${p.numero} começa em ${p.diasRestantes} dias.`;
+    const nome = p.titulo ?? `Rodada ${p.numero}`;
+    if (p.diasRestantes === 0) return `${nome}: é hoje!`;
+    if (p.diasRestantes === 1) return `${nome}: amanhã.`;
+    return `${nome}: começa em ${p.diasRestantes} dias.`;
   });
 
   protected readonly isAdmin = computed(() => {
@@ -215,6 +218,10 @@ export class PrecompeonatoComponent implements OnInit {
 
   protected toggleMesasView(): void {
     this.viewMode.update((mode) => (mode === 'mesas' ? 'jogadores' : 'mesas'));
+  }
+
+  protected toggleChaveView(): void {
+    this.viewMode.update((mode) => (mode === 'chave' ? 'jogadores' : 'chave'));
   }
 
   protected toggleTabelaView(): void {

@@ -4,7 +4,7 @@
     <div class="notif-rodada glass-card">
       <mat-icon class="notif-icon">notifications_active</mat-icon>
       <div>
-        <strong class="text-orange-400">Rodada {{ rodadaAtiva()!.numero }} em andamento!</strong>
+        <strong class="text-orange-400">{{ rodadaAtiva()!.titulo ?? 'Rodada ' + rodadaAtiva()!.numero }} em andamento!</strong>
         <p class="text-sm text-white/60">Confira sua mesa e registre o resultado.</p>
       </div>
     </div>
@@ -44,6 +44,11 @@
       <button mat-stroked-button color="primary" type="button" (click)="toggleTabelaView()">
         <fa-icon [icon]="ctaTabelaIcon()" class="precompeonato-hero__cta-icon" />
         {{ ctaTabelaLabel() }}
+      </button>
+
+      <button mat-stroked-button color="primary" type="button" (click)="toggleChaveView()">
+        <mat-icon class="precompeonato-hero__cta-icon">account_tree</mat-icon>
+        {{ viewMode() === 'chave' ? 'Ver Planeswalkers' : 'Ver chave do mata-mata' }}
       </button>
 
       @if (inscricoesAbertas() && !jaInscrito()) {
@@ -113,6 +118,14 @@
   @if (viewMode() === 'mesas') {
     @defer (on immediate) {
       <app-mesas />
+    } @placeholder {
+      <div class="flex flex-1 items-center justify-center py-24">
+        <mat-spinner diameter="48" />
+      </div>
+    }
+  } @else if (viewMode() === 'chave') {
+    @defer (on immediate) {
+      <app-chave-mata-mata />
     } @placeholder {
       <div class="flex flex-1 items-center justify-center py-24">
         <mat-spinner diameter="48" />

@@ -289,10 +289,20 @@ model AjustePontos {
   @@map("ajustes_pontos")
 }
 
+/// Fase da rodada: suíça (conta pontos) ou mata-mata (não conta para a classificação).
+enum FaseRodada {
+  SUICA
+  REPESCAGEM
+  CONSOLACAO
+  SEMIFINAL
+  FINAL
+}
+
 model Rodada {
   id           String   @id @default(uuid())
   campeonatoId String
   numero       Int
+  fase         FaseRodada @default(SUICA)
   ativa        Boolean  @default(false)
   finalizada   Boolean  @default(false)
   dataRodada   DateTime @db.Date
@@ -306,6 +316,7 @@ model Rodada {
 
   @@unique([campeonatoId, numero])
   @@index([campeonatoId])
+  @@index([campeonatoId, fase])
   @@map("rodadas")
 }
 
@@ -351,6 +362,8 @@ model MesaTorneioJogador {
   inscricaoId  String
   posicaoFinal Int?
   kills        Int    @default(0)
+  /// Mata-mata: cabeça de chave começa jogando.
+  cabecaChave  Boolean @default(false)
 
   mesa      MesaTorneio @relation(fields: [mesaId], references: [id], onDelete: Cascade)
   inscricao Inscricao   @relation(fields: [inscricaoId], references: [id], onDelete: Restrict)

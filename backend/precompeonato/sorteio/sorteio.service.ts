@@ -6,7 +6,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { Campeonato, CampeonatoStatus, Prisma, Rodada } from '@prisma/client';
+import { Campeonato, CampeonatoStatus, FaseRodada, Prisma, Rodada } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { hojeRangeUtc } from '../../common/date-range.util';
 import {
@@ -35,6 +35,7 @@ import {
   SorteioPlayer,
 } from './swiss-pairing';
 import { recalcularRanking } from './ranking';
+import { TOTAL_RODADAS_SUICAS, tituloRodada } from '../constants/mata-mata';
 import { RodadaResumoDto } from '../dto/rodada-resumo.dto';
 import { findCampeonatoAtual } from '../campeonato-atual';
 import {
@@ -78,7 +79,7 @@ export class SorteioService {
   async getSnapshot(): Promise<SorteioSnapshotDto> {
     const campeonato = await this.findCampeonatoAtualOrThrow();
     const rodadaCheckIn = await this.findRodadaCheckIn(campeonato.id);
-    const rodadaComMesas = await this.findLatestRodadaComMesas(campeonato.id);
+    const rodadaComMesas = await this.findLatestRodadaComMesas(campeonato.id, FaseRodada.SUICA);
 
     const checkInSource = rodadaCheckIn ?? rodadaComMesas;
     const inscricoes = await this.loadInscricoes(campeonato.id);
@@ -213,6 +214,8 @@ export class SorteioService {
       return {
         id: r.id,
         numero: r.numero,
+        fase: r.fase,
+        titulo: tituloRodada(r),
         dataRodada: formatDataRodada(r.dataRodada),
         status,
         totalCheckIns: r._count.checkIns,
@@ -331,7 +334,7 @@ export class SorteioService {
     const campeonato = await this.findCampeonatoAtualOrThrow();
     this.assertCampeonatoNotEncerrado(campeonato);
 
-    const rodada = await this.findLatestRodadaComMesas(campeonato.id);
+    const rodada = await this.findLatestRodadaComMesas(campeonato.id, FaseRodada.SUICA);
     if (!rodada) {
       throw new BadRequestException('Nenhuma rodada sorteada para re-sortear.');
     }
@@ -385,7 +388,7 @@ export class SorteioService {
         finalizada: false,
         dataRodada: { gte: inicio },
       },
-      orderBy: { dataRodada: 'asc' },
+      orderBy: [{ dataRodada: 'asc' }, { numero: 'asc' }],
     });
     if (!rodada) return null;
 
@@ -394,6 +397,8 @@ export class SorteioService {
 
     return {
       numero: rodada.numero,
+      fase: rodada.fase,
+      titulo: tituloRodada(rodada),
       dataRodada: formatDataRodada(rodada.dataRodada),
       diasRestantes,
     };
@@ -410,6 +415,8 @@ export class SorteioService {
     return rodadas.map((r) => ({
       id: r.id,
       numero: r.numero,
+      fase: r.fase,
+      titulo: tituloRodada(r),
       dataRodada: formatDataRodada(r.dataRodada),
       finalizada: r.finalizada,
       totalMesas: r._count.mesas,
@@ -468,6 +475,8 @@ export class SorteioService {
       orderBy: { numeroMesa: 'asc' },
       include: {
         jogadores: {
+          // Cabeça de chave primeiro (mata-mata), depois pela classificação.
+          orderBy: [{ cabecaChave: 'desc' }, { inscricao: { posicao: 'asc' } }],
           include: {
             inscricao: {
               include: inscricaoWithPreconInclude,
@@ -483,6 +492,8 @@ export class SorteioService {
     return {
       id: rodada.id,
       numero: rodada.numero,
+      fase: rodada.fase,
+      titulo: tituloRodada(rodada),
       dataRodada: formatDataRodada(rodada.dataRodada),
       ativa: rodada.ativa,
       finalizada: rodada.finalizada,
@@ -507,6 +518,7 @@ export class SorteioService {
           rankingCampeonato: j.inscricao.posicao,
           posicaoFinal: j.posicaoFinal,
           kills: j.kills,
+          cabecaChave: j.cabecaChave,
         })),
       })),
     };
@@ -607,7 +619,8 @@ export class SorteioService {
         },
       });
 
-      if (mesa.rodada.finalizada) {
+      // Mata-mata não altera a classificação (e não pode reordenar os cabeças de chave).
+      if (mesa.rodada.finalizada && mesa.rodada.fase === FaseRodada.SUICA) {
         await recalcularRanking(tx, mesa.rodada.campeonatoId);
       }
     });
@@ -653,11 +666,13 @@ export class SorteioService {
         throw new ConflictException('Esta rodada já foi finalizada.');
       }
 
-      // Pontos e posições derivados das mesas (idempotente).
-      await recalcularRanking(tx, rodada.campeonatoId);
+      // Pontos e posições derivados das mesas (idempotente). Mata-mata não mexe na classificação.
+      if (rodada.fase === FaseRodada.SUICA) {
+        await recalcularRanking(tx, rodada.campeonatoId);
+      }
     });
 
-    await this.notifyResultadoPublicado(rodada.id, rodada.numero);
+    await this.notifyResultadoPublicado(rodada.id, tituloRodada(rodada));
 
     const rodadaAtual = await this.getRodadaAtual();
     if (!rodadaAtual) {
@@ -669,7 +684,7 @@ export class SorteioService {
   /** Notifica os jogadores de uma rodada que os resultados foram publicados. */
   private async notifyResultadoPublicado(
     rodadaId: string,
-    numero: number,
+    titulo: string,
   ): Promise<void> {
     const jogadores = await this.prisma.mesaTorneioJogador.findMany({
       where: { mesa: { rodadaId } },
@@ -684,8 +699,8 @@ export class SorteioService {
         data: userIds.map((userId) => ({
           userId,
           tipo: 'resultado_publicado',
-          titulo: `Resultados da rodada ${numero}`,
-          mensagem: `Os resultados da rodada ${numero} foram publicados. Confira a classificação!`,
+          titulo: `Resultados: ${titulo}`,
+          mensagem: `Os resultados de ${titulo} foram publicados. Confira!`,
         })),
       });
     } catch (err) {
@@ -997,6 +1012,16 @@ export class SorteioService {
     const proximoNumero = (last?.numero ?? 0) + 1;
     const rodadaCheckIn = await this.findRodadaCheckIn(campeonatoId);
 
+    const suicas = await this.prisma.rodada.count({ where: { campeonatoId, fase: FaseRodada.SUICA } });
+    if (!rodadaCheckIn && suicas >= TOTAL_RODADAS_SUICAS) {
+      return {
+        proximoNumero,
+        podeAbrirRodada: false,
+        bloqueioMotivo: `As ${TOTAL_RODADAS_SUICAS} rodadas suíças já foram criadas. Siga para o mata-mata.`,
+        rodadaCheckInId: null,
+      };
+    }
+
     if (rodadaCheckIn) {
       return {
         proximoNumero,
@@ -1117,8 +1142,11 @@ export class SorteioService {
         dados.push({
           userId: uid,
           tipo: 'dia_do_evento',
-          titulo: `Rodada ${rodada.numero} é hoje!`,
-          mensagem: `A rodada ${rodada.numero} do campeonato acontece hoje. Não esqueça o check-in!`,
+          titulo: `${tituloRodada(rodada)} é hoje!`,
+          mensagem:
+            rodada.fase === FaseRodada.SUICA
+              ? `A rodada ${rodada.numero} do campeonato acontece hoje. Não esqueça o check-in!`
+              : `${tituloRodada(rodada)} do campeonato acontece hoje. Boa partida!`,
         });
       }
     }
@@ -1135,7 +1163,11 @@ export class SorteioService {
    */
   async notificarLembreteCheckIn(now: Date = new Date()): Promise<number> {
     const rodadas = await this.prisma.rodada.findMany({
-      where: { finalizada: false, campeonato: { status: { not: CampeonatoStatus.ENCERRADO } } },
+      where: {
+        finalizada: false,
+        fase: FaseRodada.SUICA,
+        campeonato: { status: { not: CampeonatoStatus.ENCERRADO } },
+      },
       include: { _count: { select: { mesas: true } } },
     });
     const { inicio, fim } = hojeRangeUtc(now);
@@ -1196,20 +1228,20 @@ export class SorteioService {
     return campeonato;
   }
 
-  /** Rodada sem mesas (aberta para check-in), ou null. */
+  /** Rodada suíça sem mesas (aberta para check-in), ou null. */
   private async findRodadaCheckIn(campeonatoId: string) {
     const rodadas = await this.prisma.rodada.findMany({
-      where: { campeonatoId, finalizada: false },
+      where: { campeonatoId, finalizada: false, fase: FaseRodada.SUICA },
       orderBy: { numero: 'asc' },
       include: { _count: { select: { mesas: true } } },
     });
     return rodadas.find((r) => r._count.mesas === 0) ?? null;
   }
 
-  /** Última rodada que já tem mesas sorteadas. */
-  private async findLatestRodadaComMesas(campeonatoId: string) {
+  /** Última rodada que já tem mesas (opcionalmente só de uma fase). */
+  private async findLatestRodadaComMesas(campeonatoId: string, fase?: FaseRodada) {
     const rodadas = await this.prisma.rodada.findMany({
-      where: { campeonatoId },
+      where: { campeonatoId, ...(fase ? { fase } : {}) },
       orderBy: { numero: 'desc' },
       include: { _count: { select: { mesas: true } } },
     });
@@ -1275,6 +1307,7 @@ export class SorteioService {
       where: {
         rodada: {
           campeonatoId,
+          fase: FaseRodada.SUICA,
           numero: { lt: beforeRodadaNumero },
         },
       },
@@ -1296,7 +1329,7 @@ export class SorteioService {
     const map = new Map<string, number>();
     const rows = await this.prisma.mesaTorneioJogador.findMany({
       where: {
-        mesa: { rodada: { campeonatoId } },
+        mesa: { rodada: { campeonatoId, fase: FaseRodada.SUICA } },
         kills: { gt: 0 },
       },
       select: { inscricaoId: true, kills: true },

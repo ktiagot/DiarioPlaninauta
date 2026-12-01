@@ -125,7 +125,12 @@
           }
 
           <div class="mesa-jogador__info">
-            <p class="mesa-jogador__nome">{{ displayNome(jogador) }}</p>
+            <p class="mesa-jogador__nome">
+              {{ displayNome(jogador) }}
+              @if (jogador.cabecaChave) {
+                <span class="mesa-jogador__cabeca" title="Cabeça de chave: começa jogando">Cabeça de chave</span>
+              }
+            </p>
             @if (jogador.comandante) {
               <p class="mesa-jogador__comandante">{{ jogador.comandante }}</p>
             }

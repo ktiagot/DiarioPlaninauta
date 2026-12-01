@@ -1,0 +1,130 @@
+<section class="chave" aria-label="Chave do mata-mata">
+  <header class="chave__header">
+    <h2 class="chave__title">Mata-mata</h2>
+    <p class="chave__subtitle">
+      1º vai direto para a final · 2º ao 10º jogam as semifinais · 11º ao 22º disputam a repescagem
+      (uma vaga por mesa na semifinal). O cabeça de chave começa jogando.
+    </p>
+  </header>
+
+  @if (loading()) {
+    <div class="chave__center"><mat-spinner diameter="36" /></div>
+  } @else if (erro()) {
+    <p class="chave__vazio">{{ erro() }}</p>
+  } @else if (chave(); as c) {
+    @if (admin()) {
+      <div class="chave__admin">
+        @if (rotuloAcao(); as rotulo) {
+          <label class="chave__data">
+            Data da fase
+            <input type="date" [ngModel]="dataRodada()" (ngModelChange)="dataRodada.set($event)" />
+          </label>
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            [disabled]="enviando() || !!c.bloqueio || !dataRodada()"
+            (click)="avancar()"
+          >
+            {{ rotulo }}
+          </button>
+        } @else if (c.disponivel) {
+          <span class="chave__ok"><mat-icon>check_circle</mat-icon> Mata-mata completo.</span>
+        }
+        @if (c.bloqueio) {
+          <p class="chave__bloqueio"><mat-icon>info</mat-icon>{{ c.bloqueio }}</p>
+        }
+        <p class="chave__dica">
+          Ausência: troque o jogador na aba Gerenciar. Na semifinal a vaga vai para o 2º colocado (ou seguintes)
+          da mesa de repescagem; na final, para o 2º da semifinal e, se faltar, para o melhor da tabela geral
+          que não se classificou.
+        </p>
+      </div>
+    }
+
+    @if (!c.disponivel) {
+      <p class="chave__aviso">
+        A chave fica definida ao fim das {{ c.totalRodadasSuicas }} rodadas suíças
+        ({{ c.rodadasSuicasFinalizadas }}/{{ c.totalRodadasSuicas }} finalizadas).
+      </p>
+    }
+
+    <div class="chave__colunas">
+      @for (f of colunas(); track f.fase) {
+        <div class="chave__coluna">
+          <h3 class="chave__fase">
+            {{ f.titulo }}
+            <span class="chave__badge" [class.chave__badge--prevista]="f.prevista" [class.chave__badge--fim]="f.finalizada">
+              {{ statusFase(f) }}
+            </span>
+            @if (f.dataRodada) {
+              <span class="chave__data-fase">{{ dataBr(f.dataRodada) }}</span>
+            }
+          </h3>
+          @for (m of f.mesas; track m.numeroMesa) {
+            <article class="chave__mesa">
+              <p class="chave__mesa-titulo">Mesa {{ m.numeroMesa }}</p>
+              <ul>
+                @for (v of m.vagas; track $index) {
+                  <li class="chave__vaga" [class.chave__vaga--vencedor]="v.vencedor" [class.chave__vaga--vazia]="!v.inscricaoId">
+                    <span class="chave__rotulo">{{ v.rotulo }}</span>
+                    <span class="chave__nome">
+                      {{ v.nick ?? 'A definir' }}
+                      @if (v.comandante) {
+                        <small>{{ v.comandante }}</small>
+                      }
+                    </span>
+                    @if (v.cabecaChave) {
+                      <span class="chave__cabeca" title="Cabeça de chave: começa jogando">CC</span>
+                    }
+                    @if (v.vencedor) {
+                      <mat-icon class="chave__trofeu" aria-label="Vencedor">emoji_events</mat-icon>
+                    } @else if (m.validada && v.posicaoFinal) {
+                      <span class="chave__pos">{{ v.posicaoFinal }}º</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </article>
+          }
+        </div>
+      }
+    </div>
+
+    @if (consolacao(); as f) {
+      @if (f.mesas.length) {
+        <div class="chave__consolacao">
+          <h3 class="chave__fase">
+            {{ f.titulo }}
+            <span class="chave__badge" [class.chave__badge--prevista]="f.prevista" [class.chave__badge--fim]="f.finalizada">
+              {{ statusFase(f) }}
+            </span>
+          </h3>
+          <p class="chave__dica">Prêmio de consolação: os 4 últimos colocados que não faltaram em nenhuma rodada.</p>
+          @for (m of f.mesas; track m.numeroMesa) {
+            <article class="chave__mesa">
+              <ul>
+                @for (v of m.vagas; track $index) {
+                  <li class="chave__vaga" [class.chave__vaga--vencedor]="v.vencedor">
+                    <span class="chave__rotulo">{{ v.rotulo }}</span>
+                    <span class="chave__nome">
+                      {{ v.nick }}
+                      @if (v.comandante) {
+                        <small>{{ v.comandante }}</small>
+                      }
+                    </span>
+                    @if (v.vencedor) {
+                      <mat-icon class="chave__trofeu" aria-label="Vencedor">emoji_events</mat-icon>
+                    } @else if (m.validada && v.posicaoFinal) {
+                      <span class="chave__pos">{{ v.posicaoFinal }}º</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </article>
+          }
+        </div>
+      }
+    }
+  }
+</section>
