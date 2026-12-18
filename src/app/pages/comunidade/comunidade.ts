@@ -174,14 +174,6 @@ export class ComunidadeComponent implements OnInit {
     return this.favoritos().has(userId);
   }
 
-  calcularMesesApoio(apoiandoDesde: string | null | undefined): number {
-    if (!apoiandoDesde) return 0;
-    const inicio = new Date(apoiandoDesde);
-    const agora = new Date();
-    const diffMs = agora.getTime() - inicio.getTime();
-    return Math.max(1, Math.floor(diffMs / (1000 * 60 * 60 * 24 * 30)));
-  }
-
   getIniciais(nome: string): string {
     return nome
       .split(' ')

@@ -85,10 +85,6 @@ export class PerfilPublicoComponent implements OnInit {
   protected readonly displayMelhoresResultados = computed(() =>
     formatMelhoresResultados(this.profile()?.melhoresResultados ?? []),
   );
-  protected readonly mesesApoiando = computed(() => {
-    const apoiandoDesde = this.profile()?.apoiandoDesde;
-    return apoiandoDesde ? calcMesesApoiando(apoiandoDesde) : null;
-  });
   protected readonly avatarInitial = computed(() => {
     const user = this.profile();
     const source = user?.nick ?? user?.nome ?? '?';
@@ -180,14 +176,6 @@ export class PerfilPublicoComponent implements OnInit {
 function joinList(values: string[] | undefined): string {
   if (!values?.length) return '—';
   return values.join(' / ');
-}
-
-function calcMesesApoiando(createdAt: string): number {
-  const created = new Date(createdAt);
-  const now = new Date();
-  const months =
-    (now.getFullYear() - created.getFullYear()) * 12 + (now.getMonth() - created.getMonth());
-  return Math.max(1, months);
 }
 
 function formatMelhoresResultados(resultados: number[]): string[] {
