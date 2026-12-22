@@ -1,15 +1,49 @@
 .senha-card {
-  --mat-card-elevated-container-color: rgba(217, 217, 217, 0.1);
-  background-color: rgba(217, 217, 217, 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 1.5rem;
-  box-shadow: none;
-  color: var(--sys-color-white);
-  overflow: hidden;
+  padding: var(--space-6);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-lg);
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--text-1);
+
+  @media (max-width: 480px) {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+.senha-card__passo {
+  margin: 0 0 var(--space-1);
+  color: var(--sys-color-primary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.senha-card__titulo {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+
+.senha-card__sub {
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.campo-label {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
 }
 
 .field-group {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+form button,
+form a[mat-stroked-button] {
+  min-height: var(--target-min);
 }

@@ -5,33 +5,41 @@
     icone="live_tv"
   />
 
-  <section class="mesao__regras">
-    <h2>Regras</h2>
+  <details class="mesao__regras" open>
+    <summary>Como funciona</summary>
     <ul>
       <li>Coloque seu nome como jogador em apenas um dia do mês.</li>
       <li>Você pode ser suplente em até 2 dias do mês.</li>
       <li>Para trocar de jogador para suplente na mesma data, basta escolher o outro botão.</li>
       <li>Se precisar desistir, cancele sua inscrição para liberar a vaga.</li>
     </ul>
-  </section>
+  </details>
 
   @if (loading()) {
-    <div class="mesao__center"><mat-spinner diameter="36" /></div>
+    <div class="mesao__center" role="status"><mat-spinner diameter="36" /></div>
   } @else if (erro()) {
-    <p class="mesao__vazio">{{ erro() }}</p>
+    <div class="mesao__erro" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ erro() }}</p>
+    </div>
   } @else if (sessoes().length === 0) {
-    <p class="mesao__vazio">Nenhum mesão aberto no momento. Fique de olho nas notificações.</p>
+    <div class="mesao__vazio">
+      <mat-icon class="mesao__vazio-icone" fontSet="material-icons-outlined" aria-hidden="true">live_tv</mat-icon>
+      <h2>Nenhum mesão aberto agora</h2>
+      <p>As datas aparecem aqui assim que forem abertas. Avisamos você por notificação.</p>
+    </div>
   } @else {
     @for (s of sessoes(); track s.id) {
-      <section class="mesao__card">
+      <section class="mesao__card" [attr.aria-label]="s.titulo || 'Mesão de Commander'">
         <header class="mesao__head">
-          <div>
-            <h2>
-              {{ s.titulo || 'Mesão de Commander' }}
-              @if (s.bracket) { <span class="mesao__bracket">{{ s.bracket }}</span> }
-            </h2>
-            <p class="mesao__data">{{ formatarDataHora(s.dataHora) }}</p>
-          </div>
+          <h2>
+            {{ s.titulo || 'Mesão de Commander' }}
+            @if (s.bracket) { <span class="mesao__bracket">{{ s.bracket }}</span> }
+          </h2>
+          <p class="mesao__data">
+            <mat-icon fontSet="material-icons-outlined" aria-hidden="true">event</mat-icon>
+            {{ formatarDataHora(s.dataHora) }}
+          </p>
         </header>
 
         @if (s.observacoes) {
@@ -40,29 +48,32 @@
 
         <div class="mesao__colunas">
           <div>
-            <h3>Jogadores ({{ s.jogadores.length }}/{{ s.vagasJogador }})</h3>
+            <h3>Jogadores <span class="mesao__contagem">{{ s.jogadores.length }}/{{ s.vagasJogador }}</span></h3>
             <ul class="mesao__slots">
               @for (nick of slots(s.vagasJogador, s.jogadores); track $index) {
-                <li [class.mesao__slot--livre]="!nick">{{ nick ?? 'Vaga livre' }}</li>
+                <li [class.mesao__slot--livre]="!nick" [class.mesao__slot--eu]="souEu(s, 'JOGADOR', $index)">
+                  <span class="mesao__slot-num" aria-hidden="true">{{ $index + 1 }}</span>
+                  {{ nick ?? 'Vaga livre' }}
+                  @if (souEu(s, 'JOGADOR', $index)) { <span class="mesao__voce">você</span> }
+                </li>
               }
             </ul>
           </div>
           <div>
-            <h3>Suplentes ({{ s.suplentes.length }}/{{ s.vagasSuplente }})</h3>
+            <h3>Suplentes <span class="mesao__contagem">{{ s.suplentes.length }}/{{ s.vagasSuplente }}</span></h3>
             <ul class="mesao__slots">
               @for (nick of slots(s.vagasSuplente, s.suplentes); track $index) {
-                <li [class.mesao__slot--livre]="!nick">{{ nick ?? 'Vaga livre' }}</li>
+                <li [class.mesao__slot--livre]="!nick" [class.mesao__slot--eu]="souEu(s, 'SUPLENTE', $index)">
+                  <span class="mesao__slot-num" aria-hidden="true">{{ $index + 1 }}</span>
+                  {{ nick ?? 'Vaga livre' }}
+                  @if (souEu(s, 'SUPLENTE', $index)) { <span class="mesao__voce">você</span> }
+                </li>
               }
             </ul>
           </div>
         </div>
 
         <div class="mesao__acoes">
-          @if (s.minhaInscricao; as m) {
-            <span class="mesao__status">
-              Você está como <strong>{{ m.tipo === 'JOGADOR' ? 'jogador' : 'suplente' }}</strong>
-            </span>
-          }
           @if (s.minhaInscricao?.tipo !== 'JOGADOR') {
             <button mat-flat-button color="primary" type="button"
               [disabled]="enviandoId() === s.id || vagasLivres(s, 'JOGADOR') <= 0"
@@ -78,7 +89,7 @@
             </button>
           }
           @if (s.minhaInscricao) {
-            <button mat-button type="button" (click)="cancelar(s)">Cancelar inscrição</button>
+            <button mat-button type="button" class="mesao__cancelar" (click)="cancelar(s)">Cancelar inscrição</button>
           }
         </div>
       </section>

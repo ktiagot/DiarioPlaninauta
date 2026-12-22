@@ -23,18 +23,16 @@
 
   <!-- Loading -->
   @if (loading()) {
-    <div class="loading-container">
-      <mat-spinner diameter="48"></mat-spinner>
-      <p>Carregando produtos...</p>
-    </div>
+    <app-skeleton forma="card" [quantidade]="6" rotulo="Carregando produtos…" />
   }
 
   <!-- Error -->
   @if (error()) {
-    <div class="error-container">
-      <mat-icon>error_outline</mat-icon>
-      <p>{{ error() }}</p>
-    </div>
+    <app-estado-erro
+      titulo="Não foi possível carregar a loja"
+      [mensagem]="error()!"
+      (tentar)="carregarDados()"
+    />
   }
 
   <!-- Produtos Grid -->

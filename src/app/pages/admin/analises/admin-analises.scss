@@ -20,23 +20,24 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.8rem;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
 
   input,
   textarea {
     padding: 0.55rem 0.75rem;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--border-2);
     background: rgba(0, 0, 0, 0.4);
-    color: #fff;
+    color: var(--text-1);
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: var(--fs-base);
     box-sizing: border-box;
     width: 100%;
 
     &:focus {
-      outline: none;
+      outline: 2px solid var(--sys-color-primary);
+      outline-offset: 2px;
       border-color: var(--sys-color-primary, #f58220);
     }
   }
@@ -48,5 +49,5 @@
 
 .field__erro {
   color: #ef5350;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }

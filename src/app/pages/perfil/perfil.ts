@@ -1,9 +1,8 @@
+import { SkeletonComponent } from '../../shared/skeleton/skeleton';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -39,10 +38,8 @@ import { PROFILE_PROMOS } from './perfil.constants';
 @Component({
   selector: 'app-perfil',
   imports: [
-    RouterLink,
+    SkeletonComponent, RouterLink,
     MatButtonModule,
-    MatCardModule,
-    MatDividerModule,
     MatIconModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
@@ -146,6 +143,11 @@ export class PerfilComponent implements OnInit {
     const user = this.profile();
     const source = user?.nick ?? user?.nome ?? user?.email ?? '?';
     return source.charAt(0).toUpperCase();
+  });
+  /** Quem já apoia no APOIA.se não precisa do convite para apoiar. */
+  protected readonly promosVisiveis = computed(() => {
+    const ativo = this.profile()?.isApoiadorAtivo ?? false;
+    return this.promos.filter((p) => !(ativo && p.link?.includes('apoia.se')));
   });
   protected readonly avatarUrl = computed(() => this.profile()?.foto ?? null);
   protected readonly badgeLabel = computed(() => this.profile()?.badge ?? null);

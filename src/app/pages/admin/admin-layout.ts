@@ -64,31 +64,31 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
       padding: 2rem clamp(1rem, 3vw, 3rem);
 
       &__title {
-        font-size: 1.75rem;
+        font-size: var(--fs-3xl);
         font-weight: 800;
-        color: #fff;
+        color: var(--text-1);
         margin-bottom: 1.5rem;
       }
 
       &__nav {
         display: flex;
         gap: 0;
-        border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 2px solid var(--border-1);
         margin-bottom: 1.5rem;
       }
 
       &__nav-link {
         padding: 0.75rem 1.5rem;
-        font-size: 0.95rem;
+        font-size: var(--fs-base);
         font-weight: 600;
-        color: rgba(255, 255, 255, 0.6);
+        color: var(--text-3);
         text-decoration: none;
         border-bottom: 2px solid transparent;
         margin-bottom: -2px;
         transition: color 0.2s, border-color 0.2s;
 
         &:hover {
-          color: #fff;
+          color: var(--text-1);
         }
 
         &--active {

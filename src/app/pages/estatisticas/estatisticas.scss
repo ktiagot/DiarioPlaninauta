@@ -10,7 +10,7 @@
   background-color: rgba(217, 217, 217, 0.1);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--border-2);
   border-radius: 1rem;
   overflow: hidden;
   color: var(--sys-color-white);
@@ -46,7 +46,7 @@
 
 .stat-icon {
   color: var(--sys-color-primary);
-  font-size: 1.75rem;
+  font-size: var(--fs-3xl);
   width: 1.75rem;
   height: 1.75rem;
 }
@@ -59,9 +59,9 @@
 }
 
 .stat-label {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--text-3);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -70,7 +70,7 @@
 .section-title {
   margin-bottom: 1rem;
   color: var(--sys-color-primary);
-  font-size: 1rem;
+  font-size: var(--fs-base);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -119,14 +119,14 @@
 }
 
 .metagame-deck-name {
-  font-size: 1rem;
+  font-size: var(--fs-base);
   font-weight: 600;
-  color: white;
+  color: var(--text-1);
 }
 
 .metagame-comandante {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
   font-style: italic;
 }
 
@@ -143,20 +143,20 @@
 }
 
 .metagame-stat-value {
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--sys-color-primary);
 }
 
 .metagame-stat-label {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
   text-transform: uppercase;
 }
 
 .metagame-bar-wrap {
   height: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--surface-2);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -183,23 +183,23 @@
 }
 
 .killer-rank {
-  font-size: 1rem;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--sys-color-primary);
   min-width: 2rem;
 }
 
 .killer-nick {
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   font-weight: 500;
-  color: white;
+  color: var(--text-1);
   min-width: 8rem;
 }
 
 .killer-bar-wrap {
   flex: 1;
   height: 6px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--surface-2);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -212,9 +212,9 @@
 }
 
 .killer-kills {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--text-2);
   white-space: nowrap;
 }
 
@@ -243,8 +243,8 @@
 
 .deck-name {
   font-weight: 600;
-  color: white;
-  font-size: 0.95rem;
+  color: var(--text-1);
+  font-size: var(--fs-base);
 }
 
 .deck-stats {
@@ -253,8 +253,8 @@
 }
 
 .deck-stat {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 
   &--highlight {
     color: var(--sys-color-primary);
@@ -302,6 +302,6 @@
   }
 
   .stat-value {
-    font-size: 1.5rem;
+    font-size: var(--fs-2xl);
   }
 }

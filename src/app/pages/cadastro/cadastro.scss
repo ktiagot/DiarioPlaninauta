@@ -1,13 +1,65 @@
 .cadastro-card {
-  --mat-card-elevated-container-color: rgba(217, 217, 217, 0.1);
-  background-color: rgba(217, 217, 217, 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 1.5rem;
-  box-shadow: none;
-  color: var(--sys-color-white);
-  overflow: hidden;
+  padding: var(--space-6);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-lg);
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--text-1);
+
+  @media (max-width: 480px) {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+.cadastro-card__titulo {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+
+.cadastro-card__sub {
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.cadastro-grupo {
+  margin: var(--space-2) 0 calc(var(--space-2) * -1);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-1);
+  color: var(--text-1);
+  font-size: var(--fs-base);
+  font-weight: 700;
+}
+
+.campo-label {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.cadastro-enviar {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: var(--space-2);
+}
+
+.cadastro-card__rodape {
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-1);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  text-align: center;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    color: var(--sys-color-primary);
+    font-weight: 600;
+    text-decoration: underline;
+  }
 }
 
 .field-group {
@@ -16,18 +68,6 @@
   gap: 0.5rem;
 }
 
-mat-card-title {  color: var(--sys-color-white);
-}
-
-mat-card-subtitle {
-  color: rgba(255, 255, 255, 0.65);
-}
-
-mat-card-footer {
-  a {
-    text-decoration: none;
-  }
-}
 
 .email-row {
   display: flex;
@@ -52,11 +92,11 @@ mat-card-footer {
 }
 
 .status-label {
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   white-space: nowrap;
 
   &.checking {
-    color: rgba(255, 255, 255, 0.65);
+    color: var(--text-3);
   }
 
   &.error {
@@ -69,13 +109,13 @@ mat-card-footer {
   align-items: center;
   padding: 0.25rem 0.625rem;
   border-radius: 9999px;
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   white-space: nowrap;
 
   &.backer {
-    background: #2e7d32;
-    color: #fff;
+    background: var(--color-success);
+    color: var(--text-1);
   }
 
   &.not-backer {
@@ -96,8 +136,8 @@ mat-card-footer {
   left: 0;
   right: 0;
   z-index: 100;
-  background: #1a1a1a;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface-3);
+  border: 1px solid var(--border-1);
   border-radius: 8px;
   max-height: 200px;
   overflow-y: auto;
@@ -111,9 +151,9 @@ mat-card-footer {
   padding: 0.75rem 1rem;
   background: none;
   border: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.875rem;
+  border-bottom: 1px solid var(--border-1);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
   text-align: left;
   cursor: pointer;
   font-family: inherit;
@@ -121,7 +161,7 @@ mat-card-footer {
 
   &:hover {
     background: color-mix(in srgb, var(--sys-color-primary) 10%, transparent);
-    color: #fff;
+    color: var(--text-1);
   }
 
   &:last-child {

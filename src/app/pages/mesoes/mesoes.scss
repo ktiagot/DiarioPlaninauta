@@ -3,38 +3,152 @@
 }
 
 .glass-card {
-  --mat-card-elevated-container-color: rgba(217, 217, 217, 0.1);
-  background-color: rgba(217, 217, 217, 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 1rem;
+  background-color: var(--surface-1);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  color: var(--sys-color-white, #fff);
+  color: var(--text-1);
 }
 
-// --- Filtros ---
-.filtro-btn {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: rgba(255, 255, 255, 0.7) !important;
-  border-radius: 0.5rem !important;
-  font-weight: 500;
-  transition: all 0.2s ease;
+// --- Barra de ações ---
+.mesoes-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
 
-  &.filtro-ativo {
-    background: var(--sys-color-primary) !important;
-    color: #fff !important;
+.mesoes-tabs {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+}
+
+.mesoes-tab {
+  min-height: 2.25rem;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+
+  &:hover {
+    color: var(--text-1);
+  }
+
+  &--ativa {
+    background: var(--sys-color-primary);
+    color: var(--sys-color-on-primary);
   }
 }
 
 .criar-btn {
-  background: var(--sys-color-primary) !important;
-  color: #fff !important;
-  border-radius: 0.5rem !important;
+  --mat-button-filled-container-color: var(--sys-color-primary);
+  --mat-button-filled-label-text-color: var(--sys-color-on-primary);
+  min-height: var(--target-min);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
   font-weight: 600;
 
   &:disabled {
     opacity: 0.5;
+  }
+}
+
+// --- Estados ---
+.mesoes-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  border: 1px dashed var(--border-2);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.mesoes-vazio__titulo {
+  margin: var(--space-2) 0 0;
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.mesoes-vazio__texto {
+  margin: 0;
+  max-width: 26rem;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.mesoes-vazio__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.mesoes-link {
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--sys-color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.mesoes-erro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 45%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  color: var(--text-1);
+
+  mat-icon {
+    color: var(--color-danger);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+// --- Vagas ---
+.vagas {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.vagas__ponto {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--border-2);
+  border-radius: 50%;
+
+  &--cheia {
+    border-color: var(--sys-color-primary);
+    background: var(--sys-color-primary);
   }
 }
 
@@ -61,16 +175,16 @@
 }
 
 .mesa-nome {
-  font-size: 1rem;
+  font-size: var(--fs-base);
   font-weight: 600;
-  color: #fff;
+  color: var(--text-1);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .mesa-badge {
-  font-size: 0.7rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -80,15 +194,15 @@
   flex-shrink: 0;
 
   &.badge-aberta {
-    background: rgba(34, 197, 94, 0.2);
-    color: #4ade80;
-    border: 1px solid rgba(34, 197, 94, 0.4);
+    background: color-mix(in srgb, var(--color-success) 18%, transparent);
+    color: var(--color-success);
+    border: 1px solid color-mix(in srgb, var(--color-success) 40%, transparent);
   }
 
   &.badge-finalizada {
-    background: rgba(156, 163, 175, 0.15);
-    color: #9ca3af;
-    border: 1px solid rgba(156, 163, 175, 0.3);
+    background: var(--surface-1);
+    color: var(--text-3);
+    border: 1px solid var(--border-1);
   }
 }
 
@@ -96,21 +210,21 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--sys-color-primary);
   margin: 0;
 
   .datahora-icon {
-    font-size: 1rem;
+    font-size: var(--fs-base);
     width: 1rem;
     height: 1rem;
   }
 }
 
 .mesa-descricao {
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
   white-space: pre-wrap;
   word-break: break-word;
   margin: 0;
@@ -121,12 +235,12 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
 }
 
 .jogadores-icon {
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   width: 1.1rem;
   height: 1.1rem;
   color: var(--sys-color-primary);
@@ -135,12 +249,12 @@
 
 .jogadores-count-label {
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--text-2);
 }
 
 .jogadores-vazio {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.45);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
   margin: 0.25rem 0 0 1.6rem;
 }
 
@@ -158,17 +272,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .jogador-nick {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-1);
   font-weight: 500;
 }
 
 .jogador-dono-tag {
   margin-left: 0.35rem;
-  font-size: 0.65rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
   color: var(--sys-color-primary);
@@ -179,7 +293,7 @@
 }
 
 .jogador-deck {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-3);
   font-weight: 400;
   margin-left: 0.25rem;
 }
@@ -188,10 +302,10 @@
   width: 28px !important;
   height: 28px !important;
   line-height: 28px !important;
-  color: #f87171 !important;
+  color: var(--color-danger) !important;
 
   mat-icon {
-    font-size: 1rem;
+    font-size: var(--fs-base);
     width: 1rem;
     height: 1rem;
   }
@@ -210,7 +324,7 @@
   background: color-mix(in srgb, var(--sys-color-primary) 15%, transparent);
   color: var(--sys-color-primary);
   border-radius: 0.5rem;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   font-weight: 500;
   text-decoration: none;
   transition: background 0.2s;
@@ -220,18 +334,18 @@
   }
 
   mat-icon {
-    font-size: 1rem;
+    font-size: var(--fs-base);
     width: 1rem;
     height: 1rem;
   }
 }
 
 .add-link-btn {
-  color: rgba(255, 255, 255, 0.5) !important;
-  font-size: 0.8rem !important;
+  color: var(--text-3) !important;
+  font-size: var(--fs-sm) !important;
 
   mat-icon {
-    font-size: 1rem;
+    font-size: var(--fs-base);
     width: 1rem;
     height: 1rem;
   }
@@ -245,11 +359,11 @@
 }
 
 .fechar-btn {
-  color: #f87171 !important;
-  font-size: 0.8rem !important;
+  color: var(--color-danger) !important;
+  font-size: var(--fs-sm) !important;
 
   mat-icon {
-    font-size: 1rem;
+    font-size: var(--fs-base);
     width: 1rem;
     height: 1rem;
   }
@@ -257,44 +371,44 @@
 
 .entrar-btn {
   background: var(--sys-color-primary) !important;
-  color: #1a1a1a !important;
-  font-size: 0.8rem !important;
+  color: var(--sys-color-on-primary) !important;
+  font-size: var(--fs-sm) !important;
   font-weight: 600 !important;
 
   mat-icon {
-    font-size: 1rem;
+    font-size: var(--fs-base);
     width: 1rem;
     height: 1rem;
   }
 }
 
 .sair-btn {
-  color: rgba(255, 255, 255, 0.6) !important;
-  font-size: 0.8rem !important;
+  color: var(--text-3) !important;
+  font-size: var(--fs-sm) !important;
 
   mat-icon {
-    font-size: 1rem;
+    font-size: var(--fs-base);
     width: 1rem;
     height: 1rem;
   }
 }
 
 .apagar-btn {
-  color: #f87171 !important;
-  font-size: 0.8rem !important;
+  color: var(--color-danger) !important;
+  font-size: var(--fs-sm) !important;
 
   mat-icon {
-    font-size: 1rem;
+    font-size: var(--fs-base);
     width: 1rem;
     height: 1rem;
   }
 }
 
 .mesa-cheia-tag {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-3);
+  background: var(--surface-2);
   padding: 0.25rem 0.6rem;
   border-radius: 0.4rem;
 }
@@ -302,7 +416,7 @@
 // Placeholder padronizado em todos os campos (input + textarea)
 ::ng-deep .mat-mdc-form-field .mat-mdc-input-element::placeholder,
 ::ng-deep .mat-mdc-form-field textarea.mat-mdc-input-element::placeholder {
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--text-3);
   -webkit-text-fill-color: rgba(255, 255, 255, 0.55);
   opacity: 1;
 }
@@ -353,7 +467,7 @@
 
 .link-input {
   flex: 1;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 // --- Empty icon ---
@@ -361,7 +475,7 @@
   font-size: 3rem;
   width: 3rem;
   height: 3rem;
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--text-3);
 }
 
 // --- Responsive ---

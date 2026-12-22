@@ -7,7 +7,7 @@
   background-color: rgba(217, 217, 217, 0.1);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--border-2);
   border-radius: 1.5rem;
   overflow: hidden;
   color: var(--sys-color-white);
@@ -55,7 +55,7 @@
   overflow: hidden;
   border: 3px solid color-mix(in srgb, var(--sys-color-primary) 45%, transparent);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--surface-2);
 }
 
 .perfil-badge-icon {
@@ -73,11 +73,11 @@
   mat-icon {
     width: 1.125rem;
     height: 1.125rem;
-    font-size: 1.125rem;
+    font-size: var(--fs-lg);
   }
 
   &--default {
-    color: rgba(255, 255, 255, 0.65);
+    color: var(--text-3);
     border-color: rgba(255, 255, 255, 0.2);
   }
 }
@@ -85,7 +85,7 @@
 .perfil-section-label {
   margin-bottom: 0.5rem;
   color: var(--sys-color-primary);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -98,7 +98,7 @@
   border-radius: 9999px;
   background: var(--sys-color-primary);
   color: var(--sys-color-white);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -114,9 +114,9 @@
 .perfil-result-list li,
 .perfil-plain-list li {
   padding: 0.35rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.875rem;
+  border-bottom: 1px solid var(--border-1);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
 
   &:last-child {
     border-bottom: none;
@@ -128,8 +128,8 @@
   align-items: center;
   gap: 0.625rem;
   padding: 0.35rem 0;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.9rem;
+  color: var(--text-2);
+  font-size: var(--fs-base);
 }
 
 .perfil-info-icon {
@@ -143,9 +143,9 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.35rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.875rem;
+  border-bottom: 1px solid var(--border-1);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
 
   &:last-child {
     border-bottom: none;
@@ -168,7 +168,7 @@
   }
 
   .perfil-left {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid var(--border-1);
   }
 
   .perfil-right {

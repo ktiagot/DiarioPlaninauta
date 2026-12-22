@@ -1,8 +1,8 @@
 @import '../admin.scss';
 
 .admin-section--card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
   border-radius: 12px;
   padding: 1.25rem;
 }
@@ -14,10 +14,10 @@
   padding: 0.75rem 1rem;
   border-radius: 8px;
   margin-bottom: 1rem;
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
 
   mat-icon {
-    font-size: 1.25rem;
+    font-size: var(--fs-xl);
     width: 1.25rem;
     height: 1.25rem;
     flex-shrink: 0;
@@ -40,16 +40,16 @@
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.8rem;
+    color: var(--text-3);
+    font-size: var(--fs-sm);
 
     input,
     textarea {
       padding: 0.45rem 0.6rem;
       border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid var(--border-2);
       background: rgba(0, 0, 0, 0.35);
-      color: #fff;
+      color: var(--text-1);
       min-width: 140px;
       max-width: 100%;
       box-sizing: border-box;
@@ -64,7 +64,7 @@
 
     input[type='file'] {
       min-width: 0;
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
     }
   }
 }
@@ -82,15 +82,15 @@
   &__hint {
     display: block;
     margin-top: 0.35rem;
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     line-height: 1.35;
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--text-3);
   }
 }
 
 .campeonato-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
   border-radius: 12px;
   padding: 1.25rem;
   margin-bottom: 1.25rem;
@@ -109,7 +109,7 @@
 
     strong {
       display: block;
-      color: #fff;
+      color: var(--text-1);
       font-size: 1.05rem;
       margin-bottom: 0.25rem;
     }
@@ -117,8 +117,8 @@
 
   &__meta {
     display: block;
-    color: rgba(255, 255, 255, 0.55);
-    font-size: 0.85rem;
+    color: var(--text-3);
+    font-size: var(--fs-sm);
   }
 
   &__banner {
@@ -131,8 +131,8 @@
   }
 
   &__descricao {
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 0.875rem;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
     margin: 0;
     line-height: 1.5;
   }
@@ -143,8 +143,8 @@
 }
 
 .admin-empty {
-  color: rgba(255, 255, 255, 0.45);
-  font-size: 0.875rem;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
   margin: 0.5rem 0;
 }
 
@@ -152,10 +152,10 @@
   display: inline-block;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--surface-2);
   color: #9ca3af;
 
   &--done {
@@ -169,7 +169,7 @@
   }
 
   &--draft {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--surface-2);
     color: #9ca3af;
   }
 }
@@ -188,7 +188,7 @@
 .campeonato-grupos {
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border-1);
 
   &__toggle {
     display: inline-flex;
@@ -225,14 +225,14 @@
       min-width: 0;
       padding: 0.4rem 0.6rem;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-1);
+      background: var(--surface-1);
       color: inherit;
     }
   }
 
   &__count {
-    font-size: 0.8rem;
+    font-size: var(--fs-sm);
     opacity: 0.7;
     white-space: nowrap;
   }
@@ -246,8 +246,8 @@
       flex: 1;
       padding: 0.4rem 0.6rem;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-1);
+      background: var(--surface-1);
       color: inherit;
     }
   }

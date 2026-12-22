@@ -11,14 +11,14 @@
   <div class="filters-bar mb-6">
     <div class="search-wrapper">
       <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
-        <input matInput (input)="onBuscaInput($event)" placeholder="Nick, nome ou cidade" />
+        <input #busca matInput type="search" (input)="onBuscaInput($event)" placeholder="Nick, nome ou cidade" aria-label="Buscar por nick, nome ou cidade" />
         <mat-icon matSuffix>search</mat-icon>
       </mat-form-field>
     </div>
 
     <div class="filter-selects">
       <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
-        <mat-select placeholder="Cidade" (selectionChange)="filtroCidade.set($event.value)">
+        <mat-select placeholder="Cidade" aria-label="Filtrar por cidade" [value]="filtroCidade()" (selectionChange)="filtroCidade.set($event.value)">
           <mat-option [value]="''">Todas</mat-option>
           @for (cidade of cidadesDisponiveis(); track cidade) {
             <mat-option [value]="cidade">{{ cidade }}</mat-option>
@@ -27,7 +27,7 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
-        <mat-select placeholder="Formato" (selectionChange)="filtroFormato.set($event.value)">
+        <mat-select placeholder="Formato" aria-label="Filtrar por formato" [value]="filtroFormato()" (selectionChange)="filtroFormato.set($event.value)">
           <mat-option [value]="''">Todos</mat-option>
           @for (formato of formatosDisponiveis(); track formato) {
             <mat-option [value]="formato">{{ formato }}</mat-option>
@@ -36,7 +36,7 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
-        <mat-select placeholder="Disponibilidade" (selectionChange)="filtroDisponibilidade.set($event.value)">
+        <mat-select placeholder="Disponibilidade" aria-label="Filtrar por dia disponível" [value]="filtroDisponibilidade()" (selectionChange)="filtroDisponibilidade.set($event.value)">
           <mat-option [value]="''">Todos os dias</mat-option>
           @for (dia of diasDisponiveis(); track dia) {
             <mat-option [value]="dia">{{ dia }}</mat-option>
@@ -49,6 +49,7 @@
         type="button"
         class="filter-favoritos"
         [class.filter-favoritos--ativo]="soFavoritos()"
+        [attr.aria-pressed]="soFavoritos()"
         (click)="toggleSoFavoritos()"
       >
         <mat-icon>{{ soFavoritos() ? 'favorite' : 'favorite_border' }}</mat-icon>
@@ -57,27 +58,55 @@
     </div>
   </div>
 
-  <!-- Loading -->
-  @if (loading()) {
-    <div class="flex justify-center py-12">
-      <mat-spinner diameter="48"></mat-spinner>
+  @if (!loading() && !erro()) {
+    <div class="resumo" aria-live="polite">
+      <span>
+        {{ jogadoresFiltrados().length }}
+        {{ jogadoresFiltrados().length === 1 ? 'jogador' : 'jogadores' }}
+      </span>
+      @if (filtrosAtivos()) {
+        <button type="button" class="resumo__limpar" (click)="limparFiltros(busca)">Limpar filtros</button>
+      }
     </div>
   }
 
+  <!-- Loading -->
+  @if (loading()) {
+    <app-skeleton forma="card" [quantidade]="6" rotulo="Carregando jogadores…" />
+  }
+
   <!-- Grid de jogadores -->
-  @if (!loading()) {
+  @if (!loading() && erro()) {
+    <app-estado-erro
+      titulo="Não foi possível carregar a comunidade"
+      mensagem="Verifique sua conexão e tente de novo."
+      (tentar)="carregarDados()"
+    />
+  }
+
+  @if (!loading() && !erro()) {
     @if (jogadoresFiltrados().length === 0) {
-      <div class="text-center text-white/60 py-12">
-        <mat-icon class="text-5xl mb-4">group_off</mat-icon>
-        <p class="text-lg">Nenhum jogador encontrado.</p>
+      <div class="vazio">
+        <mat-icon class="vazio__icone" aria-hidden="true">group_off</mat-icon>
+        @if (filtrosAtivos()) {
+          <h2>Ninguém com esses filtros</h2>
+          <p>Tente outra cidade, formato ou dia, ou limpe os filtros para ver todos.</p>
+          <button mat-stroked-button type="button" (click)="limparFiltros(busca)">Limpar filtros</button>
+        } @else {
+          <h2>Ainda não há jogadores por aqui</h2>
+          <p>Os apoiadores aparecem nesta lista assim que a comunidade crescer.</p>
+        }
       </div>
     } @else {
-      <div class="jogadores-grid">
+      <div class="jogadores-grid stagger">
         @for (jogador of jogadoresFiltrados(); track jogador.id) {
           <div class="player-card">
             <!-- Botão favoritar -->
             <button
+              type="button"
               class="fav-btn"
+              [attr.aria-label]="(isFavorito(jogador.id) ? 'Desfavoritar ' : 'Favoritar ') + jogador.nick"
+              [attr.aria-pressed]="isFavorito(jogador.id)"
               (click)="toggleFavorito(jogador.id)"
               [matTooltip]="isFavorito(jogador.id) ? 'Desfavoritar' : 'Favoritar'"
             >

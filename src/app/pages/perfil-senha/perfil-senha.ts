@@ -72,7 +72,7 @@ export class PerfilSenhaComponent {
       next: () => {
         this.saving.set(false);
         this.snackBar.open('Senha alterada com sucesso!', 'OK', { duration: 5000 });
-        this.router.navigate(['/']);
+        this.router.navigate(['/perfil']);
       },
       error: (err: HttpErrorResponse) => {
         this.saving.set(false);

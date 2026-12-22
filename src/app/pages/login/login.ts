@@ -3,7 +3,6 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -19,7 +18,6 @@ import { PortalBrandComponent } from '../../shared/portal-brand/portal-brand';
     FormsModule,
     RouterLink,
     PortalBrandComponent,
-    MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,

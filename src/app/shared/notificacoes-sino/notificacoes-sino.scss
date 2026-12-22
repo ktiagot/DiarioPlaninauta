@@ -14,7 +14,7 @@
 
   ::ng-deep .mat-badge-content {
     background-color: var(--sys-color-primary) !important;
-    color: #fff !important;
+    color: var(--text-1) !important;
     font-weight: 600;
   }
 }
@@ -32,7 +32,7 @@
   background: rgba(20, 20, 20, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-1);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   overflow: hidden;
 }
@@ -42,12 +42,12 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.875rem 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-1);
 }
 
 .notificacoes-sino__title {
-  color: #fff;
-  font-size: 0.875rem;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
@@ -56,7 +56,7 @@
   border: none;
   background: none;
   color: var(--sys-color-primary);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 500;
   cursor: pointer;
   transition: opacity 0.2s ease;
@@ -75,8 +75,8 @@
 .notificacoes-sino__empty {
   padding: 2rem 1rem;
   text-align: center;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 0.875rem;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
 }
 
 .notificacoes-sino__item {
@@ -86,14 +86,14 @@
   width: 100%;
   padding: 0.75rem 1rem;
   border: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--border-1);
   background: transparent;
   text-align: left;
   cursor: pointer;
   transition: background 0.2s ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--surface-1);
   }
 
   &--nao-lida {
@@ -123,8 +123,8 @@
 }
 
 .notificacoes-sino__item-titulo {
-  color: #fff;
-  font-size: 0.8125rem;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
   font-weight: 500;
   line-height: 1.3;
   white-space: nowrap;
@@ -133,8 +133,8 @@
 }
 
 .notificacoes-sino__item-msg {
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 0.75rem;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -144,7 +144,7 @@
 
 .notificacoes-sino__tempo {
   flex-shrink: 0;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-3);
   font-size: 0.6875rem;
   white-space: nowrap;
   margin-top: 0.125rem;
@@ -172,7 +172,7 @@
   border: none;
   border-radius: 0.4rem;
   padding: 0.25rem 0.7rem;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
 
@@ -188,8 +188,8 @@
 }
 
 .notificacoes-sino__rejeitar {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.75);
+  background: var(--surface-2);
+  color: var(--text-2);
 }
 
 .notificacoes-sino__header-acoes {
@@ -203,7 +203,7 @@
   border: none;
   background: none;
   color: var(--sys-color-primary);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 500;
   cursor: pointer;
   transition: opacity 0.2s ease;
@@ -229,7 +229,7 @@
 .notificacoes-sino__excluir {
   border: none;
   background: none;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-3);
   cursor: pointer;
   padding: 0.1rem;
   display: inline-flex;
@@ -238,7 +238,7 @@
 
   &:hover {
     color: #f87171;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--surface-2);
   }
 
   mat-icon {

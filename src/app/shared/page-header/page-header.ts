@@ -41,7 +41,7 @@ import { MatIconModule } from '@angular/material/icon';
       justify-content: center;
       gap: 0.5rem;
       margin: 0;
-      font-size: 1.75rem;
+      font-size: var(--fs-3xl);
       font-weight: 800;
       line-height: 1.2;
       color: var(--sys-color-white, #fff);
@@ -51,14 +51,14 @@ import { MatIconModule } from '@angular/material/icon';
       flex-shrink: 0;
       width: 1.75rem;
       height: 1.75rem;
-      font-size: 1.75rem;
+      font-size: var(--fs-3xl);
       color: var(--sys-color-primary, #f58220);
     }
 
     .page-header__subtitle {
       margin: 0.25rem 0 0;
-      font-size: 0.9375rem;
-      color: rgba(255, 255, 255, 0.6);
+      font-size: var(--fs-base);
+      color: var(--text-3);
     }
 
     .page-header__extra {

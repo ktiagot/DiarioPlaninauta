@@ -1,3 +1,5 @@
+import { SkeletonComponent } from '../../shared/skeleton/skeleton';
+import { EstadoErroComponent } from '../../shared/estado-erro/estado-erro';
 import { Component, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +23,7 @@ import { PageHeaderComponent } from '../../shared/page-header/page-header';
 
 @Component({
   selector: 'app-comunidade',
-  imports: [PageHeaderComponent, 
+  imports: [SkeletonComponent, EstadoErroComponent, PageHeaderComponent, 
     FormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -108,6 +110,25 @@ export class ComunidadeComponent implements OnInit {
     return lista;
   });
 
+  readonly filtrosAtivos = computed(
+    () =>
+      !!this.termoBusca().trim() ||
+      !!this.filtroCidade() ||
+      !!this.filtroFormato() ||
+      !!this.filtroDisponibilidade() ||
+      this.soFavoritos(),
+  );
+
+  limparFiltros(busca: HTMLInputElement): void {
+    busca.value = '';
+    this.buscaSubject.next('');
+    this.termoBusca.set('');
+    this.filtroCidade.set('');
+    this.filtroFormato.set('');
+    this.filtroDisponibilidade.set('');
+    this.soFavoritos.set(false);
+  }
+
   toggleSoFavoritos(): void {
     this.soFavoritos.update((v) => !v);
   }
@@ -182,14 +203,18 @@ export class ComunidadeComponent implements OnInit {
       .join('');
   }
 
-  private carregarDados(): void {
+  readonly erro = signal(false);
+
+  protected carregarDados(): void {
+    this.loading.set(true);
+    this.erro.set(false);
     this.comunidadeService.listarJogadores().subscribe({
       next: (jogadores) => {
         this.jogadores.set(jogadores);
         this.loading.set(false);
       },
       error: () => {
-        this.snackBar.open('Erro ao carregar comunidade.', 'OK', { duration: 3000 });
+        this.erro.set(true);
         this.loading.set(false);
       },
     });

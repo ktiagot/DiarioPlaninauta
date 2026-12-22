@@ -18,6 +18,12 @@ export const routes: Routes = [
       {
         path: '',
         canActivate: [authGuard],
+        loadComponent: () => import('./pages/home/home').then((m) => m.HomeComponent),
+        data: { title: 'Início' },
+      },
+      {
+        path: 'perfil',
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/perfil/perfil').then((m) => m.PerfilComponent),
         data: { title: 'Meu perfil' },
       },

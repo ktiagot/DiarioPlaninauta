@@ -4,6 +4,7 @@
 // Learn more about theming and how to use it for your application's
 // custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
+@use './styles/tokens';
 
 // ── Design system (Sass) ─────────────────────────────────────
 $sys-font-family: 'Roboto', sans-serif;
@@ -36,7 +37,7 @@ html {
   // estas variáveis em tempo de execução (ThemeService no boot).
   --sys-color-primary: #{$sys-color-primary};          // destaque (laranja)
   --sys-color-primary-strong: #ff6b00;                 // gradiente/hover forte
-  --sys-color-on-primary: #{$sys-color-white};         // texto/ícone sobre a primária
+  --sys-color-on-primary: #{$sys-color-black};         // texto/ícone sobre a primária
   --sys-color-bg: #{$sys-color-black};                 // fundo base
   --sys-color-surface: rgba(255, 255, 255, 0.06);      // cards / glass
   --sys-color-border: rgba(255, 255, 255, 0.18);       // bordas
@@ -74,7 +75,7 @@ html {
   --mat-form-field-outlined-error-outline-color: transparent;
   --mat-form-field-outlined-input-text-color: #{$sys-color-white};
   --mat-form-field-outlined-caret-color: #{$sys-color-white};
-  --mat-form-field-outlined-placeholder-text-color: rgba(255, 255, 255, 0.45);
+  --mat-form-field-outlined-placeholder-text-color: rgba(255, 255, 255, 0.6);
   --mat-form-field-filled-container-color: rgba(217, 217, 217, 0.1);
   --mat-form-field-container-text-size: 16px;
   --mat-form-field-container-text-weight: 400;
@@ -144,17 +145,17 @@ body {
   margin: 0;
   min-height: 100vh;
 
-  // Evita o cursor de texto piscando ao clicar fora de campos editáveis.
-  user-select: none;
-  -webkit-user-select: none;
 }
 
-input,
-textarea,
-select,
-[contenteditable='true'] {
-  user-select: text;
-  -webkit-user-select: text;
+// Controles e navegação não selecionam texto ao clicar; o conteúdo (nick, link de
+// partida, regras) continua copiável.
+button,
+[role='button'],
+nav,
+.mat-mdc-tab-header,
+.mat-mdc-button-base {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .mat-mdc-form-field.mat-form-field-appearance-outline {
@@ -173,6 +174,9 @@ select,
 
   &.mat-focused .mdc-text-field--outlined {
     border-color: var(--sys-color-primary);
+    // Anel de foco: a borda já é laranja em repouso, então só ela não indica foco.
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sys-color-primary) 45%, transparent);
+    overflow: visible;
     background-color: rgba(217, 217, 217, 0.16);
   }
 
@@ -213,7 +217,7 @@ select,
     padding: 0;
 
     &::placeholder {
-      color: rgba(255, 255, 255, 0.45);
+      color: rgba(255, 255, 255, 0.6);
     }
 
     &:-webkit-autofill,
@@ -250,11 +254,12 @@ select {
   transition: border-color 0.15s ease, background-color 0.15s ease;
 
   &::placeholder {
-    color: rgba(255, 255, 255, 0.45);
+    color: rgba(255, 255, 255, 0.6);
   }
 
   &:focus {
-    outline: none;
+    outline: 2px solid var(--sys-color-primary);
+    outline-offset: 2px;
     border-color: var(--sys-color-primary);
     background-color: rgba(217, 217, 217, 0.16);
   }
@@ -277,11 +282,12 @@ textarea:not(.mat-mdc-input-element) {
   transition: border-color 0.15s ease, background-color 0.15s ease;
 
   &::placeholder {
-    color: rgba(255, 255, 255, 0.45);
+    color: rgba(255, 255, 255, 0.6);
   }
 
   &:focus {
-    outline: none;
+    outline: 2px solid var(--sys-color-primary);
+    outline-offset: 2px;
     border-color: var(--sys-color-primary);
     background-color: rgba(217, 217, 217, 0.16);
   }
@@ -336,7 +342,7 @@ textarea:not(.mat-mdc-input-element) {
     }
 
     &.mdc-list-item--disabled .mdc-list-item__primary-text {
-      color: rgba(255, 255, 255, 0.45);
+      color: rgba(255, 255, 255, 0.6);
     }
 
     &:hover:not(.mdc-list-item--disabled),
@@ -367,10 +373,10 @@ textarea:not(.mat-mdc-input-element) {
       color: #{$sys-color-white};
       font: inherit;
       font-size: 0.875rem;
-      outline: none;
+      outline: 2px solid transparent;
 
       &::placeholder {
-        color: rgba(255, 255, 255, 0.45);
+        color: rgba(255, 255, 255, 0.6);
       }
 
       &:focus {

@@ -3,7 +3,7 @@
   background-color: rgba(217, 217, 217, 0.1);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--border-2);
   border-radius: 1.5rem;
   box-shadow: none;
   color: var(--sys-color-white);
@@ -73,7 +73,7 @@
   right: 0;
   z-index: 100;
   background: #1a1a1a;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-1);
   border-radius: 8px;
   max-height: 200px;
   overflow-y: auto;
@@ -87,9 +87,9 @@
   padding: 0.75rem 1rem;
   background: none;
   border: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.875rem;
+  border-bottom: 1px solid var(--border-1);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
   text-align: left;
   cursor: pointer;
   font-family: inherit;
@@ -97,7 +97,7 @@
 
   &:hover {
     background: color-mix(in srgb, var(--sys-color-primary) 10%, transparent);
-    color: #fff;
+    color: var(--text-1);
   }
 
   &:last-child {
@@ -108,6 +108,6 @@
 // Fix subtitle visibility
 .editar-card {
   mat-card-subtitle {
-    color: rgba(255, 255, 255, 0.6) !important;
+    color: var(--text-3) !important;
   }
 }

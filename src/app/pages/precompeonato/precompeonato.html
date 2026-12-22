@@ -1,23 +1,5 @@
 <main class="precompeonato-page mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
 
-  @if (rodadaAtiva() && jaInscrito()) {
-    <div class="notif-rodada glass-card">
-      <mat-icon class="notif-icon">notifications_active</mat-icon>
-      <div>
-        <strong class="text-orange-400">{{ rodadaAtiva()!.titulo ?? 'Rodada ' + rodadaAtiva()!.numero }} em andamento!</strong>
-        <p class="text-sm text-white/60">Confira sua mesa e registre o resultado.</p>
-      </div>
-    </div>
-  } @else if (avisoProximaRodada() && jaInscrito()) {
-    <div class="notif-rodada glass-card">
-      <mat-icon class="notif-icon">event_upcoming</mat-icon>
-      <div>
-        <strong class="text-orange-400">{{ avisoProximaRodada() }}</strong>
-        <p class="text-sm text-white/60">Fique de olho para o check-in quando a rodada abrir.</p>
-      </div>
-    </div>
-  }
-
   <section class="precompeonato-hero" aria-label="Campeonato">
     @if (campeonato(); as camp) {
       @if (bannerSrc(camp.bannerUrl); as src) {
@@ -32,35 +14,46 @@
       }
     } @else if (!campeonatoLoading()) {
       <h1 class="precompeonato-hero__title">Precompeonato</h1>
-      <p class="precompeonato-hero__subtitle">Nenhum campeonato cadastrado.</p>
+      <p class="precompeonato-hero__subtitle precompeonato-hero__subtitle--vazio">Ainda não há campeonato aberto. Avisamos por notificação quando houver.</p>
     }
 
-    <div class="precompeonato-hero__ctas">
-      <button mat-flat-button color="primary" type="button" (click)="toggleMesasView()">
-        <fa-icon [icon]="ctaMesasIcon()" class="precompeonato-hero__cta-icon" />
-        {{ ctaMesasLabel() }}
-      </button>
+    @if (totalJogadores()) {
+      <p class="precompeonato-hero__stats">
+        <span><strong>{{ totalJogadores() }}</strong> jogadores</span>
+        <span><strong>{{ totalDecksUnicos() || '—' }}</strong> decks únicos</span>
+        <span><strong>{{ totalCommanders() || '—' }}</strong> commanders</span>
+      </p>
+    }
 
-      <button mat-stroked-button color="primary" type="button" (click)="toggleTabelaView()">
-        <fa-icon [icon]="ctaTabelaIcon()" class="precompeonato-hero__cta-icon" />
-        {{ ctaTabelaLabel() }}
-      </button>
+    @if (rodadaAtiva() && jaInscrito()) {
+      <div class="notif-rodada" role="status">
+        <mat-icon class="notif-icon" aria-hidden="true">notifications_active</mat-icon>
+        <div>
+          <strong>{{ rodadaAtiva()!.titulo ?? 'Rodada ' + rodadaAtiva()!.numero }} em andamento</strong>
+          <p>Confira sua mesa e registre o resultado.</p>
+        </div>
+      </div>
+    } @else if (avisoProximaRodada() && jaInscrito()) {
+      <div class="notif-rodada" role="status">
+        <mat-icon class="notif-icon" aria-hidden="true">event_upcoming</mat-icon>
+        <div>
+          <strong>{{ avisoProximaRodada() }}</strong>
+          <p>Fique de olho para o check-in quando a rodada abrir.</p>
+        </div>
+      </div>
+    }
 
-      <button mat-stroked-button color="primary" type="button" (click)="toggleChaveView()">
-        <mat-icon class="precompeonato-hero__cta-icon">account_tree</mat-icon>
-        {{ viewMode() === 'chave' ? 'Ver Planeswalkers' : 'Ver chave do mata-mata' }}
-      </button>
-
-      @if (inscricoesAbertas() && !jaInscrito()) {
+    @if (inscricoesAbertas() && !jaInscrito()) {
+      <div class="precompeonato-hero__ctas">
         <button mat-flat-button color="primary" type="button" (click)="abrirInscricao()">
           <fa-icon [icon]="faUserPlus" class="precompeonato-hero__cta-icon" />
           Inscrever-se
         </button>
-      }
+      </div>
+    }
 
-
-
-      @if (showCheckInButton()) {
+    @if (showCheckInButton()) {
+      <div class="precompeonato-hero__ctas">
         <button
           mat-flat-button
           color="primary"
@@ -81,39 +74,28 @@
             }
           }
         </button>
-      }
-    </div>
+      </div>
+    }
 
     @if (avisoCheckIn(); as aviso) {
       <p class="precompeonato-hero__descricao">{{ aviso }}</p>
     }
-
-    <div class="precompeonato-hero__stats">
-      <div class="precompeonato-hero__stat">
-        <span class="precompeonato-hero__stat-icon" aria-hidden="true">
-          <fa-icon [icon]="faUserPlus" />
-        </span>
-        <span class="precompeonato-hero__stat-value">{{ totalJogadores() || '—' }}</span>
-        <span class="precompeonato-hero__stat-label">Jogadores</span>
-      </div>
-
-      <div class="precompeonato-hero__stat">
-        <span class="precompeonato-hero__stat-icon" aria-hidden="true">
-          <fa-icon [icon]="faLayerGroup" />
-        </span>
-        <span class="precompeonato-hero__stat-value">{{ totalDecksUnicos() || '—' }}</span>
-        <span class="precompeonato-hero__stat-label">Decks Únicos</span>
-      </div>
-
-      <div class="precompeonato-hero__stat">
-        <span class="precompeonato-hero__stat-icon" aria-hidden="true">
-          <fa-icon [icon]="faWandSparkles" />
-        </span>
-        <span class="precompeonato-hero__stat-value">{{ totalCommanders() || '—' }}</span>
-        <span class="precompeonato-hero__stat-label">Commanders</span>
-      </div>
-    </div>
   </section>
+
+  <div class="precompeonato-tabs" role="tablist" aria-label="Visão do campeonato">
+    @for (v of views; track v.id) {
+      <button
+        type="button"
+        role="tab"
+        class="precompeonato-tabs__tab"
+        [class.precompeonato-tabs__tab--active]="viewMode() === v.id"
+        [attr.aria-selected]="viewMode() === v.id"
+        (click)="setView(v.id)"
+      >
+        {{ v.label }}
+      </button>
+    }
+  </div>
 
   @if (viewMode() === 'mesas') {
     @defer (on immediate) {
@@ -133,9 +115,7 @@
     }
   } @else if (viewMode() === 'tabela') {
     @if (loading()) {
-      <div class="flex flex-1 items-center justify-center py-24">
-        <mat-spinner diameter="48" />
-      </div>
+      <app-skeleton forma="linha" [quantidade]="6" rotulo="Carregando jogadores…" />
     } @else if (error()) {
       <div class="precompeonato-empty">
         <p class="precompeonato-empty__message">{{ error() }}</p>

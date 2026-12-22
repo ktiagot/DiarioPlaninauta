@@ -1,4 +1,4 @@
-<div class="portal-page flex min-h-screen flex-col items-center justify-center gap-8 p-4">
+<div class="login portal-page flex min-h-screen flex-col items-center justify-center gap-6 p-4">
 
   <app-portal-brand />
 
@@ -6,99 +6,75 @@
     <img [src]="bannerUrl()" alt="Campeonato atual" class="login-banner" />
   }
 
-  <mat-card class="login-card">
-    <mat-card-header class="text-center w-full flex flex-col items-center justify-center">
-      <mat-card-title class="text-2xl font-bold text-white">Login</mat-card-title>
-      <p class="text-white">Use seu e-mail do apoia.se</p>
-    </mat-card-header>
+  <section class="login-card" aria-labelledby="login-titulo">
+    <h1 id="login-titulo" class="login-card__titulo">Entrar</h1>
+    <p class="login-card__sub">Use o e-mail do APOIA.se.</p>
 
-    <mat-card-content class="pt-4 mt-6 form-container">
-      <form #loginForm="ngForm" (ngSubmit)="login(loginForm)" class="flex flex-col gap-4" novalidate>
+    <form #loginForm="ngForm" (ngSubmit)="login(loginForm)" class="login-form" novalidate>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>E-mail</mat-label>
+        <input
+          matInput
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          #emailInput="ngModel"
+          required
+          email
+          placeholder="seu@email.com"
+          autocomplete="email"
+        />
+        @if (emailInput.invalid && emailInput.touched) {
+          <mat-error>
+            @if (emailInput.hasError('required')) { Informe seu e-mail }
+            @else if (emailInput.hasError('email')) { Digite um e-mail válido }
+          </mat-error>
+        }
+      </mat-form-field>
 
-        <label for="email" class="text-white">E-mail</label>
-        <mat-form-field appearance="outline" class="w-full">
-          <input
-            matInput
-            type="email"
-            name="email"
-            [(ngModel)]="email"
-            #emailInput="ngModel"
-            required
-            email
-            placeholder="seu@email.com"
-            autocomplete="email"
-          />
-          @if (emailInput.invalid && emailInput.touched) {
-            <mat-error>
-              @if (emailInput.hasError('required')) { Informe seu e-mail }
-              @else if (emailInput.hasError('email')) { Digite um e-mail válido }
-            </mat-error>
-          }
-        </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Senha</mat-label>
+        <input
+          matInput
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          #passwordInput="ngModel"
+          required
+          minlength="8"
+          placeholder="Sua senha"
+          autocomplete="current-password"
+        />
+        @if (passwordInput.invalid && passwordInput.touched) {
+          <mat-error>
+            @if (passwordInput.hasError('required')) { Informe sua senha }
+            @else if (passwordInput.hasError('minlength')) { A senha deve ter ao menos 8 caracteres }
+          </mat-error>
+        }
+      </mat-form-field>
 
-        <label for="password" class="text-white">Senha</label>
-        <mat-form-field appearance="outline" class="w-full">
-          <input
-            matInput
-            type="password"
-            name="password"
-            [(ngModel)]="password"
-            #passwordInput="ngModel"
-            required
-            minlength="8"
-            placeholder="Sua senha"
-            autocomplete="current-password"
-          />
-          @if (passwordInput.invalid && passwordInput.touched) {
-            <mat-error>
-              @if (passwordInput.hasError('required')) { Informe sua senha }
-              @else if (passwordInput.hasError('minlength')) { A senha deve ter ao menos 8 caracteres }
-            </mat-error>
-          }
-        </mat-form-field>
-
-        <button
-          mat-flat-button
-          color="primary"
-          type="submit"
-          [disabled]="loginForm.invalid || loading()"
-          class="w-full"
-        >
-          @if (loading()) { Entrando… } @else { Entrar }
-        </button>
-
-        <a
-          routerLink="/recuperar-senha"
-          class="text-sm text-center text-white/70 hover:text-white underline"
-        >
-          Esqueci minha senha
-        </a>
-
-        <button
-          mat-flat-button
-          color="secondary"
-          (click)="createAccount()"
-        >
-          Criar conta
-        </button>
-      </form>
-    </mat-card-content>
-
-    <mat-card-footer class="px-4 pb-4 mt-6 flex items-center justify-center">
-      <span class="text-white mr-6">Não faz parte ainda?</span>
       <button
         mat-flat-button
         color="primary"
-        (click)="goToApoiaSe()"
-        target="_blank"
+        type="submit"
+        [disabled]="loginForm.invalid || loading()"
+        class="login-form__enviar"
       >
-        Vem pro apoia.se! 🎮
+        @if (loading()) { Entrando… } @else { Entrar }
       </button>
-    </mat-card-footer>
-  </mat-card>
 
-  <p class="text-white text-center">
-    <span class="font-bold">A maior comunidade de card games do Brasil.</span>
-  </p>
+      <a routerLink="/recuperar-senha" class="login-card__link">Esqueci minha senha</a>
+    </form>
+
+    <div class="login-card__rodape">
+      <p>Ainda não tem conta?</p>
+      <div class="login-card__acoes">
+        <button mat-stroked-button type="button" (click)="createAccount()">Criar conta</button>
+        <button mat-stroked-button type="button" (click)="goToApoiaSe()">Conhecer o APOIA.se</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="login__lema">A maior comunidade de card games do Brasil.</p>
 
 </div>

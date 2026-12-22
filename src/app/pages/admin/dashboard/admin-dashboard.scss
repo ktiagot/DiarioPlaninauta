@@ -38,9 +38,9 @@
   align-items: center;
   gap: 0.4rem;
   padding: 1.25rem 1rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface-1);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-1);
   border-radius: 12px;
   transition: border-color 0.2s;
 
@@ -50,20 +50,20 @@
 
   &__icon {
     color: var(--sys-color-primary);
-    font-size: 1.5rem;
+    font-size: var(--fs-2xl);
     width: 1.5rem;
     height: 1.5rem;
   }
 
   &__value {
-    font-size: 1.75rem;
+    font-size: var(--fs-3xl);
     font-weight: 700;
-    color: #fff;
+    color: var(--text-1);
     line-height: 1;
   }
 
   &__label {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     color: #aaa;
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -72,16 +72,16 @@
 }
 
 .chart-card {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface-1);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-1);
   border-radius: 12px;
   padding: 1.25rem;
 
   &__title {
-    font-size: 0.9rem;
+    font-size: var(--fs-base);
     font-weight: 700;
-    color: #fff;
+    color: var(--text-1);
     margin-bottom: 1rem;
   }
 

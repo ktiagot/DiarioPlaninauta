@@ -1,74 +1,56 @@
-.perfil-page {
+.perfil {
   min-height: calc(100vh - 4rem);
 }
 
-.perfil-card,
-.perfil-promo-card {
-  --mat-card-elevated-container-color: rgba(217, 217, 217, 0.1);
-  background-color: rgba(217, 217, 217, 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 1.5rem;
-  overflow: hidden;
-  color: var(--sys-color-white);
-}
-
-.perfil-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 260px) 1px minmax(0, 1fr);
-  gap: 0;
-  align-items: start;
-}
-
-.perfil-left {
+// ── Identidade ───────────────────────────────────────────────
+.perfil__id {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
-  padding: 2rem 1.5rem;
-  text-align: center;
+  gap: var(--space-4) var(--space-6);
 }
 
-.perfil-right {
-  padding: 2rem 1.75rem;
-}
-
-.perfil-divider {
-  height: auto;
-  align-self: stretch;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
-.perfil-avatar-wrap {
+.perfil__avatar-wrap {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex-shrink: 0;
 }
 
-.perfil-avatar {
+.perfil__avatar {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 7rem;
-  height: 7rem;
+  width: 6rem;
+  height: 6rem;
   overflow: hidden;
-  border: 3px solid color-mix(in srgb, var(--sys-color-primary) 45%, transparent);
+  border: 3px solid var(--border-accent);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--surface-2);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
-.perfil-badge-icon {
+.perfil__avatar-inicial {
+  color: var(--text-2);
+  font-size: var(--fs-3xl);
+  font-weight: 700;
+}
+
+.perfil__selo {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-top: -1.125rem;
-  border: 2px solid color-mix(in srgb, var(--sys-color-primary) 55%, transparent);
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--border-accent);
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.75);
+  background: var(--sys-color-bg);
   color: var(--sys-color-primary);
 
   mat-icon {
@@ -77,276 +59,305 @@
     font-size: 1.125rem;
   }
 
-  &--default {
-    color: rgba(255, 255, 255, 0.65);
-    border-color: rgba(255, 255, 255, 0.2);
+  &--padrao {
+    color: var(--text-3);
+    border-color: var(--border-2);
   }
 }
 
-.perfil-section-label {
-  margin-bottom: 0.5rem;
-  color: var(--sys-color-primary);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.perfil__id-texto {
+  flex: 1;
+  min-width: 12rem;
 }
 
-.perfil-supporter-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.45rem 1rem;
-  border-radius: 9999px;
-  background: var(--sys-color-primary);
-  color: var(--sys-color-white);
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.perfil-result-list,
-.perfil-plain-list,
-.perfil-deck-list {
+.perfil__nick {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  color: var(--text-1);
+  font-size: var(--fs-3xl);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
-.perfil-result-list li,
-.perfil-plain-list li {
-  padding: 0.35rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.875rem;
+.perfil__pronome {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
 
-  &:last-child {
-    border-bottom: none;
+.perfil__nome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.perfil__telefone {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.perfil__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+
+  a {
+    min-height: var(--target-min);
   }
 }
 
-.perfil-info-row {
+// ── Seções ───────────────────────────────────────────────────
+.perfil__titulo {
+  margin: 0 0 var(--space-4);
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.perfil__colunas {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: 1fr;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.perfil__dados {
   display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.35rem 0;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.9rem;
+  flex-direction: column;
+  margin: 0;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-1);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text-3);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+
+    fa-icon {
+      color: var(--sys-color-primary);
+    }
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-1);
+    font-size: var(--fs-base);
+    overflow-wrap: anywhere;
+  }
 }
 
-.perfil-info-icon {
-  flex-shrink: 0;
-  width: 1rem;
-  color: var(--sys-color-primary);
+.perfil__ausente {
+  color: var(--text-3);
 }
 
-.perfil-deck-list li {
+// ── Mesas ────────────────────────────────────────────────────
+.perfil__mesas {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.perfil__mesa {
+  padding: var(--space-4);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+
+.perfil__mesa-topo {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.35rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.875rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 
-  &:last-child {
-    border-bottom: none;
+  h3 {
+    margin: 0;
+    color: var(--text-1);
+    font-size: var(--fs-sm);
+    font-weight: 700;
   }
 }
 
-.perfil-promo-banner {
-  display: block;
-  width: 100%;
-  min-height: 6rem;
-  overflow: hidden;
-  border: 1px dashed color-mix(in srgb, var(--sys-color-primary) 35%, transparent);
-  border-radius: 0.75rem;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--sys-color-primary) 20%, transparent), rgba(120, 40, 0, 0.28));
-  padding: 0;
-  cursor: default;
-
-  &--clickable {
-    cursor: pointer;
-
-    &:hover {
-      border-color: color-mix(in srgb, var(--sys-color-primary) 60%, transparent);
-    }
-  }
+.perfil__tag {
+  flex-shrink: 0;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
 }
 
-// Placeholder (quando não há imagem de banner configurada)
-.perfil-promo-placeholder {
+.perfil__jogadores {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  width: 100%;
-  min-height: 7rem;
-  padding: 1.25rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--sys-color-primary) 35%, transparent);
-  border-radius: 0.75rem;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--sys-color-primary) 12%, transparent), rgba(120, 40, 0, 0.18));
-  color: rgba(255, 255, 255, 0.85);
-  text-align: center;
-  cursor: default;
-  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
-
-  mat-icon {
-    color: var(--sys-color-primary);
-    font-size: 1.6rem;
-    width: 1.6rem;
-    height: 1.6rem;
-  }
-
-  &__title {
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-
-  &__cta {
-    font-size: 0.75rem;
-    color: var(--sys-color-primary);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  &--clickable {
-    cursor: pointer;
-
-    &:hover {
-      border-color: color-mix(in srgb, var(--sys-color-primary) 70%, transparent);
-      background: linear-gradient(135deg, color-mix(in srgb, var(--sys-color-primary) 20%, transparent), rgba(120, 40, 0, 0.28));
-      transform: translateY(-1px);
-    }
-  }
-}
-
-@media (max-width: 1023px) {
-  .perfil-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .perfil-left {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  }
-
-  .perfil-right {
-    padding-top: 1.5rem;
-  }
-}
-
-@media (max-width: 639px) {
-  .perfil-left,
-  .perfil-right {
-    padding-inline: 1.25rem;
-  }
-}
-
-
-// --- Minhas Mesas ---
-.perfil-mesa-card {
-  --mat-card-elevated-container-color: rgba(217, 217, 217, 0.08);
-  background-color: rgba(217, 217, 217, 0.08);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 1rem;
-  color: var(--sys-color-white);
-}
-
-.perfil-mesa-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.2rem 0.6rem;
-  border-radius: 9999px;
-  font-size: 0.7rem;
-  font-weight: 600;
-
-  &--finalizada {
-    background: rgba(76, 175, 80, 0.2);
-    color: #81c784;
-  }
-
-  &--andamento {
-    background: color-mix(in srgb, var(--sys-color-primary) 20%, transparent);
-    color: var(--sys-color-primary);
-  }
-}
-
-.perfil-mesa-jogadores {
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 
   li {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.25rem 0;
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.7);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-
-    &:last-child {
-      border-bottom: none;
-    }
+    align-items: baseline;
+    gap: var(--space-2);
+    font-size: var(--fs-sm);
   }
 }
 
-.perfil-mesa-jogador-nick {
+.perfil__jogador-nick {
+  color: var(--text-1);
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
 }
 
-.perfil-mesa-jogador-pos {
-  margin-left: auto;
-  font-weight: 700;
-  font-size: 0.75rem;
+.perfil__jogador-deck {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.perfil-mesa-jogador--destaque {
-  .perfil-mesa-jogador-nick,
-  .perfil-mesa-jogador-pos {
-    color: var(--sys-color-primary);
-  }
+.perfil__jogador-pos {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
 }
 
-.perfil-mesa-tipo {
-  flex-shrink: 0;
-  font-size: 0.62rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
+.perfil__jogador--destaque .perfil__jogador-pos {
   color: var(--sys-color-primary);
-  background: color-mix(in srgb, var(--sys-color-primary) 15%, transparent);
-  border: 1px solid color-mix(in srgb, var(--sys-color-primary) 35%, transparent);
+  font-weight: 700;
 }
 
-.perfil-mesa-link {
+.perfil__minha-pos {
+  margin: var(--space-3) 0 0;
+  color: var(--sys-color-primary);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.perfil__link-partida {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  margin-top: 0.75rem;
-  padding: 0.35rem 0.7rem;
-  border-radius: 0.5rem;
-  font-size: 0.8rem;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  margin-top: var(--space-2);
+  color: var(--sys-color-primary);
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-decoration: none;
-  color: var(--sys-color-primary);
-  background: color-mix(in srgb, var(--sys-color-primary) 15%, transparent);
-  transition: background 0.2s;
-
-  &:hover {
-    background: color-mix(in srgb, var(--sys-color-primary) 25%, transparent);
-  }
 
   mat-icon {
-    font-size: 1rem;
     width: 1rem;
     height: 1rem;
+    font-size: 1rem;
   }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// ── Estados vazios ───────────────────────────────────────────
+.perfil__vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px dashed var(--border-2);
+  border-radius: var(--radius-lg);
+
+  p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--text-1);
+    font-size: var(--fs-xl);
+  }
+
+  &--grande {
+    align-items: center;
+    padding: var(--space-8) var(--space-6);
+    text-align: center;
+  }
+}
+
+.perfil__vazio-icone {
+  width: 3rem;
+  height: 3rem;
+  color: var(--sys-color-primary);
+  font-size: 3rem;
+}
+
+// ── Comunidade ───────────────────────────────────────────────
+.perfil__promos {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.perfil__promo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+
+  mat-icon {
+    flex-shrink: 0;
+    color: var(--sys-color-primary);
+  }
+
+  span {
+    flex: 1;
+  }
+
+  &:hover {
+    border-color: var(--border-accent);
+    background: var(--surface-2);
+  }
+}
+
+.perfil__promo-seta {
+  color: var(--text-3) !important;
 }
