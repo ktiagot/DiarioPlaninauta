@@ -148,6 +148,10 @@
       </section>
     </div>
 
+    @if (userId) {
+      <app-vendas-perfil [userId]="userId" />
+    }
+
     <!-- Comunidade -->
     @if (promosVisiveis().length) {
       <section class="perfil__comunidade" aria-labelledby="perfil-comunidade">

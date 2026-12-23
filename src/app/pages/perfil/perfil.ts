@@ -2,6 +2,7 @@ import { SkeletonComponent } from '../../shared/skeleton/skeleton';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
+import { VendasPerfilComponent } from '../bazar/vendas-perfil/vendas-perfil';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -38,7 +39,7 @@ import { PROFILE_PROMOS } from './perfil.constants';
 @Component({
   selector: 'app-perfil',
   imports: [
-    SkeletonComponent, RouterLink,
+    SkeletonComponent, RouterLink, VendasPerfilComponent,
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
@@ -68,7 +69,7 @@ export class PerfilComponent implements OnInit {
   protected readonly minhasMesas = signal<MinhasMesa[]>([]);
   protected readonly minhasMesasCasuais = signal<Mesa[]>([]);
 
-  private readonly userId = this.session.getUserId();
+  protected readonly userId = this.session.getUserId();
 
   /** Formata data/hora da mesa casual em UTC-3. */
   private formatarDataHora(iso: string): string {

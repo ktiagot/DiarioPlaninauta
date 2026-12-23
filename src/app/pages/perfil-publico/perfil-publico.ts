@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { VendasPerfilComponent } from '../bazar/vendas-perfil/vendas-perfil';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
@@ -28,6 +29,7 @@ import { ContatoResponse } from '../../core/comunidade/comunidade.models';
   standalone: true,
   imports: [
     RouterLink,
+    VendasPerfilComponent,
     MatButtonModule,
     MatCardModule,
     MatDividerModule,
@@ -93,7 +95,7 @@ export class PerfilPublicoComponent implements OnInit {
   protected readonly avatarUrl = computed(() => this.profile()?.foto ?? null);
   protected readonly badgeLabel = computed(() => this.profile()?.badge ?? null);
 
-  private userId = '';
+  protected userId = '';
 
   ngOnInit(): void {
     this.userId = this.route.snapshot.paramMap.get('userId') ?? '';
