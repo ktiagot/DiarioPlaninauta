@@ -79,9 +79,25 @@
           <!-- Telefone -->
           <div class="field-group">
             <label for="telefone" class="text-white">Telefone</label>
-            <mat-form-field appearance="outline" class="w-full">
-              <input matInput id="telefone" type="tel" formControlName="telefone" />
-            </mat-form-field>
+            <div class="telefone-linha">
+              <mat-form-field appearance="outline" class="telefone-ddi">
+                <mat-select formControlName="ddi" aria-label="Código do país">
+                  @for (o of opcoesDdi; track o.codigo) {
+                    <mat-option [value]="o.codigo">{{ o.pais }} +{{ o.codigo }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="telefone-numero">
+                <input
+                  matInput
+                  id="telefone"
+                  type="tel"
+                  formControlName="telefone"
+                  placeholder="DDD + número, ex.: 11 99999-9999"
+                  autocomplete="tel-national"
+                />
+              </mat-form-field>
+            </div>
           </div>
 
           <!-- Cidade (Nominatim autocomplete) -->

@@ -5,6 +5,8 @@ export interface CreateUserRequest {
   sobrenome: string;
   nick: string;
   telefone: string;
+  /** Código do país do telefone, só dígitos (55 = Brasil). */
+  ddi?: string;
   formatos: string[];
   cidade: string;
 }
@@ -21,6 +23,7 @@ export interface User {
   sobrenome: string | null;
   nick: string | null;
   telefone: string | null;
+  ddi?: string;
   formatos: string[];
   cidade: string | null;
   foto: string | null;

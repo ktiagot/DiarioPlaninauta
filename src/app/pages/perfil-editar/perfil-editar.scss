@@ -111,3 +111,20 @@
     color: var(--text-3) !important;
   }
 }
+
+// Telefone: código do país (DDI) + número na mesma linha; empilha no celular estreito.
+.telefone-linha {
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 11rem) 1fr;
+  gap: var(--space-2);
+
+  @media (max-width: 380px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.telefone-ddi,
+.telefone-numero {
+  width: 100%;
+  min-width: 0;
+}

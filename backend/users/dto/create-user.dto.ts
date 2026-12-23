@@ -9,6 +9,7 @@ import {
   MinLength,
   ArrayNotEmpty,
   IsIn,
+  Matches,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -51,6 +52,15 @@ export class CreateUserDto {
   @IsString()
   @IsNotEmpty()
   telefone: string;
+
+  @ApiPropertyOptional({
+    example: '55',
+    description: 'Código do país do telefone, só dígitos (55 = Brasil). Padrão 55.',
+  })
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.replace(/\D/g, '') : value))
+  @Matches(/^[1-9]\d{0,3}$/, { message: 'Código do país inválido.' })
+  ddi?: string;
 
   @ApiProperty({
     example: ['Commander', 'Standard'],
