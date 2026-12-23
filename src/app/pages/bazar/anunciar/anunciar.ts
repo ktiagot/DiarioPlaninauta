@@ -256,6 +256,12 @@ export class BazarAnunciarComponent implements OnDestroy {
   }
 
   // ── passo 1 ──
+  /** Destaca, na lista de resultados, o comandante que casou com a busca. */
+  protected bateComBusca(comandante: string): boolean {
+    const q = this.busca().trim().toLocaleLowerCase('pt-BR');
+    return q.length > 1 && comandante.toLocaleLowerCase('pt-BR').includes(q);
+  }
+
   protected escolherPrecon(p: PreconListItem): void {
     this.precon.set(p);
     this.comandantes.set([]);

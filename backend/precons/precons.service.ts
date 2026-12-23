@@ -81,6 +81,11 @@ export class PreconsService {
             OR: [
               { nome: { contains: term, mode: 'insensitive' as const } },
               { setNome: { contains: term, mode: 'insensitive' as const } },
+              {
+                comandantes: {
+                  some: { comandante: { contains: term, mode: 'insensitive' as const } },
+                },
+              },
             ],
           }
         : {}),
@@ -88,6 +93,7 @@ export class PreconsService {
 
     const precons = await this.prisma.precon.findMany({
       where,
+      include: { comandantes: { orderBy: { ordem: 'asc' } } },
       orderBy: [{ ano: 'desc' }, { nome: 'asc' }],
     });
 

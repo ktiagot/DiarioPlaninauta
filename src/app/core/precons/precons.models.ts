@@ -3,6 +3,8 @@ export interface PreconListItem {
   nome: string;
   setNome: string;
   ano: number;
+  /** Nomes dos comandantes, na ordem do deck (vem na busca do catálogo). */
+  comandantes?: string[];
 }
 
 export interface PreconComandante {
@@ -14,7 +16,7 @@ export interface PreconComandante {
   isPrincipal: boolean;
 }
 
-export interface PreconAdmin extends PreconListItem {
+export interface PreconAdmin extends Omit<PreconListItem, 'comandantes'> {
   banido: boolean;
   isPartnerDeck: boolean;
   deckUrl: string | null;

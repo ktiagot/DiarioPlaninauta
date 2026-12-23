@@ -77,7 +77,7 @@
                   <input
                     type="search"
                     name="busca"
-                    placeholder="Nome do deck ou coleção"
+                    placeholder="Nome do deck, do comandante ou da coleção"
                     autocomplete="off"
                     [ngModel]="busca()"
                     (ngModelChange)="busca.set($event)"
@@ -89,12 +89,19 @@
                       <button type="button" class="resultado" (click)="escolherPrecon(r)">
                         <strong>{{ r.nome }}</strong>
                         <span>{{ r.setNome }}, {{ r.ano }}</span>
+                        @if (r.comandantes?.length) {
+                          <span class="resultado__cmd">
+                            @for (c of r.comandantes; track $index; let ultimo = $last) {
+                              <b [class.achou]="bateComBusca(c)">{{ c }}</b>{{ ultimo ? '' : ', ' }}
+                            }
+                          </span>
+                        }
                         <mat-icon aria-hidden="true">chevron_right</mat-icon>
                       </button>
                     </li>
                   } @empty {
                     @if (!buscando()) {
-                      <li class="resultados__vazio">Nenhum precon encontrado com esse nome.</li>
+                      <li class="resultados__vazio">Nenhum precon encontrado com esse deck, comandante ou coleção.</li>
                     }
                   }
                 </ul>
