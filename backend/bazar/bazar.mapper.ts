@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { AnuncioTipo, Prisma } from '@prisma/client';
 
 import { ORDEM_CORES } from './bazar.constants';
 
@@ -35,13 +35,17 @@ export interface UsuarioPublico {
 
 export interface AnuncioResumo {
   id: string;
+  tipo: AnuncioTipo;
+  /** Nome que aparece no card: o precon, "Deck de <comandante>" ou a carta. */
+  titulo: string;
+  bracket: number | null;
   status: string;
   preco: number;
   condicao: string;
   detalhes: string[];
   createdAt: Date;
   vendidoEm: Date | null;
-  precon: { id: string; nome: string; setNome: string; ano: number };
+  precon: { id: string; nome: string; setNome: string; ano: number } | null;
   comandante: { nome: string; colorIdentity: string } | null;
   cores: string;
   capaUrl: string | null;
@@ -58,7 +62,16 @@ export function coresDoPrecon(comandantes: { colorIdentity: string }[]): string 
   return ORDEM_CORES.filter((c) => set.has(c)).join('');
 }
 
+/** Nome do que está à venda, para card, notificação e mensagem do WhatsApp. */
+export function tituloAnuncio(a: { tipo: AnuncioTipo; cartaNome: string | null; precon: { nome: string } | null }): string {
+  if (a.precon) return a.precon.nome;
+  if (a.tipo === AnuncioTipo.MONTADO) return `Deck de ${a.cartaNome}`;
+  return a.cartaNome ?? 'anúncio';
+}
+
 function comandantePrincipal(a: AnuncioComIncludes) {
+  // Deck montado e carta avulsa: a própria carta faz o papel do comandante (arte e cores).
+  if (!a.precon) return a.cartaNome ? { nome: a.cartaNome, colorIdentity: a.cartaCores ?? '' } : null;
   const c =
     a.comandantePrincipal ??
     a.precon.comandantes.find((x) => x.isPrincipal) ??
@@ -70,15 +83,18 @@ function comandantePrincipal(a: AnuncioComIncludes) {
 export function toResumo(a: AnuncioComIncludes, logado: boolean): AnuncioResumo {
   const base: AnuncioResumo = {
     id: a.id,
+    tipo: a.tipo,
+    titulo: tituloAnuncio(a),
+    bracket: a.bracket,
     status: a.status,
     preco: a.preco,
     condicao: a.condicao,
     detalhes: a.detalhes,
     createdAt: a.createdAt,
     vendidoEm: a.vendidoEm,
-    precon: { id: a.precon.id, nome: a.precon.nome, setNome: a.precon.setNome, ano: a.precon.ano },
+    precon: a.precon && { id: a.precon.id, nome: a.precon.nome, setNome: a.precon.setNome, ano: a.precon.ano },
     comandante: comandantePrincipal(a),
-    cores: coresDoPrecon(a.precon.comandantes),
+    cores: a.precon ? coresDoPrecon(a.precon.comandantes) : (a.cartaCores ?? ''),
     capaUrl: a.fotos[0]?.url ?? null,
     totalFotos: a.fotos.length,
   };

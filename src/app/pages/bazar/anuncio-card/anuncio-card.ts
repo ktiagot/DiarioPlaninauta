@@ -7,6 +7,7 @@ import {
   ROTULO_CONDICAO,
   ROTULO_DETALHE,
   formatarPreco,
+  subtituloAnuncio,
 } from '../../../core/bazar/bazar.models';
 import { bannerSrc } from '../../../core/config/api.config';
 import { artUrl, degradeIdentidade } from '../../../core/scryfall/scryfall-art';
@@ -28,6 +29,7 @@ export class AnuncioCardComponent {
   readonly transicao = input(true);
 
   protected readonly preco = computed(() => formatarPreco(this.anuncio().preco));
+  protected readonly subtitulo = computed(() => subtituloAnuncio(this.anuncio()));
   protected readonly condicao = computed(() => ROTULO_CONDICAO[this.anuncio().condicao]);
   protected readonly vendido = computed(() => this.anuncio().status === 'VENDIDO');
   protected readonly degrade = computed(() => degradeIdentidade(this.anuncio().cores));

@@ -58,7 +58,7 @@
             <tr [class.selecionada]="selecionado()?.id === a.id" (click)="abrir(a)">
               <td>
                 <button type="button" class="tabela__deck" (click)="$event.stopPropagation(); abrir(a)">
-                  {{ a.precon.nome }}
+                  {{ a.titulo }}
                 </button>
               </td>
               <td>
@@ -92,7 +92,7 @@
   <aside class="painel" role="dialog" aria-modal="true" aria-labelledby="painel-titulo" (keydown.escape)="fechar()">
     <header class="painel__topo">
       <div>
-        <h2 id="painel-titulo">{{ a.precon.nome }}</h2>
+        <h2 id="painel-titulo">{{ a.titulo }}</h2>
         <span [class]="'status status--' + a.status">{{ rotuloStatus(a.status) }}</span>
         <span class="painel__preco">{{ preco(a.preco) }}</span>
       </div>

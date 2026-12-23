@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { AnuncioCondicao, AnuncioStatus, DenunciaMotivo, DenunciaStatus } from '@prisma/client';
+import { AnuncioCondicao, AnuncioStatus, AnuncioTipo, DenunciaMotivo, DenunciaStatus } from '@prisma/client';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -14,6 +14,7 @@ import {
   IsString,
   IsUrl,
   IsUUID,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -63,11 +64,40 @@ class LinksAnuncio {
 const bool = ({ value }: { value: unknown }) =>
   value === true || value === 'true' || value === '1' ? true : value === false || value === 'false' || value === '0' ? false : value;
 
+const ehPrecon = (o: CreateAnuncioDto) => (o.tipo ?? AnuncioTipo.PRECON) === AnuncioTipo.PRECON;
+
 export class CreateAnuncioDto extends LinksAnuncio {
-  @ApiProperty()
+  @ApiPropertyOptional({ enum: AnuncioTipo, default: AnuncioTipo.PRECON })
+  @IsOptional()
+  @IsEnum(AnuncioTipo)
+  tipo?: AnuncioTipo;
+
+  @ApiPropertyOptional({ description: 'Obrigatório no tipo PRECON.' })
+  @ValidateIf(ehPrecon)
   @IsString()
   @MaxLength(64)
-  preconId!: string;
+  preconId?: string;
+
+  @ApiPropertyOptional({ description: 'MONTADO: comandante. CARTA: a carta. Nome exato do Scryfall.' })
+  @ValidateIf((o) => !ehPrecon(o))
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty({ message: 'Escolha a carta.' })
+  @MaxLength(200)
+  cartaNome?: string;
+
+  @ApiPropertyOptional({ description: 'Identidade de cor da carta, em ordem WUBRG ("" = incolor).', example: 'WUBG' })
+  @IsOptional()
+  @Matches(/^W?U?B?R?G?$/, { message: 'Cores inválidas.' })
+  cartaCores?: string;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 5, description: 'Obrigatório no tipo MONTADO.' })
+  @ValidateIf((o) => o.tipo === AnuncioTipo.MONTADO)
+  @Type(() => Number)
+  @IsInt({ message: 'Escolha o bracket do deck.' })
+  @Min(1)
+  @Max(5)
+  bracket?: number;
 
   @ApiPropertyOptional({ description: 'Comandante principal (deve pertencer ao precon).' })
   @IsOptional()

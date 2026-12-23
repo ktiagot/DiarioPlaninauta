@@ -4,7 +4,7 @@
   [routerLink]="['/bazar/anuncio', anuncio().id]"
   [style.--identidade]="degrade()"
   (pointermove)="mover($event)"
-  [attr.aria-label]="anuncio().precon.nome + ', ' + preco() + (vendido() ? ', vendido' : '')"
+  [attr.aria-label]="anuncio().titulo + ', ' + preco() + (vendido() ? ', vendido' : '')"
 >
   <div class="card__arte" [style.view-transition-name]="transicao() ? 'arte-' + anuncio().id : null">
     @if (capa(); as src) {
@@ -25,11 +25,13 @@
       <span class="card__condicao">{{ condicao() }}</span>
     </div>
 
-    <h3 class="card__nome">{{ anuncio().precon.nome }}</h3>
+    <h3 class="card__nome">{{ anuncio().titulo }}</h3>
 
     <div class="card__comandante">
       <app-mana-pips [cores]="anuncio().cores" />
-      @if (anuncio().comandante; as c) {
+      @if (!anuncio().precon) {
+        <span class="card__comandante-nome">{{ subtitulo() }}</span>
+      } @else if (anuncio().comandante; as c) {
         <span class="card__comandante-nome">{{ c.nome }}</span>
       }
     </div>

@@ -11,7 +11,7 @@ import { AuthUser } from '../auth/strategies/jwt.strategy';
 import { NotificacoesService } from '../notificacoes/notificacoes.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { TagUsuario, tagsDosUsuarios } from './bazar-tags';
-import { INCLUDE_ANUNCIO, USUARIO_PUBLICO, toResumo } from './bazar.mapper';
+import { INCLUDE_ANUNCIO, USUARIO_PUBLICO, tituloAnuncio, toResumo } from './bazar.mapper';
 import { BazarService } from './bazar.service';
 import { AnalisarDenunciaDto, DenunciarAnuncioDto, ListarDenunciasQuery } from './dto/bazar.dto';
 
@@ -52,7 +52,7 @@ export class BazarDenunciasService {
   async denunciar(anuncioId: string, dto: DenunciarAnuncioDto, user: AuthUser) {
     const a = await this.prisma.anuncioBazar.findUnique({
       where: { id: anuncioId },
-      select: { status: true, vendedorId: true, precon: { select: { nome: true } } },
+      select: { status: true, vendedorId: true, tipo: true, cartaNome: true, precon: { select: { nome: true } } },
     });
     if (!a || !DENUNCIAVEIS.includes(a.status)) throw new NotFoundException('Anúncio não encontrado.');
     if (a.vendedorId === user.id) throw new BadRequestException('Você não pode denunciar o próprio anúncio.');
@@ -80,7 +80,7 @@ export class BazarDenunciasService {
 
     await this.avisarAdmins(
       'Nova denúncia no Bazar',
-      `${user.nick} denunciou o anúncio do ${a.precon.nome}: ${ROTULO_MOTIVO[dto.motivo]}.`,
+      `${user.nick} denunciou o anúncio do ${tituloAnuncio(a)}: ${ROTULO_MOTIVO[dto.motivo]}.`,
       denuncia.id,
     );
     return { motivo: denuncia.motivo, createdAt: denuncia.createdAt };
@@ -225,7 +225,7 @@ export class BazarDenunciasService {
         status: true,
         anuncioId: true,
         denuncianteId: true,
-        anuncio: { select: { status: true, precon: { select: { nome: true } } } },
+        anuncio: { select: { status: true, tipo: true, cartaNome: true, precon: { select: { nome: true } } } },
       },
     });
     if (!d) throw new NotFoundException('Denúncia não encontrada.');
@@ -263,7 +263,7 @@ export class BazarDenunciasService {
 
     if (remover) await this.bazar.removerAdmin(d.anuncioId, dto.resolucao, admin);
 
-    const deck = d.anuncio.precon.nome;
+    const deck = tituloAnuncio(d.anuncio);
     for (const e of encerrar) {
       await this.notificar(
         e.denuncianteId,

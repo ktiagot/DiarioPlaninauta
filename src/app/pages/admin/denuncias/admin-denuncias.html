@@ -61,7 +61,7 @@
                 }
               </span>
               <strong class="item__deck">
-                {{ d.anuncio.precon.nome }}
+                {{ d.anuncio.titulo }}
                 <span class="item__preco">{{ preco(d.anuncio.preco) }}</span>
               </strong>
               <span class="item__pessoas">
@@ -121,7 +121,7 @@
               }
             </span>
             <div class="anuncio__info">
-              <strong>{{ d.anuncio.precon.nome }}</strong>
+              <strong>{{ d.anuncio.titulo }}</strong>
               <span class="anuncio__linha">
                 <span class="anuncio__preco">{{ preco(d.anuncio.preco) }}</span>
                 <span [class]="'status status--' + d.anuncio.status">{{ rotuloAnuncio(d.anuncio.status) }}</span>

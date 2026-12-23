@@ -18,6 +18,7 @@ import {
   formatarMesAno,
   formatarPreco,
   hostDoLink,
+  subtituloAnuncio,
 } from '../../../core/bazar/bazar.models';
 import { BazarService } from '../../../core/bazar/bazar.service';
 import { bannerSrc } from '../../../core/config/api.config';
@@ -54,6 +55,7 @@ export class BazarDetalheComponent {
   private readonly snack = inject(MatSnackBar);
 
   protected readonly anuncio = signal<AnuncioDetalhe | null>(null);
+  protected readonly subtitulo = subtituloAnuncio;
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
   protected readonly ocupado = signal(false);
@@ -111,7 +113,7 @@ export class BazarDetalheComponent {
   protected readonly fotos = computed<FotoGaleria[]>(() => {
     const a = this.anuncio();
     if (!a) return [];
-    const nome = a.precon.nome;
+    const nome = a.titulo;
     const enviadas = a.fotos.map((f, i) => ({ url: bannerSrc(f.url)!, legenda: `${nome}, foto ${i + 1}` }));
     if (enviadas.length) return enviadas;
     return a.comandante ? [{ url: artUrl(a.comandante.nome), legenda: `Arte de ${a.comandante.nome}` }] : [];
@@ -187,7 +189,7 @@ export class BazarDetalheComponent {
     const a = this.anuncio();
     if (!a) return;
     const url = window.location.href;
-    const dados = { title: `${a.precon.nome} no Bazar`, text: `${a.precon.nome} por ${this.preco()}`, url };
+    const dados = { title: `${a.titulo} no Bazar`, text: `${a.titulo} por ${this.preco()}`, url };
     try {
       if (navigator.share) {
         await navigator.share(dados);

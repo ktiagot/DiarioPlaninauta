@@ -28,8 +28,8 @@
         }
 
         <p class="painel__preco">{{ preco() }}</p>
-        <h1 class="painel__nome">{{ a.precon.nome }}</h1>
-        <p class="painel__set">{{ a.precon.setNome }}, {{ a.precon.ano }}</p>
+        <h1 class="painel__nome">{{ a.titulo }}</h1>
+        <p class="painel__set">{{ subtitulo(a) }}</p>
         <p class="painel__publicado">
           <mat-icon aria-hidden="true">schedule</mat-icon>
           <span>
@@ -76,11 +76,11 @@
 
         @if (a.linkLigaMagic || a.linkListaCartas) {
           <section class="compare" aria-labelledby="t-compare">
-            <h2 id="t-compare">Compare na LigaMagic</h2>
+            <h2 id="t-compare">{{ a.tipo === 'MONTADO' ? 'Lista das cartas' : 'Compare na LigaMagic' }}</h2>
             <div class="compare__botoes">
               @if (a.linkLigaMagic; as link) {
                 <a class="compare__btn" [href]="link" target="_blank" rel="noopener noreferrer nofollow">
-                  <span class="compare__rotulo">Preço do deck lacrado</span>
+                  <span class="compare__rotulo">{{ a.tipo === 'CARTA' ? 'Preço da carta' : 'Preço do deck lacrado' }}</span>
                   <mat-icon aria-hidden="true">north_east</mat-icon>
                   <span class="sr-only">(abre a LigaMagic em uma nova guia)</span>
                 </a>

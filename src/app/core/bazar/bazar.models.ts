@@ -51,15 +51,38 @@ export interface UsuarioBazar {
   foto: string | null;
 }
 
+/** O que está à venda: precon do catálogo, deck montado ou carta avulsa. */
+export type AnuncioTipo = 'PRECON' | 'MONTADO' | 'CARTA';
+
+/** Brackets oficiais de Commander (nome usado pela Wizards). */
+export const BRACKETS = [
+  { valor: 1, rotulo: 'Exhibition' },
+  { valor: 2, rotulo: 'Core' },
+  { valor: 3, rotulo: 'Upgraded' },
+  { valor: 4, rotulo: 'Optimized' },
+  { valor: 5, rotulo: 'cEDH' },
+] as const;
+
+/** "Precon, Tarkir 2025", "Deck montado, Bracket 3" ou "Carta avulsa". */
+export function subtituloAnuncio(a: Pick<AnuncioResumo, 'tipo' | 'precon' | 'bracket'>): string {
+  if (a.precon) return `${a.precon.setNome}, ${a.precon.ano}`;
+  if (a.tipo === 'MONTADO') return a.bracket ? `Deck montado, Bracket ${a.bracket}` : 'Deck montado';
+  return 'Carta avulsa';
+}
+
 export interface AnuncioResumo {
   id: string;
+  tipo: AnuncioTipo;
+  /** O precon, "Deck de <comandante>" ou a carta. */
+  titulo: string;
+  bracket: number | null;
   status: AnuncioStatus;
   preco: number;
   condicao: AnuncioCondicao;
   detalhes: string[];
   createdAt: string;
   vendidoEm: string | null;
-  precon: { id: string; nome: string; setNome: string; ano: number };
+  precon: { id: string; nome: string; setNome: string; ano: number } | null;
   comandante: { nome: string; colorIdentity: string } | null;
   cores: string;
   capaUrl: string | null;
@@ -209,7 +232,11 @@ export interface FiltrosBazar {
 }
 
 export interface AnuncioPayload {
+  tipo?: AnuncioTipo;
   preconId?: string;
+  cartaNome?: string;
+  cartaCores?: string;
+  bracket?: number;
   comandantePrincipalId?: string;
   preco?: number;
   condicao?: AnuncioCondicao;

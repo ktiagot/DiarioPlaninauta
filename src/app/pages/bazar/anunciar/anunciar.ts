@@ -11,6 +11,8 @@ import {
   AnuncioCondicao,
   AnuncioDetalhe,
   AnuncioResumo,
+  AnuncioTipo,
+  BRACKETS,
   CONDICOES,
   DETALHES_BAZAR,
   ROTULO_DETALHE,
@@ -25,6 +27,7 @@ import { bannerSrc } from '../../../core/config/api.config';
 import { PreconComandante, PreconListItem } from '../../../core/precons/precons.models';
 import { PreconsService } from '../../../core/precons/precons.service';
 import { artUrl } from '../../../core/scryfall/scryfall-art';
+import { CartaScryfall, ScryfallService } from '../../../core/scryfall/scryfall.service';
 import { UsersService } from '../../../core/users/users.service';
 import { mensagemErro } from '../../../core/util/data-hora';
 import { EstadoErroComponent } from '../../../shared/estado-erro/estado-erro';
@@ -62,6 +65,7 @@ type Passo = 0 | 1 | 2 | 3;
 export class BazarAnunciarComponent implements OnDestroy {
   private readonly bazar = inject(BazarService);
   private readonly precons = inject(PreconsService);
+  private readonly scryfall = inject(ScryfallService);
   private readonly users = inject(UsersService);
   private readonly session = inject(SessionService);
   private readonly route = inject(ActivatedRoute);
@@ -72,6 +76,7 @@ export class BazarAnunciarComponent implements OnDestroy {
   protected readonly condicoes = CONDICOES;
   protected readonly detalhesOpcoes = DETALHES_BAZAR.map((d) => ({ valor: d, rotulo: ROTULO_DETALHE[d] }));
   protected readonly maxFotos = MAX_FOTOS;
+  protected readonly brackets = BRACKETS;
 
   /** id do anúncio em edição (null = novo). */
   protected readonly editandoId = signal<string | null>(null);
@@ -81,7 +86,19 @@ export class BazarAnunciarComponent implements OnDestroy {
   protected readonly salvando = signal(false);
   protected readonly processandoFotos = signal(false);
 
-  // passo 1
+  // passo 1: deck (precon ou montado) ou carta avulsa
+  protected readonly categoria = signal<'DECK' | 'CARTA' | null>(null);
+  protected readonly tipoDeck = signal<'PRECON' | 'MONTADO' | null>(null);
+  protected readonly tipo = computed<AnuncioTipo | null>(() =>
+    this.categoria() === 'CARTA' ? 'CARTA' : this.categoria() === 'DECK' ? this.tipoDeck() : null,
+  );
+  /** Deck montado: o comandante. Carta avulsa: a carta. */
+  protected readonly carta = signal<CartaScryfall | null>(null);
+  protected readonly buscaCarta = signal('');
+  protected readonly resultadosCarta = signal<CartaScryfall[]>([]);
+  protected readonly buscandoCarta = signal(false);
+  protected readonly bracket = signal<number | null>(null);
+
   protected readonly busca = signal('');
   protected readonly resultados = signal<PreconListItem[]>([]);
   protected readonly buscando = signal(false);
@@ -110,8 +127,10 @@ export class BazarAnunciarComponent implements OnDestroy {
   protected readonly linkLigaMagicInvalido = computed(
     () => !!this.linkLigaMagic().trim() && !ehLinkLigaMagic(this.linkLigaMagic()),
   );
-  protected readonly linkListaInvalido = computed(
-    () => !!this.linkListaCartas().trim() && !ehLinkValido(this.linkListaCartas()),
+  /** Deck montado só pode ser anunciado com a lista das cartas. */
+  protected readonly linkListaObrigatorio = computed(() => this.tipo() === 'MONTADO');
+  protected readonly linkListaInvalido = computed(() =>
+    this.linkListaCartas().trim() ? !ehLinkValido(this.linkListaCartas()) : this.linkListaObrigatorio(),
   );
 
   private urlsLocais: string[] = [];
@@ -122,6 +141,7 @@ export class BazarAnunciarComponent implements OnDestroy {
   });
 
   protected readonly cores = computed(() => {
+    if (this.tipo() !== 'PRECON') return this.carta()?.cores ?? '';
     const set = new Set(this.comandantes().flatMap((c) => c.colorIdentity.split('')));
     return ['W', 'U', 'B', 'R', 'G'].filter((c) => set.has(c)).join('');
   });
@@ -129,7 +149,16 @@ export class BazarAnunciarComponent implements OnDestroy {
   protected readonly passoValido = computed(() => {
     switch (this.passo()) {
       case 0:
-        return !!this.precon();
+        switch (this.tipo()) {
+          case 'PRECON':
+            return !!this.precon();
+          case 'MONTADO':
+            return !!this.carta() && !!this.bracket();
+          case 'CARTA':
+            return !!this.carta();
+          default:
+            return false;
+        }
       case 1:
         return !!this.condicao();
       case 2:
@@ -146,11 +175,16 @@ export class BazarAnunciarComponent implements OnDestroy {
 
   /** Card ao vivo com o que já foi preenchido. */
   protected readonly previa = computed<AnuncioResumo | null>(() => {
-    const p = this.precon();
-    if (!p) return null;
+    const tipo = this.tipo();
+    const p = tipo === 'PRECON' ? this.precon() : null;
+    const carta = tipo && tipo !== 'PRECON' ? this.carta() : null;
+    if (!p && !carta) return null;
     const c = this.comandantePrincipal();
     return {
       id: 'previa',
+      tipo: tipo!,
+      titulo: p ? p.nome : tipo === 'MONTADO' ? `Deck de ${carta!.name}` : carta!.name,
+      bracket: tipo === 'MONTADO' ? this.bracket() : null,
       status: 'ATIVO',
       preco: Math.round((this.preco() ?? 0) * 100),
       condicao: this.condicao() ?? 'NOVO',
@@ -158,7 +192,11 @@ export class BazarAnunciarComponent implements OnDestroy {
       createdAt: new Date().toISOString(),
       vendidoEm: null,
       precon: p,
-      comandante: c ? { nome: c.comandante, colorIdentity: c.colorIdentity } : null,
+      comandante: carta
+        ? { nome: carta.name, colorIdentity: carta.cores }
+        : c
+          ? { nome: c.comandante, colorIdentity: c.colorIdentity }
+          : null,
       cores: this.cores(),
       capaUrl: this.fotos()[0]?.url ?? null,
       totalFotos: this.fotos().length,
@@ -178,6 +216,20 @@ export class BazarAnunciarComponent implements OnDestroy {
       .subscribe((r) => {
         this.resultados.set(r.slice(0, 30));
         this.buscando.set(false);
+      });
+
+    toObservable(this.buscaCarta)
+      .pipe(
+        debounceTime(300),
+        switchMap((q) => {
+          this.buscandoCarta.set(q.trim().length >= 2);
+          return this.scryfall.buscarCartas(q.trim(), this.tipo() === 'MONTADO' ? 'is:commander' : '');
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe((r) => {
+        this.resultadosCarta.set(r);
+        this.buscandoCarta.set(false);
       });
 
     const id = this.route.snapshot.paramMap.get('id');
@@ -222,6 +274,12 @@ export class BazarAnunciarComponent implements OnDestroy {
   }
 
   private preencher(a: AnuncioDetalhe): void {
+    this.categoria.set(a.tipo === 'CARTA' ? 'CARTA' : 'DECK');
+    this.tipoDeck.set(a.tipo === 'CARTA' ? null : a.tipo);
+    this.bracket.set(a.bracket);
+    if (a.tipo !== 'PRECON' && a.comandante) {
+      this.carta.set({ name: a.comandante.nome, artCropUrl: artUrl(a.comandante.nome), cores: a.comandante.colorIdentity });
+    }
     this.precon.set(a.precon);
     this.comandantes.set(
       a.comandantes.map((c, i) => ({
@@ -256,6 +314,29 @@ export class BazarAnunciarComponent implements OnDestroy {
   }
 
   // ── passo 1 ──
+  protected escolherCategoria(c: 'DECK' | 'CARTA'): void {
+    if (c === this.categoria()) return;
+    this.categoria.set(c);
+    this.tipoDeck.set(null);
+    this.trocarCarta();
+  }
+
+  protected escolherTipoDeck(t: 'PRECON' | 'MONTADO'): void {
+    if (t === this.tipoDeck()) return;
+    this.tipoDeck.set(t);
+    this.trocarCarta();
+  }
+
+  protected escolherCarta(c: CartaScryfall): void {
+    this.carta.set(c);
+  }
+
+  protected trocarCarta(): void {
+    this.carta.set(null);
+    this.buscaCarta.set('');
+    this.resultadosCarta.set([]);
+  }
+
   /** Destaca, na lista de resultados, o comandante que casou com a busca. */
   protected bateComBusca(comandante: string): boolean {
     const q = this.busca().trim().toLocaleLowerCase('pt-BR');
@@ -399,7 +480,12 @@ export class BazarAnunciarComponent implements OnDestroy {
         await firstValueFrom(this.bazar.atualizar(editando, payload));
         id = editando;
       } else {
-        const criado = await firstValueFrom(this.bazar.criar({ ...payload, preconId: this.precon()!.id }));
+        const tipo = this.tipo()!;
+        const oQue =
+          tipo === 'PRECON'
+            ? { preconId: this.precon()!.id }
+            : { cartaNome: this.carta()!.name, cartaCores: this.carta()!.cores, bracket: this.bracket() ?? undefined };
+        const criado = await firstValueFrom(this.bazar.criar({ ...payload, tipo, ...oQue }));
         id = criado.id;
         const blobs = this.fotos().map((f) => f.blob!).filter(Boolean);
         if (blobs.length) {
