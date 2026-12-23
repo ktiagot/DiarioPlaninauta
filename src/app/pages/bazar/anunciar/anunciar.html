@@ -4,7 +4,7 @@
     {{ editandoId() ? 'Voltar ao anúncio' : 'Bazar' }}
   </a>
 
-  <h1 class="anunciar__titulo">{{ editandoId() ? 'Editar anúncio' : 'Anunciar deck' }}</h1>
+  <h1 class="anunciar__titulo">{{ editandoId() ? 'Editar anúncio' : 'Anunciar no Bazar' }}</h1>
 
   @if (erroCarga(); as msg) {
     <app-estado-erro titulo="Não dá para editar" [mensagem]="msg" />
@@ -41,7 +41,105 @@
         @switch (passo()) {
           @case (0) {
             <section class="bloco" aria-labelledby="t-deck">
-              <h2 id="t-deck">Qual precon você vai vender?</h2>
+              <h2 id="t-deck">O que você vai vender?</h2>
+              <div class="condicoes condicoes--2" role="radiogroup" aria-label="Tipo de anúncio">
+                <label class="condicao" [class.condicao--on]="categoria() === 'DECK'">
+                  <input type="radio" name="categoria" value="DECK" [checked]="categoria() === 'DECK'" (change)="escolherCategoria('DECK')" />
+                  <strong>Deck</strong>
+                  <span>Precon ou montado por você</span>
+                </label>
+                <label class="condicao" [class.condicao--on]="categoria() === 'CARTA'">
+                  <input type="radio" name="categoria" value="CARTA" [checked]="categoria() === 'CARTA'" (change)="escolherCategoria('CARTA')" />
+                  <strong>Carta avulsa</strong>
+                  <span>Uma carta só</span>
+                </label>
+              </div>
+
+              @if (categoria() === 'DECK') {
+                <fieldset class="grupo">
+                  <legend>Que tipo de deck?</legend>
+                  <div class="condicoes condicoes--2" role="radiogroup" aria-label="Tipo de deck">
+                    <label class="condicao" [class.condicao--on]="tipoDeck() === 'PRECON'">
+                      <input type="radio" name="tipoDeck" value="PRECON" [checked]="tipoDeck() === 'PRECON'" (change)="escolherTipoDeck('PRECON')" />
+                      <strong>Precon</strong>
+                      <span>Deck pronto da Wizards</span>
+                    </label>
+                    <label class="condicao" [class.condicao--on]="tipoDeck() === 'MONTADO'">
+                      <input type="radio" name="tipoDeck" value="MONTADO" [checked]="tipoDeck() === 'MONTADO'" (change)="escolherTipoDeck('MONTADO')" />
+                      <strong>Montado</strong>
+                      <span>Lista sua, com comandante e bracket</span>
+                    </label>
+                  </div>
+                </fieldset>
+              }
+
+              @if (tipo() === 'MONTADO') {
+                <fieldset class="grupo">
+                  <legend>Bracket</legend>
+                  <div class="condicoes condicoes--5" role="radiogroup" aria-label="Bracket">
+                    @for (b of brackets; track b.valor) {
+                      <label class="condicao condicao--bracket" [class.condicao--on]="bracket() === b.valor">
+                        <input type="radio" name="bracket" [value]="b.valor" [checked]="bracket() === b.valor" (change)="bracket.set(b.valor)" />
+                        <strong>{{ b.valor }}</strong>
+                        <span>{{ b.rotulo }}</span>
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+              }
+
+              @if (tipo() === 'MONTADO' || tipo() === 'CARTA') {
+                @if (carta(); as c) {
+                  <div class="escolhido">
+                    <img class="escolhido__arte" [src]="c.artCropUrl" alt="" (error)="$any($event.target).style.visibility = 'hidden'" />
+                    <div class="escolhido__info">
+                      <strong>{{ c.name }}</strong>
+                      <span>{{ tipo() === 'MONTADO' ? 'Comandante' : 'Carta avulsa' }}</span>
+                      <app-mana-pips [cores]="c.cores" />
+                    </div>
+                    @if (!editandoId()) {
+                      <button type="button" class="link" (click)="trocarCarta()">Trocar</button>
+                    }
+                  </div>
+                  @if (tipo() === 'MONTADO') {
+                    <p class="ajuda">Na última etapa você cola o link da lista das cartas (obrigatório para deck montado).</p>
+                  }
+                } @else {
+                  <label class="campo">
+                    <span>{{ tipo() === 'MONTADO' ? 'Comandante (obrigatório)' : 'Qual carta?' }}</span>
+                    <input
+                      type="search"
+                      name="buscaCarta"
+                      autocomplete="off"
+                      [placeholder]="tipo() === 'MONTADO' ? 'Nome do comandante, em inglês' : 'Nome da carta, em inglês'"
+                      [ngModel]="buscaCarta()"
+                      (ngModelChange)="buscaCarta.set($event)"
+                    />
+                  </label>
+                  @if (buscaCarta().trim().length >= 2) {
+                    <ul class="resultados" [attr.aria-busy]="buscandoCarta()">
+                      @for (r of resultadosCarta(); track r.name) {
+                        <li>
+                          <button type="button" class="resultado resultado--carta" (click)="escolherCarta(r)">
+                            <img [src]="r.artCropUrl" alt="" loading="lazy" />
+                            <strong>{{ r.name }}</strong>
+                            <span><app-mana-pips [cores]="r.cores" /></span>
+                            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                          </button>
+                        </li>
+                      } @empty {
+                        @if (!buscandoCarta()) {
+                          <li class="resultados__vazio">
+                            {{ tipo() === 'MONTADO' ? 'Nenhum comandante encontrado com esse nome.' : 'Nenhuma carta encontrada com esse nome.' }}
+                          </li>
+                        }
+                      }
+                    </ul>
+                  }
+                }
+              }
+
+              @if (tipo() === 'PRECON') {
               @if (precon(); as p) {
                 <div class="escolhido">
                   @if (comandantePrincipal(); as c) {
@@ -105,6 +203,7 @@
                     }
                   }
                 </ul>
+              }
               }
             </section>
           }
@@ -224,13 +323,14 @@
               </label>
 
               <fieldset class="links">
-                <legend>Compare na LigaMagic</legend>
+                <legend>{{ tipo() === 'MONTADO' ? 'Lista das cartas' : 'Compare na LigaMagic' }}</legend>
                 <p class="links__intro">
-                  Opcional. Os links aparecem no anúncio como botões e abrem em uma nova guia.
+                  {{ tipo() === 'MONTADO' ? 'Obrigatório para deck montado.' : 'Opcional.' }} Os links aparecem no anúncio como botões e abrem em uma nova guia.
                 </p>
 
+                @if (tipo() !== 'MONTADO') {
                 <label class="campo">
-                  <span>Preço do deck lacrado</span>
+                  <span>{{ tipo() === 'CARTA' ? 'Preço da carta' : 'Preço do deck lacrado' }}</span>
                   <input
                     type="url"
                     name="linkLigaMagic"
@@ -246,10 +346,10 @@
                     <span class="erro-campo" id="ajuda-liga">Use o link de uma página da LigaMagic (ligamagic.com.br).</span>
                   } @else {
                     <span class="ajuda" id="ajuda-liga">
-                      Abra a página do precon na LigaMagic e cole o endereço aqui.
-                      @if (precon(); as p) {
-                        <a [href]="buscaLiga(p.nome)" target="_blank" rel="noopener noreferrer">
-                          Procurar {{ p.nome }} na LigaMagic
+                      Abra a página {{ tipo() === 'CARTA' ? 'da carta' : 'do precon' }} na LigaMagic e cole o endereço aqui.
+                      @if (tipo() === 'CARTA' ? carta()?.name : precon()?.nome; as nome) {
+                        <a [href]="buscaLiga(nome)" target="_blank" rel="noopener noreferrer">
+                          Procurar {{ nome }} na LigaMagic
                           <mat-icon aria-hidden="true">open_in_new</mat-icon>
                         </a>
                       }
@@ -257,8 +357,11 @@
                   }
                 </label>
 
+                }
+
+                @if (tipo() !== 'CARTA') {
                 <label class="campo">
-                  <span>Preço da lista das cartas</span>
+                  <span>{{ tipo() === 'MONTADO' ? 'Link da lista (obrigatório)' : 'Preço da lista das cartas' }}</span>
                   <input
                     type="url"
                     name="linkListaCartas"
@@ -267,10 +370,11 @@
                     placeholder="https://..."
                     [attr.aria-invalid]="linkListaInvalido()"
                     aria-describedby="ajuda-lista"
+                    [attr.aria-required]="linkListaObrigatorio()"
                     [ngModel]="linkListaCartas()"
                     (ngModelChange)="linkListaCartas.set($event)"
                   />
-                  @if (linkListaInvalido()) {
+                  @if (linkListaInvalido() && linkListaCartas().trim()) {
                     <span class="erro-campo" id="ajuda-lista">Esse endereço não parece um link válido.</span>
                   } @else {
                     <span class="ajuda" id="ajuda-lista">
@@ -278,6 +382,7 @@
                     </span>
                   }
                 </label>
+                }
               </fieldset>
 
               <div class="linha">

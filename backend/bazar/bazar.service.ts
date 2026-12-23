@@ -6,7 +6,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { AnuncioEventoTipo, AnuncioStatus, Prisma } from '@prisma/client';
+import { AnuncioEventoTipo, AnuncioStatus, AnuncioTipo, Prisma } from '@prisma/client';
 
 import { AuthUser } from '../auth/strategies/jwt.strategy';
 import { NotificacoesService } from '../notificacoes/notificacoes.service';
@@ -21,6 +21,7 @@ import {
   USUARIO_PUBLICO,
   UsuarioPublico,
   linkWhatsapp,
+  tituloAnuncio,
   toResumo,
 } from './bazar.mapper';
 import {
@@ -96,7 +97,8 @@ export class BazarService {
         : query.ordem === 'maior'
           ? [{ preco: 'desc' }]
           : query.ordem === 'nome'
-            ? [{ precon: { nome: 'asc' } }]
+            ? // shortcut: precons A-Z primeiro, depois montados e cartas A-Z; ordenar pelo título exige ordenar em memória.
+              [{ precon: { nome: 'asc' } }, { cartaNome: 'asc' }]
             : [{ createdAt: 'desc' }];
     // Vendidos sempre depois dos disponíveis.
     ordem.unshift({ status: 'asc' });
@@ -117,9 +119,10 @@ export class BazarService {
     if (termo) {
       lista = lista.filter(
         ({ a }) =>
-          a.precon.nome.toLowerCase().includes(termo) ||
-          a.precon.setNome.toLowerCase().includes(termo) ||
-          a.precon.comandantes.some((c) => c.comandante.toLowerCase().includes(termo)) ||
+          a.precon?.nome.toLowerCase().includes(termo) ||
+          a.precon?.setNome.toLowerCase().includes(termo) ||
+          a.precon?.comandantes.some((c) => c.comandante.toLowerCase().includes(termo)) ||
+          a.cartaNome?.toLowerCase().includes(termo) ||
           (logado && a.vendedor.nick.toLowerCase().includes(termo)),
       );
     }
@@ -144,12 +147,16 @@ export class BazarService {
       ...toResumo(a, logado),
       descricao: a.descricao,
       fotos: a.fotos,
-      comandantes: a.precon.comandantes.map((c) => ({
-        id: c.id,
-        nome: c.comandante,
-        colorIdentity: c.colorIdentity,
-        isPrincipal: c.id === (a.comandantePrincipalId ?? a.precon.comandantes.find((x) => x.isPrincipal)?.id ?? a.precon.comandantes[0]?.id),
-      })),
+      comandantes: a.precon
+        ? a.precon.comandantes.map((c) => ({
+            id: c.id,
+            nome: c.comandante,
+            colorIdentity: c.colorIdentity,
+            isPrincipal: c.id === (a.comandantePrincipalId ?? a.precon.comandantes.find((x) => x.isPrincipal)?.id ?? a.precon.comandantes[0]?.id),
+          }))
+        : a.cartaNome
+          ? [{ id: 'carta', nome: a.cartaNome, colorIdentity: a.cartaCores ?? '', isPrincipal: true }]
+          : [],
       comandantePrincipalId: a.comandantePrincipalId,
       contatoWhatsapp: a.contatoWhatsapp,
       linkLigaMagic: a.linkLigaMagic,
@@ -238,13 +245,18 @@ export class BazarService {
   // ───────────────────────── escrita (dono) ─────────────────────────
 
   async criar(dto: CreateAnuncioDto, user: AuthUser): Promise<AnuncioDetalhe> {
-    const precon = await this.prisma.precon.findUnique({
-      where: { id: dto.preconId },
-      select: { id: true, comandantes: { select: { id: true } } },
-    });
-    if (!precon) throw new NotFoundException('Precon não encontrado no catálogo.');
-    if (dto.comandantePrincipalId && !precon.comandantes.some((c) => c.id === dto.comandantePrincipalId)) {
-      throw new BadRequestException('O comandante escolhido não é deste precon.');
+    const tipo = dto.tipo ?? AnuncioTipo.PRECON;
+    if (tipo === AnuncioTipo.PRECON) {
+      const precon = await this.prisma.precon.findUnique({
+        where: { id: dto.preconId },
+        select: { id: true, comandantes: { select: { id: true } } },
+      });
+      if (!precon) throw new NotFoundException('Precon não encontrado no catálogo.');
+      if (dto.comandantePrincipalId && !precon.comandantes.some((c) => c.id === dto.comandantePrincipalId)) {
+        throw new BadRequestException('O comandante escolhido não é deste precon.');
+      }
+    } else if (tipo === AnuncioTipo.MONTADO && !dto.linkListaCartas) {
+      throw new BadRequestException('Deck montado precisa do link da lista de cartas.');
     }
     await this.garantirLimiteAbertos(user.id);
 
@@ -257,8 +269,12 @@ export class BazarService {
       const a = await tx.anuncioBazar.create({
         data: {
           vendedorId: user.id,
-          preconId: dto.preconId,
-          comandantePrincipalId: dto.comandantePrincipalId ?? null,
+          tipo,
+          preconId: tipo === AnuncioTipo.PRECON ? dto.preconId : null,
+          comandantePrincipalId: tipo === AnuncioTipo.PRECON ? (dto.comandantePrincipalId ?? null) : null,
+          cartaNome: tipo === AnuncioTipo.PRECON ? null : dto.cartaNome,
+          cartaCores: tipo === AnuncioTipo.PRECON ? null : (dto.cartaCores ?? ''),
+          bracket: tipo === AnuncioTipo.MONTADO ? dto.bracket : null,
           preco: dto.preco,
           condicao: dto.condicao,
           detalhes: dto.detalhes ?? [],
@@ -279,7 +295,11 @@ export class BazarService {
   async atualizar(id: string, dto: UpdateAnuncioDto, user: AuthUser): Promise<AnuncioDetalhe> {
     const a = await this.doDono(id, user);
     this.exigirAberto(a.status);
+    if (a.tipo === AnuncioTipo.MONTADO && dto.linkListaCartas === null) {
+      throw new BadRequestException('Deck montado precisa do link da lista de cartas.');
+    }
     if (dto.comandantePrincipalId) {
+      if (!a.preconId) throw new BadRequestException('Só anúncio de precon tem comandante para escolher.');
       const ok = await this.prisma.preconComandante.count({
         where: { id: dto.comandantePrincipalId, preconId: a.preconId },
       });
@@ -414,6 +434,8 @@ export class BazarService {
         status: true,
         vendedorId: true,
         contatoWhatsapp: true,
+        tipo: true,
+        cartaNome: true,
         precon: { select: { nome: true } },
         vendedor: { select: { telefone: true, ddi: true } },
       },
@@ -429,11 +451,11 @@ export class BazarService {
         await tx.anuncioInteresse.create({ data: { anuncioId: id, userId: user.id } });
         await this.evento(tx, id, user.id, AnuncioEventoTipo.INTERESSE);
       });
-      await this.notificar(a.vendedorId, 'Novo interessado no Bazar', `${user.nick} tem interesse no seu ${a.precon.nome}.`, id);
+      await this.notificar(a.vendedorId, 'Novo interessado no Bazar', `${user.nick} tem interesse no seu ${tituloAnuncio(a)}.`, id);
     }
 
     return {
-      whatsappUrl: a.contatoWhatsapp ? linkWhatsapp(a.vendedor.telefone, a.precon.nome, a.vendedor.ddi) : null,
+      whatsappUrl: a.contatoWhatsapp ? linkWhatsapp(a.vendedor.telefone, tituloAnuncio(a), a.vendedor.ddi) : null,
       jaRegistrado: !!existente,
     };
   }
@@ -486,6 +508,7 @@ export class BazarService {
         {
           OR: [
             { precon: { nome: termo } },
+            { cartaNome: termo },
             { vendedor: { nick: termo } },
             { vendedor: { email: termo } },
             { comprador: { nick: termo } },
@@ -630,8 +653,11 @@ export class BazarService {
   }
 
   private async nomeDeck(id: string): Promise<string> {
-    const a = await this.prisma.anuncioBazar.findUnique({ where: { id }, select: { precon: { select: { nome: true } } } });
-    return a?.precon.nome ?? 'deck';
+    const a = await this.prisma.anuncioBazar.findUnique({
+      where: { id },
+      select: { tipo: true, cartaNome: true, precon: { select: { nome: true } } },
+    });
+    return a ? tituloAnuncio(a) : 'anúncio';
   }
 
   /** Notificação nunca derruba a operação principal. */

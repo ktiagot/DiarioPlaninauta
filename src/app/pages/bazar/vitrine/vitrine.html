@@ -2,7 +2,7 @@
   <header class="bazar__topo">
     <div class="bazar__titulo">
       <h1>Bazar</h1>
-      <p>Precons da comunidade, de jogador para jogador. Sem taxa e sem intermediário.</p>
+      <p>Decks e cartas da comunidade, de jogador para jogador. Sem taxa e sem intermediário.</p>
     </div>
     <div class="bazar__acoes">
       @if (logado()) {
@@ -185,7 +185,7 @@
           } @else {
             <mat-icon aria-hidden="true">storefront</mat-icon>
             <h2>O Bazar ainda está vazio</h2>
-            <p>Tem um precon parado na estante? Ele pode ser o primeiro da vitrine.</p>
+            <p>Tem um deck ou uma carta parada na estante? Pode ser o primeiro da vitrine.</p>
             <button type="button" class="btn btn--primario" (click)="anunciar()">Anunciar deck</button>
           }
         </div>
@@ -194,7 +194,7 @@
           @for (n of [totalAtivos()]; track n) {
             <strong class="numero">{{ n }}</strong>
           }
-          {{ totalAtivos() === 1 ? 'precon à venda' : 'precons à venda' }}
+          {{ totalAtivos() === 1 ? 'anúncio ativo' : 'anúncios ativos' }}
         </p>
         <div class="grade stagger">
           @for (a of anuncios(); track a.id) {

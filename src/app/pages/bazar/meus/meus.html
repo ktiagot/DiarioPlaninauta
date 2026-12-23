@@ -32,7 +32,7 @@
                 <img [src]="src" alt="" (error)="$any($event.target).style.visibility = 'hidden'" />
               }
               <span>
-                <strong>{{ c.precon.nome }}</strong>
+                <strong>{{ c.titulo }}</strong>
                 <span>{{ c.vendedor?.nick }} marcou você como comprador, por {{ preco(c.preco) }}.</span>
               </span>
             </a>
@@ -67,14 +67,14 @@
       <ul class="lista stagger" role="tabpanel">
         @for (a of lista(); track a.id) {
           <li class="item" [class.item--pausado]="a.status === 'PAUSADO'">
-            <a class="item__capa" [routerLink]="['/bazar/anuncio', a.id]" [attr.aria-label]="'Ver ' + a.precon.nome">
+            <a class="item__capa" [routerLink]="['/bazar/anuncio', a.id]" [attr.aria-label]="'Ver ' + a.titulo">
               @if (capa(a); as src) {
                 <img [src]="src" alt="" loading="lazy" (error)="$any($event.target).style.visibility = 'hidden'" />
               }
             </a>
             <div class="item__info">
               <div class="item__linha">
-                <a class="item__nome" [routerLink]="['/bazar/anuncio', a.id]">{{ a.precon.nome }}</a>
+                <a class="item__nome" [routerLink]="['/bazar/anuncio', a.id]">{{ a.titulo }}</a>
                 <span [class]="'status status--' + a.status">{{ rotuloStatus(a.status) }}</span>
               </div>
               <span class="item__preco">{{ preco(a.preco) }}</span>
@@ -142,7 +142,7 @@
         <ul>
           @for (c of comprasConfirmadas(); track c.id) {
             <li>
-              <a [routerLink]="['/bazar/anuncio', c.id]">{{ c.precon.nome }}</a>
+              <a [routerLink]="['/bazar/anuncio', c.id]">{{ c.titulo }}</a>
               <span>de {{ c.vendedor?.nick }}, {{ preco(c.preco) }}</span>
             </li>
           }
@@ -157,7 +157,7 @@
     <form class="dialogo__corpo" (ngSubmit)="confirmarVenda()">
       <h2 id="t-venda">Para quem você vendeu?</h2>
       <p class="dialogo__ajuda">
-        {{ a.precon.nome }}. Quem você escolher recebe um aviso para confirmar a compra; só vendas confirmadas contam no seu perfil.
+        {{ a.titulo }}. Quem você escolher recebe um aviso para confirmar a compra; só vendas confirmadas contam no seu perfil.
       </p>
       <div class="compradores" role="radiogroup">
         @for (i of a.interessados; track i.id) {

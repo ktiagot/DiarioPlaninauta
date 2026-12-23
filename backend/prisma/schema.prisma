@@ -688,6 +688,13 @@ enum AnuncioStatus {
   REMOVIDO
 }
 
+/// O que está à venda: precon do catálogo, deck montado ou carta avulsa.
+enum AnuncioTipo {
+  PRECON
+  MONTADO
+  CARTA
+}
+
 enum AnuncioCondicao {
   LACRADO
   NOVO
@@ -727,7 +734,15 @@ enum DenunciaStatus {
 model AnuncioBazar {
   id                    String          @id @default(uuid())
   vendedorId            String
-  preconId              String
+  tipo                  AnuncioTipo     @default(PRECON)
+  /// Só no tipo PRECON.
+  preconId              String?
+  /// MONTADO: o comandante. CARTA: a carta. Nome exato do Scryfall (a arte sai dele).
+  cartaNome             String?
+  /// Identidade de cor da carta (WUBRG, "" = incolor).
+  cartaCores            String?
+  /// Só no MONTADO: bracket de 1 a 5.
+  bracket               Int?
   comandantePrincipalId String?
   preco                 Int // centavos
   condicao              AnuncioCondicao
@@ -748,7 +763,7 @@ model AnuncioBazar {
 
   vendedor            User              @relation("AnuncioVendedor", fields: [vendedorId], references: [id], onDelete: Restrict)
   comprador           User?             @relation("AnuncioComprador", fields: [compradorId], references: [id], onDelete: Restrict)
-  precon              Precon            @relation(fields: [preconId], references: [id], onDelete: Restrict)
+  precon              Precon?           @relation(fields: [preconId], references: [id], onDelete: Restrict)
   comandantePrincipal PreconComandante? @relation(fields: [comandantePrincipalId], references: [id], onDelete: SetNull)
 
   fotos      AnuncioFoto[]

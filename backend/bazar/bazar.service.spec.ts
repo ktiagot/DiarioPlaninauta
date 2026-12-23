@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { AnuncioEventoTipo, AnuncioStatus } from '@prisma/client';
+import { AnuncioEventoTipo, AnuncioStatus, AnuncioTipo } from '@prisma/client';
 
 import { AuthUser } from '../auth/strategies/jwt.strategy';
 import { NotificacoesService } from '../notificacoes/notificacoes.service';
@@ -169,6 +169,26 @@ describe('BazarService', () => {
     expect(prisma.anuncioEvento.create).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ tipo: AnuncioEventoTipo.CRIADO, atorId: vendedor.id }) }),
     );
+  });
+
+  it('deck montado exige o link da lista e grava comandante e bracket sem precon', async () => {
+    const base = { tipo: AnuncioTipo.MONTADO, cartaNome: 'Atraxa, Praetors\' Voice', cartaCores: 'WUBG', bracket: 3, preco: 90000, condicao: 'USADO' as const };
+    await expect(service.criar(base, vendedor)).rejects.toBeInstanceOf(BadRequestException);
+
+    prisma.anuncioBazar.findUnique.mockResolvedValue(anuncioCompleto());
+    await service.criar({ ...base, preconId: 'p1', linkListaCartas: 'https://moxfield.com/decks/x' }, vendedor);
+    expect(prisma.precon.findUnique).not.toHaveBeenCalled();
+    expect(prisma.anuncioBazar.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ tipo: 'MONTADO', preconId: null, cartaNome: 'Atraxa, Praetors\' Voice', cartaCores: 'WUBG', bracket: 3 }),
+    });
+  });
+
+  it('carta avulsa e deck montado viram card com o nome, a arte e as cores da carta', () => {
+    const montado = toResumo(anuncioCompleto({ tipo: 'MONTADO', precon: null, cartaNome: 'Atraxa, Praetors\' Voice', cartaCores: 'WUBG', bracket: 4 }) as never, false);
+    expect(montado).toMatchObject({ titulo: 'Deck de Atraxa, Praetors\' Voice', precon: null, cores: 'WUBG', bracket: 4, comandante: { nome: 'Atraxa, Praetors\' Voice' } });
+    const carta = toResumo(anuncioCompleto({ tipo: 'CARTA', precon: null, cartaNome: 'Sol Ring', cartaCores: '' }) as never, false);
+    expect(carta).toMatchObject({ titulo: 'Sol Ring', cores: '', bracket: undefined });
+    expect(toResumo(anuncioCompleto({ tipo: 'PRECON' }) as never, false).titulo).toBe('Counter Intelligence');
   });
 
   it('só o dono altera o anúncio', async () => {
