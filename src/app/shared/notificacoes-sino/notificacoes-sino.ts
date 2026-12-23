@@ -15,17 +15,21 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
 
 import { NotificacoesService } from '../../core/notificacoes/notificacoes.service';
 import { Notificacao } from '../../core/notificacoes/notificacoes.models';
 import { MesasService } from '../../core/mesas/mesas.service';
+import { MotivoRecusaCompra } from '../../core/bazar/bazar.models';
+import { BazarService } from '../../core/bazar/bazar.service';
+import { MotivoRecusaComponent } from '../../pages/bazar/motivo-recusa/motivo-recusa';
 
 const POLLING_INTERVAL_MS = 25_000;
 
 @Component({
   selector: 'app-notificacoes-sino',
   standalone: true,
-  imports: [MatBadgeModule, MatButtonModule, MatIconModule, MatTooltipModule],
+  imports: [MatBadgeModule, MatButtonModule, MatIconModule, MatTooltipModule, MotivoRecusaComponent],
   templateUrl: './notificacoes-sino.html',
   styleUrl: './notificacoes-sino.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +37,10 @@ const POLLING_INTERVAL_MS = 25_000;
 export class NotificacoesSinoComponent implements OnInit {
   private readonly notificacoesService = inject(NotificacoesService);
   private readonly mesasService = inject(MesasService);
+  private readonly bazarService = inject(BazarService);
+  private readonly router = inject(Router);
+  /** Pedido de confirmação em que o comprador clicou "Não comprei" (mostra os motivos). */
+  protected readonly recusandoId = signal<string | null>(null);
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
   private readonly elementRef = inject(ElementRef);
@@ -106,6 +114,39 @@ export class NotificacoesSinoComponent implements OnInit {
       .subscribe(() => {
         this.notificacoes.set([]);
         this.naoLidas.set(0);
+      });
+  }
+
+  /** Clique na notificação: marca como lida e, se for da Feira do Rolo, abre o anúncio. */
+  protected abrir(n: Notificacao): void {
+    this.marcarComoLida(n);
+    if (n.tipo.startsWith('bazar') && n.referenciaId) {
+      this.dropdownAberto.set(false);
+      this.router.navigate(['/feira-do-rolo/anuncio', n.referenciaId]);
+    }
+  }
+
+  protected ehPedidoCompra(n: Notificacao): boolean {
+    return n.tipo === 'bazar_compra' && !!n.referenciaId && !n.lida;
+  }
+
+  protected responderCompra(n: Notificacao, confirmar: boolean, motivo?: MotivoRecusaCompra): void {
+    if (!n.referenciaId || this.respondendo()) return;
+    this.respondendo.set(n.id);
+    this.bazarService
+      .responderCompra(n.referenciaId, confirmar, motivo)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.recusandoId.set(null);
+          this.resolverConvite(n);
+          this.snackBar.open(confirmar ? 'Compra confirmada. Obrigado!' : 'Certo, avisamos o vendedor.', 'OK', { duration: 4000 });
+        },
+        error: (err) => {
+          this.respondendo.set(null);
+          const msg = (typeof err?.error?.message === 'string' ? err.error.message : null) || 'Não foi possível responder.';
+          this.snackBar.open(msg, 'OK', { duration: 5000 });
+        },
       });
   }
 

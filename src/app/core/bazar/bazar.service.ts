@@ -15,6 +15,7 @@ import {
   FiltrosBazar,
   ListaDenuncias,
   MeusAnuncios,
+  MotivoRecusaCompra,
   PaginaVendedor,
   RastroAnuncio,
 } from './bazar.models';
@@ -87,8 +88,13 @@ export class BazarService {
     return this.http.post<AnuncioDetalhe>(`${this.base}/anuncios/${id}/vendido`, compradorId ? { compradorId } : {});
   }
 
-  responderCompra(id: string, confirmar: boolean): Observable<AnuncioDetalhe> {
-    return this.http.post<AnuncioDetalhe>(`${this.base}/anuncios/${id}/compra`, { confirmar });
+  responderCompra(id: string, confirmar: boolean, motivo?: MotivoRecusaCompra): Observable<AnuncioDetalhe> {
+    return this.http.post<AnuncioDetalhe>(`${this.base}/anuncios/${id}/compra`, motivo ? { confirmar, motivo } : { confirmar });
+  }
+
+  /** Vendedor desfaz a venda que o comprador ainda não confirmou. */
+  cancelarVenda(id: string): Observable<AnuncioDetalhe> {
+    return this.http.post<AnuncioDetalhe>(`${this.base}/anuncios/${id}/vendido/cancelar`, {});
   }
 
   denunciar(id: string, motivo: DenunciaMotivo, comentario?: string): Observable<{ motivo: DenunciaMotivo; createdAt: string }> {
@@ -121,10 +127,13 @@ export class BazarService {
     );
   }
 
-  listarAdmin(f: { q?: string; status?: AnuncioStatus | ''; userId?: string } = {}): Observable<AnuncioAdmin[]> {
+  listarAdmin(
+    f: { q?: string; status?: AnuncioStatus | ''; userId?: string; confirmacao?: 'AGUARDANDO' | 'NAO_CONFIRMADA' } = {},
+  ): Observable<AnuncioAdmin[]> {
     let params = new HttpParams();
     if (f.q?.trim()) params = params.set('q', f.q.trim());
     if (f.status) params = params.set('status', f.status);
+    if (f.confirmacao) params = params.set('confirmacao', f.confirmacao);
     if (f.userId) params = params.set('userId', f.userId);
     return this.http.get<AnuncioAdmin[]>(`${this.base}/admin/anuncios`, { params });
   }

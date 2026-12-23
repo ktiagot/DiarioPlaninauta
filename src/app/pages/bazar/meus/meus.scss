@@ -108,6 +108,11 @@
   }
 }
 
+.pendente__prazo {
+  color: var(--sys-color-primary, #f58220);
+  font-size: var(--fs-sm);
+}
+
 .pendente__acoes {
   display: flex;
   gap: var(--space-2);

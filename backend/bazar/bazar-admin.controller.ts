@@ -22,7 +22,7 @@ export class BazarAdminController {
   @Get('anuncios')
   @ApiOperation({ summary: 'Todos os anúncios, de qualquer status.' })
   listar(@Query() query: ListarAdminQuery) {
-    return this.bazar.listarAdmin(query.q, query.status, query.userId);
+    return this.bazar.listarAdmin(query.q, query.status, query.userId, query.confirmacao);
   }
 
   @Get('anuncios/:id/eventos')

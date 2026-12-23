@@ -18,6 +18,8 @@ import {
   formatarMesAno,
   formatarPreco,
   hostDoLink,
+  MotivoRecusaCompra,
+  podeResponderCompra,
   subtituloAnuncio,
 } from '../../../core/bazar/bazar.models';
 import { BazarService } from '../../../core/bazar/bazar.service';
@@ -29,10 +31,12 @@ import { ManaPipsComponent } from '../../../shared/mana-pips/mana-pips';
 import { AnuncioCardComponent } from '../anuncio-card/anuncio-card';
 import { FotoGaleria, GaleriaComponent } from '../galeria/galeria';
 import { TagsUsuarioComponent } from '../tags-usuario/tags-usuario';
+import { MotivoRecusaComponent } from '../motivo-recusa/motivo-recusa';
 
 @Component({
   selector: 'app-bazar-detalhe',
   imports: [
+    MotivoRecusaComponent,
     DatePipe,
     FormsModule,
     RouterLink,
@@ -124,8 +128,9 @@ export class BazarDetalheComponent {
   /** Comprador indicado precisa responder. */
   protected readonly aguardandoMinhaConfirmacao = computed(() => {
     const a = this.anuncio();
-    return !!a && a.souComprador && a.status === 'VENDIDO' && !a.compraConfirmadaEm;
+    return !!a && a.souComprador && a.status === 'VENDIDO' && !a.compraConfirmadaEm && podeResponderCompra(a.vendidoEm);
   });
+  protected readonly recusando = signal(false);
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((p) => {
@@ -206,9 +211,14 @@ export class BazarDetalheComponent {
     this.executar(this.bazar.alterarStatus(this.id, acao), acao === 'pausar' ? 'Anúncio pausado.' : 'Anúncio reativado.');
   }
 
-  protected responderCompra(confirmar: boolean): void {
+  protected desfazerVenda(): void {
+    this.executar(this.bazar.cancelarVenda(this.id), 'Venda desfeita. O anúncio voltou para a Feira do Rolo.');
+  }
+
+  protected responderCompra(confirmar: boolean, motivo?: MotivoRecusaCompra): void {
+    this.recusando.set(false);
     this.executar(
-      this.bazar.responderCompra(this.id, confirmar),
+      this.bazar.responderCompra(this.id, confirmar, motivo),
       confirmar ? 'Compra confirmada. Obrigado!' : 'Certo, avisamos o vendedor.',
     );
   }

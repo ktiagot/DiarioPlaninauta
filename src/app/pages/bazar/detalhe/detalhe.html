@@ -160,23 +160,41 @@
               <p class="acoes__nota">
                 @if (a.comprador) {
                   Vendido para <strong>{{ a.comprador.nick }}</strong>.
-                  {{ a.compraConfirmadaEm ? 'Compra confirmada pelo comprador.' : 'Aguardando a confirmação do comprador.' }}
+                  {{
+                    a.compraConfirmadaEm
+                      ? 'Compra confirmada pelo comprador.'
+                      : a.compraExpiradaEm
+                        ? 'O comprador não confirmou no prazo de 7 dias; a venda só conta no seu perfil se ele confirmar.'
+                        : 'Aguardando a confirmação do comprador.'
+                  }}
                 } @else {
                   Vendido fora do portal.
                 }
               </p>
+              @if (!a.compraConfirmadaEm) {
+                <div class="acoes__grade">
+                  @if (a.comprador) {
+                    <a class="btn btn--ghost" routerLink="/feira-do-rolo/meus" [queryParams]="{ vender: a.id }">Trocar comprador</a>
+                  }
+                  <button type="button" class="btn btn--ghost" [disabled]="ocupado()" (click)="desfazerVenda()">Desfazer venda</button>
+                </div>
+              }
             }
           } @else if (aguardandoMinhaConfirmacao()) {
             <div class="confirmar">
               <p><strong>{{ a.vendedorPerfil?.nick }}</strong> disse que vendeu este deck para você. Confere?</p>
-              <div class="acoes__grade">
-                <button type="button" class="btn btn--primario" [disabled]="ocupado()" (click)="responderCompra(true)">
-                  Sim, comprei
-                </button>
-                <button type="button" class="btn btn--ghost" [disabled]="ocupado()" (click)="responderCompra(false)">
-                  Não comprei
-                </button>
-              </div>
+              @if (recusando()) {
+                <app-motivo-recusa [ocupado]="ocupado()" (escolher)="responderCompra(false, $event)" (voltar)="recusando.set(false)" />
+              } @else {
+                <div class="acoes__grade">
+                  <button type="button" class="btn btn--primario" [disabled]="ocupado()" (click)="responderCompra(true)">
+                    Sim, comprei
+                  </button>
+                  <button type="button" class="btn btn--ghost" [disabled]="ocupado()" (click)="recusando.set(true)">
+                    Não comprei
+                  </button>
+                </div>
+              }
             </div>
           } @else if (a.status === 'ATIVO') {
             <button type="button" class="btn btn--primario btn--bloco" [disabled]="ocupado()" (click)="tenhoInteresse()">
