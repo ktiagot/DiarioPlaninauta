@@ -44,8 +44,12 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT }}
-          script_stop: true
+          # A opção script_stop foi removida da appleboy/ssh-action v1 e é ignorada.
+          # set -e faz qualquer comando com erro (ex.: prisma migrate deploy) parar o
+          # deploy e deixar o job vermelho, em vez de seguir e reiniciar a API.
           script: |
+            set -e
+
             echo "=== Pulling latest code ==="
             cd /var/www/diarioplaninauta
             git pull origin main
