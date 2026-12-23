@@ -22,7 +22,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 
-import { DETALHES_BAZAR, HOSTS_LIGAMAGIC, MAX_LINK } from '../bazar.constants';
+import { DETALHES_BAZAR, HOSTS_LIGAMAGIC, MAX_LINK, MOTIVOS_RECUSA_COMPRA, MotivoRecusaCompra } from '../bazar.constants';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
@@ -282,6 +282,15 @@ export class ResponderCompraDto {
   @ApiProperty()
   @IsBoolean()
   confirmar!: boolean;
+
+  @ApiPropertyOptional({ enum: MOTIVOS_RECUSA_COMPRA, description: 'Só na recusa; opcional.' })
+  @IsOptional()
+  @IsIn(MOTIVOS_RECUSA_COMPRA)
+  motivo?: MotivoRecusaCompra;
+}
+
+export class ListarAdminConfirmacao {
+  static readonly valores = ['AGUARDANDO', 'NAO_CONFIRMADA'] as const;
 }
 
 export class OrdenarFotosDto {
@@ -311,6 +320,11 @@ export class ListarAdminQuery {
   @IsOptional()
   @IsEnum(AnuncioStatus)
   status?: AnuncioStatus;
+
+  @ApiPropertyOptional({ enum: ListarAdminConfirmacao.valores, description: 'Vendas aguardando o comprador ou com o prazo vencido.' })
+  @IsOptional()
+  @IsIn(ListarAdminConfirmacao.valores)
+  confirmacao?: (typeof ListarAdminConfirmacao.valores)[number];
 
   @ApiPropertyOptional({ description: 'Anúncios em que o usuário é vendedor, comprador ou interessado.' })
   @IsOptional()

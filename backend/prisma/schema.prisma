@@ -716,6 +716,8 @@ enum AnuncioEventoTipo {
   REMOVIDO_ADMIN
   DENUNCIADO
   DENUNCIA_ANALISADA
+  VENDA_CANCELADA
+  COMPRA_EXPIRADA
 }
 
 enum DenunciaMotivo {
@@ -759,6 +761,10 @@ model AnuncioBazar {
   compradorId           String?
   vendidoEm             DateTime?
   compraConfirmadaEm    DateTime?
+  /// Lembrete enviado ao comprador que ainda não confirmou (3 dias).
+  lembreteCompraEm      DateTime?
+  /// Prazo de 7 dias encerrado sem confirmação: a venda não conta no perfil (ainda pode confirmar até 30 dias).
+  compraExpiradaEm      DateTime?
   removidoMotivo        String?
 
   vendedor            User              @relation("AnuncioVendedor", fields: [vendedorId], references: [id], onDelete: Restrict)

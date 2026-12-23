@@ -143,7 +143,14 @@ export class BazarController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   compra(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ResponderCompraDto, @Request() req: Req) {
-    return this.bazar.responderCompra(id, dto.confirmar, req.user);
+    return this.bazar.responderCompra(id, dto.confirmar, req.user, dto.motivo);
+  }
+
+  @Post('anuncios/:id/vendido/cancelar')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  cancelarVenda(@Param('id', ParseUUIDPipe) id: string, @Request() req: Req) {
+    return this.bazar.cancelarVenda(id, req.user);
   }
 
   @Post('anuncios/:id/denuncia')
