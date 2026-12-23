@@ -9,7 +9,7 @@ import { BazarService } from './bazar.service';
 import { AnalisarDenunciaDto, ListarAdminQuery, ListarDenunciasQuery, RemoverAnuncioDto } from './dto/bazar.dto';
 
 /** Rastro completo entre anúncios e usuários, só para a organização. */
-@ApiTags('Bazar (admin)')
+@ApiTags('Feira do Rolo (admin)')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, AdminGuard)
 @Controller('bazar/admin')

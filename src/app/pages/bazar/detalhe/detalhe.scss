@@ -202,6 +202,41 @@
   }
 }
 
+// ── Aviso de responsabilidade ──
+.recomendacoes {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-2);
+  border-left: 3px solid var(--sys-color-primary, #f58220);
+  background: var(--surface-1, rgba(255, 255, 255, 0.03));
+
+  > mat-icon {
+    flex-shrink: 0;
+    color: var(--sys-color-primary, #f58220);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--fs-base);
+  }
+
+  p,
+  ul {
+    margin: 0;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-1);
+    padding-left: 1.1em;
+    list-style: disc;
+  }
+}
+
 // ── Compare na LigaMagic ──
 .compare {
   h2 {

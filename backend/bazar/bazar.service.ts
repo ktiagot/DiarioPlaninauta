@@ -420,7 +420,7 @@ export class BazarService {
 
     if (dto.compradorId) {
       const deck = await this.nomeDeck(id);
-      await this.notificar(dto.compradorId, 'Confirme sua compra no Bazar', `${user.nick} marcou você como comprador do ${deck}. Confirme se a compra aconteceu.`, id);
+      await this.notificar(dto.compradorId, 'Confirme sua compra na Feira do Rolo', `${user.nick} marcou você como comprador do ${deck}. Confirme se a compra aconteceu.`, id);
     }
     return this.detalhe(id, user);
   }
@@ -451,7 +451,7 @@ export class BazarService {
         await tx.anuncioInteresse.create({ data: { anuncioId: id, userId: user.id } });
         await this.evento(tx, id, user.id, AnuncioEventoTipo.INTERESSE);
       });
-      await this.notificar(a.vendedorId, 'Novo interessado no Bazar', `${user.nick} tem interesse no seu ${tituloAnuncio(a)}.`, id);
+      await this.notificar(a.vendedorId, 'Novo interessado na Feira do Rolo', `${user.nick} tem interesse no seu ${tituloAnuncio(a)}.`, id);
     }
 
     return {
@@ -485,7 +485,7 @@ export class BazarService {
     const deck = await this.nomeDeck(id);
     await this.notificar(
       a.vendedorId,
-      confirmar ? 'Venda confirmada no Bazar' : 'Comprador não confirmou a compra',
+      confirmar ? 'Venda confirmada na Feira do Rolo' : 'Comprador não confirmou a compra',
       confirmar
         ? `${user.nick} confirmou a compra do ${deck}.`
         : `${user.nick} disse que não comprou o ${deck}. O anúncio voltou a ficar ativo.`,
@@ -596,7 +596,7 @@ export class BazarService {
       await this.evento(tx, id, admin.id, AnuncioEventoTipo.REMOVIDO_ADMIN, { motivo, statusAnterior: a.status });
     });
     const deck = await this.nomeDeck(id);
-    await this.notificar(a.vendedorId, 'Seu anúncio foi removido do Bazar', `O anúncio do ${deck} foi removido pela organização. Motivo: ${motivo}`, id);
+    await this.notificar(a.vendedorId, 'Seu anúncio foi removido da Feira do Rolo', `O anúncio do ${deck} foi removido pela organização. Motivo: ${motivo}`, id);
     return { ok: true };
   }
 

@@ -1,7 +1,7 @@
 <a
   class="card"
   [class.card--vendido]="vendido()"
-  [routerLink]="['/bazar/anuncio', anuncio().id]"
+  [routerLink]="['/feira-do-rolo/anuncio', anuncio().id]"
   [style.--identidade]="degrade()"
   (pointermove)="mover($event)"
   [attr.aria-label]="anuncio().titulo + ', ' + preco() + (vendido() ? ', vendido' : '')"

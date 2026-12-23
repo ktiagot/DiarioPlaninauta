@@ -1,10 +1,10 @@
 <div class="anunciar">
-  <a class="voltar" [routerLink]="editandoId() ? ['/bazar/anuncio', editandoId()] : ['/bazar']">
+  <a class="voltar" [routerLink]="editandoId() ? ['/feira-do-rolo/anuncio', editandoId()] : ['/feira-do-rolo']">
     <mat-icon aria-hidden="true">arrow_back</mat-icon>
-    {{ editandoId() ? 'Voltar ao anúncio' : 'Bazar' }}
+    {{ editandoId() ? 'Voltar ao anúncio' : 'Feira do Rolo' }}
   </a>
 
-  <h1 class="anunciar__titulo">{{ editandoId() ? 'Editar anúncio' : 'Anunciar no Bazar' }}</h1>
+  <h1 class="anunciar__titulo">{{ editandoId() ? 'Editar anúncio' : 'Anunciar na Feira do Rolo' }}</h1>
 
   @if (erroCarga(); as msg) {
     <app-estado-erro titulo="Não dá para editar" [mensagem]="msg" />
@@ -435,7 +435,7 @@
 
       @if (previa(); as p) {
         <aside class="previa" aria-label="Prévia do card">
-          <p class="previa__rotulo">Como vai aparecer no Bazar</p>
+          <p class="previa__rotulo">Como vai aparecer na Feira do Rolo</p>
           <div class="previa__card" inert>
             <app-anuncio-card [anuncio]="p" [semVendedor]="true" [transicao]="false" />
           </div>

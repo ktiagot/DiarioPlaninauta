@@ -14,8 +14,8 @@ import { BazarService } from '../../../core/bazar/bazar.service';
       @if (p.vendasConfirmadas || p.anunciosAtivos || p.vendidos.length) {
         <section class="vendas" aria-labelledby="vendas-titulo">
           <div class="vendas__topo">
-            <h2 id="vendas-titulo">Vendas no Bazar</h2>
-            <a [routerLink]="['/bazar/vendedor', p.id]">Ver no Bazar</a>
+            <h2 id="vendas-titulo">Vendas na Feira do Rolo</h2>
+            <a [routerLink]="['/feira-do-rolo/vendedor', p.id]">Ver na Feira do Rolo</a>
           </div>
           <dl class="vendas__numeros">
             <div>

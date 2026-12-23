@@ -1,7 +1,7 @@
 <div class="detalhe">
-  <a class="voltar" routerLink="/bazar">
+  <a class="voltar" routerLink="/feira-do-rolo">
     <mat-icon aria-hidden="true">arrow_back</mat-icon>
-    Bazar
+    Feira do Rolo
   </a>
 
   @if (erro(); as msg) {
@@ -101,6 +101,24 @@
           </section>
         }
 
+        <section class="recomendacoes" aria-labelledby="t-recomendacoes">
+          <mat-icon aria-hidden="true">verified_user</mat-icon>
+          <div>
+            <h2 id="t-recomendacoes">Recomendações</h2>
+            <ul>
+              <li>
+                Ao negociar com alguém que você não conhece, prefira finalizar a compra por plataformas com proteção ao
+                comprador, como OLX, LigaMagic ou outro meio de pagamento intermediado.
+              </li>
+              <li>Não recomendamos fazer Pix para desconhecidos.</li>
+              <li>
+                O Diário Planinauta não intermedeia pagamentos nem envios: as condições da venda são de responsabilidade
+                de quem compra e de quem vende.
+              </li>
+            </ul>
+          </div>
+        </section>
+
         <!-- Ações -->
         <div class="acoes" id="acoes">
           @if (!logado()) {
@@ -118,7 +136,7 @@
             </p>
             @if (a.status === 'ATIVO' || a.status === 'PAUSADO') {
               <div class="acoes__grade">
-                <a class="btn btn--ghost" [routerLink]="['/bazar/anuncio', a.id, 'editar']">
+                <a class="btn btn--ghost" [routerLink]="['/feira-do-rolo/anuncio', a.id, 'editar']">
                   <mat-icon aria-hidden="true">edit</mat-icon>
                   Editar
                 </a>
@@ -133,7 +151,7 @@
                     Reativar
                   </button>
                 }
-                <a class="btn btn--primario acoes__largo" routerLink="/bazar/meus" [queryParams]="{ vender: a.id }">
+                <a class="btn btn--primario acoes__largo" routerLink="/feira-do-rolo/meus" [queryParams]="{ vender: a.id }">
                   <mat-icon aria-hidden="true">sell</mat-icon>
                   Marcar como vendido
                 </a>
@@ -249,7 +267,7 @@
       <h2 id="titulo-vendedor">Quem vende</h2>
       @if (a.vendedorPerfil; as v) {
         <div class="vendedor__cartao">
-          <a class="vendedor__perfil" [routerLink]="['/bazar/vendedor', v.id]">
+          <a class="vendedor__perfil" [routerLink]="['/feira-do-rolo/vendedor', v.id]">
             @if (fotoVendedor(); as foto) {
               <img class="avatar" [src]="foto" alt="" width="64" height="64" />
             } @else {
@@ -282,7 +300,7 @@
           <div class="outros">
             <div class="outros__cabeca">
               <h3>Mais do {{ v.nick }}</h3>
-              <a class="link" [routerLink]="['/bazar/vendedor', v.id]">Ver todos</a>
+              <a class="link" [routerLink]="['/feira-do-rolo/vendedor', v.id]">Ver todos</a>
             </div>
             <div class="outros__faixa">
               @for (o of a.outrosDoVendedor; track o.id) {

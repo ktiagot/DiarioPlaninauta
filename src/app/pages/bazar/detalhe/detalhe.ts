@@ -152,7 +152,7 @@ export class BazarDetalheComponent {
   }
 
   protected entrar(): void {
-    this.router.navigate(['/login'], { queryParams: { voltar: `/bazar/anuncio/${this.id}` } });
+    this.router.navigate(['/login'], { queryParams: { voltar: `/feira-do-rolo/anuncio/${this.id}` } });
   }
 
   protected tenhoInteresse(): void {
@@ -189,7 +189,7 @@ export class BazarDetalheComponent {
     const a = this.anuncio();
     if (!a) return;
     const url = window.location.href;
-    const dados = { title: `${a.titulo} no Bazar`, text: `${a.titulo} por ${this.preco()}`, url };
+    const dados = { title: `${a.titulo} na Feira do Rolo`, text: `${a.titulo} por ${this.preco()}`, url };
     try {
       if (navigator.share) {
         await navigator.share(dados);

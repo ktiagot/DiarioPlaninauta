@@ -501,8 +501,8 @@ export class BazarAnunciarComponent implements OnDestroy {
           }
         }
       }
-      this.snack.open(editando ? 'Anúncio atualizado.' : 'Anúncio publicado no Bazar!', 'OK', { duration: 4000 });
-      this.router.navigate(['/bazar/anuncio', id]);
+      this.snack.open(editando ? 'Anúncio atualizado.' : 'Anúncio publicado na Feira do Rolo!', 'OK', { duration: 4000 });
+      this.router.navigate(['/feira-do-rolo/anuncio', id]);
     } catch (err) {
       this.salvando.set(false);
       this.snack.open(mensagemErro(err, 'Não foi possível salvar o anúncio.'), 'OK', { duration: 6000 });
