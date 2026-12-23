@@ -415,7 +415,7 @@ export class BazarService {
         vendedorId: true,
         contatoWhatsapp: true,
         precon: { select: { nome: true } },
-        vendedor: { select: { telefone: true } },
+        vendedor: { select: { telefone: true, ddi: true } },
       },
     });
     if (!a || a.status !== AnuncioStatus.ATIVO) throw new NotFoundException('Anúncio não está disponível.');
@@ -433,7 +433,7 @@ export class BazarService {
     }
 
     return {
-      whatsappUrl: a.contatoWhatsapp ? linkWhatsapp(a.vendedor.telefone, a.precon.nome) : null,
+      whatsappUrl: a.contatoWhatsapp ? linkWhatsapp(a.vendedor.telefone, a.precon.nome, a.vendedor.ddi) : null,
       jaRegistrado: !!existente,
     };
   }

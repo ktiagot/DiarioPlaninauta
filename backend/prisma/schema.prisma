@@ -54,6 +54,7 @@ model User {
   sobrenome    String
   nick         String @unique
   telefone     String
+  ddi          String   @default("55") // código do país do telefone (55 = Brasil)
   formatos     String[] @default([])
   cidade       String
   estado       String?

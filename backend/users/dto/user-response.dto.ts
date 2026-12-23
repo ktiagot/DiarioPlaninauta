@@ -25,6 +25,9 @@ export class UserResponseDto {
   @ApiProperty({ example: '11999999999' })
   telefone: string;
 
+  @ApiProperty({ example: '55', description: 'Código do país do telefone.' })
+  ddi: string;
+
   @ApiProperty({ example: ['Commander'], type: [String] })
   formatos: string[];
 

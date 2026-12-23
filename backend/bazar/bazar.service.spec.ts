@@ -7,7 +7,7 @@ import { NotificacoesService } from '../notificacoes/notificacoes.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BazarFotosStorage } from './bazar-fotos.storage';
 import { MAX_ANUNCIOS_ABERTOS } from './bazar.constants';
-import { coresDoPrecon, linkWhatsapp, toResumo } from './bazar.mapper';
+import { coresDoPrecon, linkWhatsapp, numeroWhatsapp, toResumo } from './bazar.mapper';
 import { BazarService } from './bazar.service';
 
 const vendedor: AuthUser = { id: 'u-vendedor', email: 'v@x', role: 'BACKER', isAdmin: false, nome: 'V', nick: 'vendedor' };
@@ -114,6 +114,24 @@ describe('BazarService', () => {
     it('monta o link do WhatsApp com DDI e ignora telefone inválido', () => {
       expect(linkWhatsapp('(11) 98888-7777', 'Deck')).toMatch(/^https:\/\/wa\.me\/5511988887777\?text=/);
       expect(linkWhatsapp('123', 'Deck')).toBeNull();
+    });
+
+    it('limpa o telefone digitado de vários jeitos antes de pôr o código do país', () => {
+      // 0 de longa distância: antes saía como número de outro país (+1)
+      expect(numeroWhatsapp('019 96290-8369')).toBe('5519962908369');
+      // código do país digitado junto
+      expect(numeroWhatsapp('+55 (19) 96290-8369')).toBe('5519962908369');
+      // 0 + código de operadora
+      expect(numeroWhatsapp('0 15 19 96290-8369')).toBe('5519962908369');
+      // fixo com 10 dígitos e DDD 55 (RS) não perde o DDD
+      expect(numeroWhatsapp('(55) 3333-4444')).toBe('555533334444');
+      expect(numeroWhatsapp('55 99999-8888')).toBe('5555999998888');
+      // outro país, escolhido no cadastro
+      expect(numeroWhatsapp('912 345 678', '351')).toBe('351912345678');
+      expect(numeroWhatsapp('+1 (212) 555-1234', '1')).toBe('12125551234');
+      expect(linkWhatsapp('912 345 678', 'Deck', '351')).toMatch(/^https:\/\/wa\.me\/351912345678\?text=/);
+      // sem DDI salvo vale Brasil
+      expect(numeroWhatsapp('11 98888-7777', null)).toBe('5511988887777');
     });
   });
 

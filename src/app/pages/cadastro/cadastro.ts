@@ -32,6 +32,7 @@ import { UsersService } from '../../core/users/users.service';
 import { LocalidadeService } from '../../core/localidade/localidade.service';
 import { LocalidadeSugestao } from '../../core/localidade/localidade.models';
 import { PortalBrandComponent } from '../../shared/portal-brand/portal-brand';
+import { DDI_PADRAO, OPCOES_DDI } from '../../core/users/ddi';
 
 const FORMATOS_DISPONIVEIS = [
   'Standard',
@@ -108,6 +109,8 @@ export class CadastroComponent {
   private cidadeSelecionada: LocalidadeSugestao | null = null;
   private buscaTimeout: ReturnType<typeof setTimeout> | null = null;
 
+  protected readonly opcoesDdi = OPCOES_DDI;
+
   protected readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     senha: ['', [Validators.required, Validators.minLength(8)]],
@@ -115,6 +118,7 @@ export class CadastroComponent {
     nome: ['', Validators.required],
     sobrenome: ['', Validators.required],
     nick: ['', Validators.required],
+    ddi: [DDI_PADRAO, Validators.required],
     telefone: ['', Validators.required],
     formatos: [[] as string[], [Validators.required, minArrayLength(1)]],
     cidade: ['', Validators.required],

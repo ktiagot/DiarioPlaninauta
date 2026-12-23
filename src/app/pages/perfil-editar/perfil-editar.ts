@@ -16,6 +16,7 @@ import { User } from '../../core/users/users.models';
 import { LocalidadeService } from '../../core/localidade/localidade.service';
 import { LocalidadeSugestao } from '../../core/localidade/localidade.models';
 import { ScryfallService } from '../../core/scryfall/scryfall.service';
+import { DDI_PADRAO, OPCOES_DDI } from '../../core/users/ddi';
 
 const FORMATOS_DISPONIVEIS = [
   'Standard',
@@ -77,10 +78,13 @@ export class PerfilEditarComponent implements OnInit {
   private buscaAvatarTimeout: ReturnType<typeof setTimeout> | null = null;
   private userId = '';
 
+  protected readonly opcoesDdi = OPCOES_DDI;
+
   protected readonly form = this.fb.nonNullable.group({
     nome: [''],
     sobrenome: [''],
     nick: [''],
+    ddi: [DDI_PADRAO],
     telefone: [''],
     cidade: [''],
     formatos: [[] as string[]],
@@ -124,6 +128,7 @@ export class PerfilEditarComponent implements OnInit {
       nome: user.nome ?? '',
       sobrenome: user.sobrenome ?? '',
       nick: user.nick ?? '',
+      ddi: user.ddi || DDI_PADRAO,
       telefone: user.telefone ?? '',
       cidade: user.cidade ?? '',
       formatos: user.formatos ?? [],
@@ -203,6 +208,7 @@ export class PerfilEditarComponent implements OnInit {
       sobrenome: raw.sobrenome || undefined,
       nick: raw.nick || undefined,
       telefone: raw.telefone || undefined,
+      ddi: raw.ddi || undefined,
       cidade: (this.cidadeSelecionada?.cidade ?? raw.cidade) || undefined,
       estado: this.cidadeSelecionada?.estado ?? undefined,
       pais: this.cidadeSelecionada?.pais ?? undefined,

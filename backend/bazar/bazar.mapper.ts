@@ -91,11 +91,42 @@ export function toResumo(a: AnuncioComIncludes, logado: boolean): AnuncioResumo 
   };
 }
 
+/**
+ * Número no formato internacional do wa.me (código do país + número, só dígitos),
+ * ou null se não der para montar um número válido.
+ *
+ * O telefone do cadastro é texto livre, então ele é limpo antes: tira o zero de
+ * longa distância (0 19...), o código de operadora (0 15 19...) e o código do
+ * país digitado junto (+55 19...). Sem isso, um 0 na frente fazia o WhatsApp
+ * ler o número como de outro país (ex.: +1).
+ */
+export function numeroWhatsapp(
+  telefone: string | null | undefined,
+  ddi: string | null | undefined = '55',
+): string | null {
+  const pais = (ddi ?? '').replace(/\D/g, '') || '55';
+  let num = (telefone ?? '').replace(/\D/g, '').replace(/^0+/, '');
+
+  if (pais === '55') {
+    // Número nacional tem 10 (fixo) ou 11 (celular) dígitos: DDD + número.
+    if (num.length >= 12 && num.startsWith('55')) num = num.slice(2);
+    if (num.length > 11) num = num.slice(-11); // sobrou código de operadora
+    if (num.length < 10) return null;
+  } else {
+    if (num.startsWith(pais) && num.length - pais.length >= 8) num = num.slice(pais.length);
+    if (num.length < 6 || pais.length + num.length > 15) return null;
+  }
+  return pais + num;
+}
+
 /** Monta o link wa.me com mensagem pronta; null se o telefone não for utilizável. */
-export function linkWhatsapp(telefone: string | null | undefined, deck: string): string | null {
-  const digitos = (telefone ?? '').replace(/\D/g, '');
-  if (digitos.length < 10) return null;
-  const numero = digitos.length <= 11 ? `55${digitos}` : digitos;
+export function linkWhatsapp(
+  telefone: string | null | undefined,
+  deck: string,
+  ddi: string | null | undefined = '55',
+): string | null {
+  const numero = numeroWhatsapp(telefone, ddi);
+  if (!numero) return null;
   const msg = `Oi! Vi seu anúncio do ${deck} no Bazar do Diário Planinauta. Ainda está disponível?`;
   return `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
 }
