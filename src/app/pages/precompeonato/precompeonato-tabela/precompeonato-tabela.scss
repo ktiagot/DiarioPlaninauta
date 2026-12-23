@@ -12,15 +12,15 @@
 
 .precompeonato-tabela__title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   color: var(--sys-color-white);
 }
 
 .precompeonato-tabela__subtitle {
   margin: 0;
-  font-size: 0.9375rem;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: var(--fs-base);
+  color: var(--text-3);
 }
 
 .precompeonato-tabela__search {
@@ -29,7 +29,7 @@
   .precompeonato-tabela__search-icon {
     margin-right: 0.5rem;
     color: var(--sys-color-primary);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
   }
 
   .mat-mdc-text-field-wrapper,
@@ -48,15 +48,15 @@
 
 .precompeonato-tabela__empty-message {
   margin: 0;
-  font-size: 1rem;
-  color: rgba(255, 255, 255, 0.65);
+  font-size: var(--fs-base);
+  color: var(--text-3);
 }
 
 .precompeonato-tabela__wrap {
   width: 100%;
   overflow-x: auto;
   border-radius: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--border-2);
   background: rgba(217, 217, 217, 0.08);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -74,7 +74,7 @@
 }
 
 .precompeonato-tabela__table .mat-mdc-header-cell {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -83,12 +83,12 @@
 }
 
 .precompeonato-tabela__table .mat-mdc-cell {
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
   border-bottom-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 .precompeonato-tabela__table .mat-mdc-row:hover .mat-mdc-cell {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface-1);
 }
 
 .precompeonato-tabela__row--primeiro {
@@ -137,7 +137,7 @@
   justify-content: center;
   min-width: 2.25rem;
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--text-3);
 }
 
 .precompeonato-tabela__nome {
@@ -146,7 +146,7 @@
 }
 
 .precompeonato-tabela__comandante-link {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-1);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--sys-color-primary) 55%, transparent);
   text-underline-offset: 0.2em;
@@ -194,16 +194,16 @@
 
 .precompeonato-tabela__legenda {
   margin: 0.25rem 0 0;
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
 }
 
 .precompeonato-tabela__row--playoff {
   .mat-mdc-cell {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--surface-1);
   }
   &:hover .mat-mdc-cell {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-2);
   }
 }
 
@@ -214,8 +214,8 @@
   margin: 0.5rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
 
   li {
     display: inline-flex;

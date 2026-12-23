@@ -1,3 +1,4 @@
+import { SkeletonComponent } from '../../shared/skeleton/skeleton';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -50,6 +51,7 @@ interface CampeonatoAtual {
 @Component({
   selector: 'app-precompeonato',
   imports: [
+    SkeletonComponent,
     FormsModule,
     FaIconComponent,
     MatButtonModule,
@@ -214,6 +216,17 @@ export class PrecompeonatoComponent implements OnInit {
       next: (proxima) => this.proximaRodada.set(proxima),
       error: () => this.proximaRodada.set(null),
     });
+  }
+
+  protected readonly views: { id: PrecompeonatoViewMode; label: string }[] = [
+    { id: 'jogadores', label: 'Jogadores' },
+    { id: 'mesas', label: 'Mesas' },
+    { id: 'tabela', label: 'Tabela' },
+    { id: 'chave', label: 'Mata-mata' },
+  ];
+
+  protected setView(mode: PrecompeonatoViewMode): void {
+    this.viewMode.set(mode);
   }
 
   protected toggleMesasView(): void {

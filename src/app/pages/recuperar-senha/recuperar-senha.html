@@ -1,23 +1,22 @@
-<main class="recuperar-senha-page mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+<main class="recuperar-senha-page min-h-[70vh] justify-center mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
 
-  <mat-card class="senha-card">
-    <mat-card-header>
-      <mat-card-title>Recuperar senha</mat-card-title>
-      <mat-card-subtitle>
-        @if (etapa() === 'solicitar') {
-          Informe seu e-mail para receber um código de redefinição
-        } @else {
-          Digite o código enviado por e-mail e escolha a nova senha
-        }
-      </mat-card-subtitle>
-    </mat-card-header>
+  <section class="senha-card" aria-labelledby="senha-titulo">
+    <p class="senha-card__passo">Passo {{ etapa() === 'solicitar' ? 1 : 2 }} de 2</p>
+    <h1 id="senha-titulo" class="senha-card__titulo">Recuperar senha</h1>
+    <p class="senha-card__sub">
+      @if (etapa() === 'solicitar') {
+        Informe seu e-mail e enviaremos um código de 6 dígitos.
+      } @else {
+        Digite o código enviado por e-mail e escolha a nova senha.
+      }
+    </p>
 
-    <mat-card-content class="pt-4">
+    <div class="pt-4">
 
       @if (etapa() === 'solicitar') {
         <form [formGroup]="emailForm" (ngSubmit)="solicitar()" class="flex flex-col gap-4" novalidate>
           <div class="field-group">
-            <label for="email" class="text-white">E-mail</label>
+            <label for="email" class="campo-label">E-mail</label>
             <mat-form-field appearance="outline" class="w-full">
               <input
                 matInput
@@ -47,7 +46,7 @@
       } @else {
         <form [formGroup]="resetForm" (ngSubmit)="redefinir()" class="flex flex-col gap-4" novalidate>
           <div class="field-group">
-            <label for="codigo" class="text-white">Código de 6 dígitos</label>
+            <label for="codigo" class="campo-label">Código de 6 dígitos</label>
             <mat-form-field appearance="outline" class="w-full">
               <input
                 matInput
@@ -66,7 +65,7 @@
           </div>
 
           <div class="field-group">
-            <label for="novaSenha" class="text-white">Nova senha</label>
+            <label for="novaSenha" class="campo-label">Nova senha</label>
             <mat-form-field appearance="outline" class="w-full">
               <input
                 matInput
@@ -83,7 +82,7 @@
           </div>
 
           <div class="field-group">
-            <label for="confirmarSenha" class="text-white">Confirmar nova senha</label>
+            <label for="confirmarSenha" class="campo-label">Confirmar nova senha</label>
             <mat-form-field appearance="outline" class="w-full">
               <input
                 matInput
@@ -114,7 +113,7 @@
         </form>
       }
 
-    </mat-card-content>
-  </mat-card>
+    </div>
+  </section>
 
 </main>

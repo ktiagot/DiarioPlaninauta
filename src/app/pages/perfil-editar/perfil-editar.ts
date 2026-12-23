@@ -114,7 +114,7 @@ export class PerfilEditarComponent implements OnInit {
       error: () => {
         this.loading.set(false);
         this.snackBar.open('Erro ao carregar perfil.', 'OK', { duration: 5000 });
-        this.router.navigate(['/']);
+        this.router.navigate(['/perfil']);
       },
     });
   }
@@ -227,7 +227,7 @@ export class PerfilEditarComponent implements OnInit {
       next: () => {
         this.saving.set(false);
         this.snackBar.open('Perfil atualizado!', 'OK', { duration: 4000 });
-        this.router.navigate(['/']);
+        this.router.navigate(['/perfil']);
       },
       error: (err: HttpErrorResponse) => {
         this.saving.set(false);

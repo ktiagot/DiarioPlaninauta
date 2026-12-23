@@ -1,0 +1,75 @@
+<div class="galeria" [class.galeria--vendido]="vendido()">
+  <div class="galeria__palco" [style.view-transition-name]="transicao()">
+    <div
+      #trilho
+      class="galeria__trilho"
+      tabindex="0"
+      role="region"
+      aria-roledescription="carrossel"
+      aria-label="Fotos do anúncio"
+      (keydown)="teclas($event)"
+    >
+      @for (f of fotos(); track f.url; let i = $index) {
+        <figure #slide class="galeria__slide" [attr.data-indice]="i" [attr.aria-label]="'Foto ' + (i + 1) + ' de ' + fotos().length">
+          <button type="button" class="galeria__ampliar" (click)="abrir()" [attr.aria-label]="'Ampliar ' + f.legenda">
+            <img [src]="f.url" [alt]="f.legenda" [attr.loading]="i === 0 ? 'eager' : 'lazy'" decoding="async" (error)="$any($event.target).style.visibility = 'hidden'" />
+          </button>
+        </figure>
+      }
+    </div>
+
+    @if (vendido()) {
+      <span class="galeria__carimbo" aria-hidden="true">Vendido</span>
+    }
+
+    @if (fotos().length > 1) {
+      <button type="button" class="seta seta--esq" aria-label="Foto anterior" (click)="ir(atual() - 1)">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <button type="button" class="seta seta--dir" aria-label="Próxima foto" (click)="ir(atual() + 1)">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+      <div class="pontos" aria-hidden="true">
+        @for (f of fotos(); track f.url; let i = $index) {
+          <span class="ponto" [class.ponto--on]="i === atual()"></span>
+        }
+      </div>
+    }
+  </div>
+
+  @if (fotos().length > 1) {
+    <div class="galeria__miniaturas" role="group" aria-label="Escolher foto">
+      @for (f of fotos(); track f.url; let i = $index) {
+        <button
+          type="button"
+          class="mini"
+          [class.mini--on]="i === atual()"
+          [attr.aria-current]="i === atual()"
+          [attr.aria-label]="'Ver foto ' + (i + 1)"
+          (click)="ir(i)"
+        >
+          <img [src]="f.url" alt="" loading="lazy" />
+        </button>
+      }
+    </div>
+  }
+</div>
+
+<dialog #dialogo class="tela-cheia" aria-label="Foto ampliada" (close)="aoFechar()" (click)="cliqueFundo($event)" (keydown)="teclas($event)">
+  @if (ampliada()) {
+    @if (fotos()[atual()]; as f) {
+      <img class="tela-cheia__img" [src]="f.url" [alt]="f.legenda" />
+    }
+    <button type="button" class="tela-cheia__fechar" aria-label="Fechar" (click)="fechar()">
+      <mat-icon>close</mat-icon>
+    </button>
+    @if (fotos().length > 1) {
+      <button type="button" class="seta seta--esq seta--sempre" aria-label="Foto anterior" (click)="ir(atual() - 1)">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <button type="button" class="seta seta--dir seta--sempre" aria-label="Próxima foto" (click)="ir(atual() + 1)">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    }
+  }
+</dialog>

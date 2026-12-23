@@ -6,21 +6,23 @@
     subtitulo="Organize mesas casuais de Commander."
   />
 
-  <!-- Ações: Criar + Filtros -->
-  <div class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 mb-6">
-    <div class="flex gap-2">
+  <!-- Ações: filtros + criar -->
+  <div class="mesoes-bar w-full max-w-4xl">
+    <div class="mesoes-tabs" role="group" aria-label="Filtrar mesas">
       <button
-        mat-flat-button
-        class="filtro-btn"
-        [class.filtro-ativo]="filtroAtivo() === 'todas'"
+        type="button"
+        class="mesoes-tab"
+        [class.mesoes-tab--ativa]="filtroAtivo() === 'todas'"
+        [attr.aria-pressed]="filtroAtivo() === 'todas'"
         (click)="setFiltro('todas')"
       >
         Todas
       </button>
       <button
-        mat-flat-button
-        class="filtro-btn"
-        [class.filtro-ativo]="filtroAtivo() === 'abertas'"
+        type="button"
+        class="mesoes-tab"
+        [class.mesoes-tab--ativa]="filtroAtivo() === 'abertas'"
+        [attr.aria-pressed]="filtroAtivo() === 'abertas'"
         (click)="setFiltro('abertas')"
       >
         Abertas
@@ -28,8 +30,8 @@
     </div>
 
     <button mat-flat-button class="criar-btn" (click)="toggleFormCriar()">
-      <mat-icon>add</mat-icon>
-      Criar Mesa
+      <mat-icon>{{ mostrarFormCriar() ? 'close' : 'add' }}</mat-icon>
+      {{ mostrarFormCriar() ? 'Fechar' : 'Criar mesa' }}
     </button>
   </div>
 
@@ -116,23 +118,38 @@
 
   <!-- Loading -->
   @if (loading()) {
-    <div class="flex justify-center py-16">
-      <mat-spinner diameter="48"></mat-spinner>
-    </div>
+    <div class="w-full max-w-4xl"><app-skeleton forma="card" [quantidade]="4" rotulo="Carregando mesas…" /></div>
   } @else if (error()) {
-    <div class="glass-card p-6 text-center w-full max-w-3xl">
-      <mat-icon class="text-red-400 mb-2">error_outline</mat-icon>
-      <p class="text-red-300">{{ error() }}</p>
+    <div class="w-full max-w-3xl">
+      <app-estado-erro titulo="Não foi possível carregar as mesas" [mensagem]="error()!" (tentar)="carregarMesas()" />
     </div>
   } @else {
     <!-- Grid de mesas -->
     @if (mesasFiltradas().length === 0) {
-      <div class="glass-card p-8 text-center w-full max-w-3xl">
-        <mat-icon class="empty-icon">table_restaurant</mat-icon>
-        <p class="text-gray-300 mt-4">Nenhuma mesa encontrada.</p>
+      <div class="mesoes-vazio w-full max-w-3xl">
+        <mat-icon class="empty-icon" aria-hidden="true">table_restaurant</mat-icon>
+        <h2 class="mesoes-vazio__titulo">
+          {{ filtroAtivo() === 'abertas' ? 'Nenhuma mesa aberta agora' : 'Ainda não há mesas marcadas' }}
+        </h2>
+        <p class="mesoes-vazio__texto">
+          {{ filtroAtivo() === 'abertas'
+            ? 'Veja todas as mesas ou crie a sua e chame a galera.'
+            : 'Crie a primeira: escolha dia e hora, e os outros jogadores entram.' }}
+        </p>
+        <div class="mesoes-vazio__acoes">
+          @if (filtroAtivo() === 'abertas') {
+            <button type="button" class="mesoes-link" (click)="setFiltro('todas')">Ver todas</button>
+          }
+          @if (!mostrarFormCriar()) {
+            <button mat-flat-button class="criar-btn" (click)="toggleFormCriar()">
+              <mat-icon>add</mat-icon>
+              Criar mesa
+            </button>
+          }
+        </div>
       </div>
     } @else {
-      <div class="mesas-grid w-full max-w-4xl">
+      <div class="mesas-grid stagger w-full max-w-4xl">
         @for (mesa of mesasFiltradas(); track mesa.id) {
           <div class="glass-card mesa-card">
             <!-- Header -->
@@ -160,7 +177,12 @@
             <div class="mesa-jogadores-header">
               <mat-icon class="jogadores-icon">group</mat-icon>
               <span class="jogadores-count-label">
-                Jogadores ({{ mesa.quantidadeJogadores }}/{{ MAX_JOGADORES }})
+                {{ mesa.quantidadeJogadores }}/{{ MAX_JOGADORES }} jogadores
+              </span>
+              <span class="vagas" aria-hidden="true">
+                @for (i of vagas; track i) {
+                  <span class="vagas__ponto" [class.vagas__ponto--cheia]="i < mesa.quantidadeJogadores"></span>
+                }
               </span>
             </div>
             @if (mesa.jogadores.length === 0) {

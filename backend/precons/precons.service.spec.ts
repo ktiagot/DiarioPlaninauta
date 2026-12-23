@@ -86,4 +86,48 @@ describe('PreconsService', () => {
 
     await expect(service.listComandantes('p1')).rejects.toBeInstanceOf(NotFoundException);
   });
+
+  it('search também procura pelo nome do comandante e devolve os comandantes', async () => {
+    prisma.precon.findMany.mockResolvedValue([
+      {
+        id: '1',
+        nome: 'Counter Intelligence',
+        setNome: 'Edge of Eternities',
+        ano: 2025,
+        comandantes: [
+          { comandante: 'Inspirit, Flagship Vessel', ordem: 2 },
+          { comandante: 'Kilo, Apogee Mind', ordem: 1 },
+        ],
+      },
+    ]);
+
+    const result = await service.search('kilo');
+
+    const where = prisma.precon.findMany.mock.calls[0][0].where;
+    expect(where.OR).toContainEqual({
+      comandantes: { some: { comandante: { contains: 'kilo', mode: 'insensitive' } } },
+    });
+    expect(result[0].comandantes).toEqual(['Kilo, Apogee Mind', 'Inspirit, Flagship Vessel']);
+  });
+
+  it('search do Bazar inclui banidos do Precompeonato', async () => {
+    prisma.precon.findMany.mockResolvedValue([]);
+
+    await service.search('counter', true);
+
+    const where = prisma.precon.findMany.mock.calls[0][0].where;
+    expect(where).not.toHaveProperty('banido');
+  });
+
+  it('listComandantes do Bazar aceita precon banido', async () => {
+    prisma.precon.findUnique.mockResolvedValue({
+      id: 'p1',
+      banido: true,
+      comandantes: [{ id: 'c1', comandante: 'Atraxa', ordem: 1, colorIdentity: 'WUBG', isPartner: false, isPrincipal: true }],
+    });
+
+    const result = await service.listComandantes('p1', true);
+
+    expect(result).toHaveLength(1);
+  });
 });

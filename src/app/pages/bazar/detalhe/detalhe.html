@@ -1,0 +1,320 @@
+<div class="detalhe">
+  <a class="voltar" routerLink="/bazar">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    Bazar
+  </a>
+
+  @if (erro(); as msg) {
+    <app-estado-erro titulo="Anúncio indisponível" [mensagem]="msg" (tentar)="carregar()" />
+  } @else if (carregando() && !anuncio()) {
+    <div class="esqueleto" role="status" aria-label="Carregando anúncio">
+      <div class="esqueleto__galeria"></div>
+      <div class="esqueleto__painel">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  } @else if (anuncio(); as a) {
+    <article class="anuncio" [style.--identidade]="degrade()">
+      <app-galeria
+        class="anuncio__galeria"
+        [fotos]="fotos()"
+        [transicao]="'arte-' + a.id"
+        [vendido]="a.status === 'VENDIDO'"
+      />
+
+      <div class="painel">
+        @if (a.status !== 'ATIVO') {
+          <span class="status" [class]="'status status--' + a.status">{{ statusRotulo() }}</span>
+        }
+
+        <p class="painel__preco">{{ preco() }}</p>
+        <h1 class="painel__nome">{{ a.precon.nome }}</h1>
+        <p class="painel__set">{{ a.precon.setNome }}, {{ a.precon.ano }}</p>
+        <p class="painel__publicado">
+          <mat-icon aria-hidden="true">schedule</mat-icon>
+          <span>
+            Publicado em <time [attr.datetime]="a.createdAt">{{ publicado().data }}</time>&ngsp;<span class="painel__relativo">({{ publicado().relativo }})</span>
+          </span>
+        </p>
+
+        <div class="painel__identidade">
+          <app-mana-pips [cores]="a.cores" />
+          <ul class="comandantes" aria-label="Comandantes">
+            @for (c of a.comandantes; track c.id) {
+              <li [class.comandantes__principal]="c.isPrincipal">{{ c.nome }}</li>
+            }
+          </ul>
+        </div>
+
+        <dl class="ficha">
+          <div>
+            <dt>Condição</dt>
+            <dd>{{ condicao() }}</dd>
+          </div>
+          @if (local()) {
+            <div>
+              <dt>Local</dt>
+              <dd>{{ local() }}</dd>
+            </div>
+          }
+        </dl>
+
+        @if (detalhes().length) {
+          <ul class="detalhes" aria-label="Detalhes">
+            @for (d of detalhes(); track d.valor) {
+              <li class="chip">{{ d.rotulo }}</li>
+            }
+          </ul>
+        }
+
+        @if (a.descricao) {
+          <div class="descricao">
+            <h2>Sobre o deck</h2>
+            <p>{{ a.descricao }}</p>
+          </div>
+        }
+
+        @if (a.linkLigaMagic || a.linkListaCartas) {
+          <section class="compare" aria-labelledby="t-compare">
+            <h2 id="t-compare">Compare na LigaMagic</h2>
+            <div class="compare__botoes">
+              @if (a.linkLigaMagic; as link) {
+                <a class="compare__btn" [href]="link" target="_blank" rel="noopener noreferrer nofollow">
+                  <span class="compare__rotulo">Preço do deck lacrado</span>
+                  <mat-icon aria-hidden="true">north_east</mat-icon>
+                  <span class="sr-only">(abre a LigaMagic em uma nova guia)</span>
+                </a>
+              }
+              @if (a.linkListaCartas; as link) {
+                <a class="compare__btn" [href]="link" target="_blank" rel="noopener noreferrer nofollow">
+                  <span class="compare__rotulo">
+                    Preço das cartas
+                    @if (hostLista() !== 'ligamagic.com.br') {
+                      <small>{{ hostLista() }}</small>
+                    }
+                  </span>
+                  <mat-icon aria-hidden="true">north_east</mat-icon>
+                  <span class="sr-only">(abre {{ hostLista() }} em uma nova guia)</span>
+                </a>
+              }
+            </div>
+          </section>
+        }
+
+        <!-- Ações -->
+        <div class="acoes" id="acoes">
+          @if (!logado()) {
+            <button type="button" class="btn btn--primario btn--bloco" (click)="entrar()">
+              <mat-icon aria-hidden="true">login</mat-icon>
+              Entrar para falar com quem vende
+            </button>
+          } @else if (a.souDono) {
+            <p class="acoes__nota">
+              Este anúncio é seu.
+              @if (a.totalInteressados) {
+                <strong>{{ a.totalInteressados }} {{ a.totalInteressados === 1 ? 'interessado' : 'interessados' }}</strong>
+                até agora.
+              }
+            </p>
+            @if (a.status === 'ATIVO' || a.status === 'PAUSADO') {
+              <div class="acoes__grade">
+                <a class="btn btn--ghost" [routerLink]="['/bazar/anuncio', a.id, 'editar']">
+                  <mat-icon aria-hidden="true">edit</mat-icon>
+                  Editar
+                </a>
+                @if (a.status === 'ATIVO') {
+                  <button type="button" class="btn btn--ghost" [disabled]="ocupado()" (click)="alterarStatus('pausar')">
+                    <mat-icon aria-hidden="true">pause</mat-icon>
+                    Pausar
+                  </button>
+                } @else {
+                  <button type="button" class="btn btn--ghost" [disabled]="ocupado()" (click)="alterarStatus('reativar')">
+                    <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                    Reativar
+                  </button>
+                }
+                <a class="btn btn--primario acoes__largo" routerLink="/bazar/meus" [queryParams]="{ vender: a.id }">
+                  <mat-icon aria-hidden="true">sell</mat-icon>
+                  Marcar como vendido
+                </a>
+              </div>
+            } @else if (a.status === 'VENDIDO') {
+              <p class="acoes__nota">
+                @if (a.comprador) {
+                  Vendido para <strong>{{ a.comprador.nick }}</strong>.
+                  {{ a.compraConfirmadaEm ? 'Compra confirmada pelo comprador.' : 'Aguardando a confirmação do comprador.' }}
+                } @else {
+                  Vendido fora do portal.
+                }
+              </p>
+            }
+          } @else if (aguardandoMinhaConfirmacao()) {
+            <div class="confirmar">
+              <p><strong>{{ a.vendedorPerfil?.nick }}</strong> disse que vendeu este deck para você. Confere?</p>
+              <div class="acoes__grade">
+                <button type="button" class="btn btn--primario" [disabled]="ocupado()" (click)="responderCompra(true)">
+                  Sim, comprei
+                </button>
+                <button type="button" class="btn btn--ghost" [disabled]="ocupado()" (click)="responderCompra(false)">
+                  Não comprei
+                </button>
+              </div>
+            </div>
+          } @else if (a.status === 'ATIVO') {
+            <button type="button" class="btn btn--primario btn--bloco" [disabled]="ocupado()" (click)="tenhoInteresse()">
+              <mat-icon aria-hidden="true">{{ a.contatoWhatsapp ? 'chat' : 'notifications_active' }}</mat-icon>
+              {{ a.contatoWhatsapp ? 'Tenho interesse' : 'Avisar que tenho interesse' }}
+            </button>
+            <p class="acoes__ajuda">
+              @if (a.jaTenhoInteresse) {
+                Você já demonstrou interesse. O vendedor foi avisado.
+              } @else if (a.contatoWhatsapp) {
+                Abre o WhatsApp de quem vende com uma mensagem pronta.
+              } @else {
+                Quem vende prefere ser chamado pelo portal: ele recebe seu aviso no sino.
+              }
+            </p>
+          }
+
+          <button type="button" class="link compartilhar" (click)="compartilhar()">
+            <mat-icon aria-hidden="true">ios_share</mat-icon>
+            Compartilhar anúncio
+          </button>
+        </div>
+
+        <!-- Denúncia: só logado, nunca no próprio anúncio -->
+        @if (podeDenunciar()) {
+          <div class="denuncia">
+            @if (a.minhaDenuncia; as d) {
+              <p class="denuncia__feita" role="status">
+                <mat-icon aria-hidden="true">flag</mat-icon>
+                Você denunciou este anúncio ({{ rotuloMotivo(d.motivo) }}) em {{ d.createdAt | date: 'dd/MM/yyyy' }}.
+                A organização vai analisar.
+              </p>
+            } @else {
+              <button
+                type="button"
+                class="denuncia__abrir"
+                [attr.aria-expanded]="denunciaAberta()"
+                aria-controls="denuncia-form"
+                (click)="alternarDenuncia()"
+              >
+                Denunciar este anúncio
+              </button>
+              @if (denunciaAberta()) {
+                <form id="denuncia-form" class="denuncia__form" (ngSubmit)="enviarDenuncia()">
+                  <div class="denuncia__motivos" role="radiogroup" aria-label="Motivo da denúncia">
+                    @for (m of motivos; track m.valor) {
+                      <button
+                        type="button"
+                        class="denuncia__motivo"
+                        role="radio"
+                        [attr.aria-checked]="motivoDenuncia() === m.valor"
+                        (click)="motivoDenuncia.set(m.valor)"
+                      >
+                        {{ m.rotulo }}
+                      </button>
+                    }
+                  </div>
+                  @if (motivoDenuncia()) {
+                    <label class="denuncia__campo">
+                      <span>Quer contar mais? (opcional)</span>
+                      <textarea
+                        name="comentario"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="O que você viu de errado?"
+                        [ngModel]="comentarioDenuncia()"
+                        (ngModelChange)="comentarioDenuncia.set($event)"
+                      ></textarea>
+                    </label>
+                    <div class="denuncia__acoes">
+                      <button type="button" class="btn btn--ghost" (click)="alternarDenuncia()">Cancelar</button>
+                      <button type="submit" class="btn btn--perigo" [disabled]="enviandoDenuncia()">
+                        {{ enviandoDenuncia() ? 'Enviando...' : 'Enviar denúncia' }}
+                      </button>
+                    </div>
+                    <p class="denuncia__nota">Quem vende não fica sabendo quem denunciou.</p>
+                  }
+                </form>
+              }
+            }
+          </div>
+        }
+      </div>
+    </article>
+
+    <!-- Vendedor -->
+    <section class="vendedor" aria-labelledby="titulo-vendedor">
+      <h2 id="titulo-vendedor">Quem vende</h2>
+      @if (a.vendedorPerfil; as v) {
+        <div class="vendedor__cartao">
+          <a class="vendedor__perfil" [routerLink]="['/bazar/vendedor', v.id]">
+            @if (fotoVendedor(); as foto) {
+              <img class="avatar" [src]="foto" alt="" width="64" height="64" />
+            } @else {
+              <span class="avatar avatar--inicial vendedor__inicial" aria-hidden="true">{{ inicial(v.nick) }}</span>
+            }
+            <span>
+              <strong class="vendedor__nick">{{ v.nick }}</strong>
+              <span class="vendedor__meta">
+                @if (v.cidade) {
+                  {{ v.cidade }}{{ v.estado ? ' - ' + v.estado : '' }}.
+                }
+                No portal desde {{ mesAno(v.membroDesde) }}.
+              </span>
+            </span>
+          </a>
+          <app-tags-usuario class="vendedor__tags" [tags]="v.tags" />
+          <dl class="vendedor__numeros">
+            <div>
+              <dt>Vendas confirmadas</dt>
+              <dd>{{ v.vendasConfirmadas }}</dd>
+            </div>
+            <div>
+              <dt>À venda agora</dt>
+              <dd>{{ v.anunciosAtivos }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        @if (a.outrosDoVendedor?.length) {
+          <div class="outros">
+            <div class="outros__cabeca">
+              <h3>Mais do {{ v.nick }}</h3>
+              <a class="link" [routerLink]="['/bazar/vendedor', v.id]">Ver todos</a>
+            </div>
+            <div class="outros__faixa">
+              @for (o of a.outrosDoVendedor; track o.id) {
+                <app-anuncio-card [anuncio]="o" [semVendedor]="true" [transicao]="false" />
+              }
+            </div>
+          </div>
+        }
+      } @else {
+        <div class="vendedor__bloqueado">
+          <mat-icon aria-hidden="true">lock</mat-icon>
+          <div>
+            <strong>Os dados de quem vende são só para membros.</strong>
+            <p>Entre para ver o perfil, as vendas feitas e falar com o vendedor.</p>
+          </div>
+          <button type="button" class="btn btn--ghost" (click)="entrar()">Entrar</button>
+        </div>
+      }
+    </section>
+
+    <!-- CTA fixo no celular -->
+    @if (a.status === 'ATIVO' && !a.souDono) {
+      <div class="cta-fixo" [class.cta-fixo--tabbed]="logado()">
+        <span class="cta-fixo__preco">{{ preco() }}</span>
+        @if (logado()) {
+          <button type="button" class="btn btn--primario" [disabled]="ocupado()" (click)="tenhoInteresse()">
+            Tenho interesse
+          </button>
+        } @else {
+          <button type="button" class="btn btn--primario" (click)="entrar()">Entrar</button>
+        }
+      </div>
+    }
+  }
+</div>

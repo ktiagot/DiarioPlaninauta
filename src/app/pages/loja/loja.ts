@@ -1,3 +1,5 @@
+import { SkeletonComponent } from '../../shared/skeleton/skeleton';
+import { EstadoErroComponent } from '../../shared/estado-erro/estado-erro';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,7 +15,7 @@ import { EmBreveComponent } from '../../shared/em-breve/em-breve';
 
 @Component({
   selector: 'app-loja',
-  imports: [EmBreveComponent, PageHeaderComponent, 
+  imports: [SkeletonComponent, EstadoErroComponent, EmBreveComponent, PageHeaderComponent, 
     MatCardModule,
     MatIconModule,
     MatButtonModule,
@@ -47,7 +49,9 @@ export class LojaComponent implements OnInit {
     this.carregarDados();
   }
 
-  private carregarDados(): void {
+  protected carregarDados(): void {
+    this.loading.set(true);
+    this.error.set(null);
     this.lojaService.listarProdutos().subscribe({
       next: (produtos) => {
         this.produtos.set(produtos);

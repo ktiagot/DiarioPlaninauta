@@ -1,0 +1,215 @@
+// Peças visuais compartilhadas pelas telas do Bazar.
+// Incluído via @use em cada componente (os estilos ficam encapsulados nele).
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn--primario {
+  background: var(--sys-color-primary);
+  color: var(--sys-color-on-primary, #111);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--sys-color-primary) 88%, white);
+    }
+  }
+}
+
+.btn--ghost {
+  border-color: var(--border-2);
+  background: var(--surface-1);
+  color: var(--text-1);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: var(--surface-2);
+    }
+  }
+}
+
+.btn--perigo {
+  border-color: color-mix(in srgb, var(--color-danger) 50%, transparent);
+  background: transparent;
+  color: var(--color-danger);
+}
+
+.btn--bloco {
+  width: 100%;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sys-color-primary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:disabled {
+    color: var(--text-3);
+    cursor: default;
+  }
+}
+
+.chip-btn {
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur-press) var(--ease-out);
+
+  &[aria-pressed='true'] {
+    border-color: var(--border-accent);
+    background: color-mix(in srgb, var(--sys-color-primary) 16%, transparent);
+    color: var(--text-1);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  > span:first-child {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+    min-height: var(--target-min);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--text-1);
+    font: inherit;
+
+    &::placeholder {
+      color: var(--text-3);
+    }
+
+    &:focus {
+      border-color: var(--sys-color-primary);
+      outline: none;
+    }
+  }
+
+  textarea {
+    min-height: 8rem;
+    resize: vertical;
+  }
+
+  .ajuda {
+    color: var(--text-3);
+    font-size: var(--fs-xs);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px var(--space-3);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.avatar {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar--inicial {
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--text-1);
+  font-weight: 700;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+
+  &--ATIVO {
+    background: color-mix(in srgb, var(--color-success) 18%, transparent);
+    color: var(--color-success);
+  }
+
+  &--PAUSADO {
+    background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+    color: var(--color-warning);
+  }
+
+  &--VENDIDO {
+    background: color-mix(in srgb, var(--sys-color-primary) 18%, transparent);
+    color: var(--sys-color-primary);
+  }
+
+  &--REMOVIDO {
+    background: color-mix(in srgb, var(--color-danger) 18%, transparent);
+    color: var(--color-danger);
+  }
+}

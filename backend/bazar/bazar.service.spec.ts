@@ -1,0 +1,211 @@
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { AnuncioEventoTipo, AnuncioStatus } from '@prisma/client';
+
+import { AuthUser } from '../auth/strategies/jwt.strategy';
+import { NotificacoesService } from '../notificacoes/notificacoes.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { BazarFotosStorage } from './bazar-fotos.storage';
+import { MAX_ANUNCIOS_ABERTOS } from './bazar.constants';
+import { coresDoPrecon, linkWhatsapp, toResumo } from './bazar.mapper';
+import { BazarService } from './bazar.service';
+
+const vendedor: AuthUser = { id: 'u-vendedor', email: 'v@x', role: 'BACKER', isAdmin: false, nome: 'V', nick: 'vendedor' };
+const comprador: AuthUser = { id: 'u-comprador', email: 'c@x', role: 'BACKER', isAdmin: false, nome: 'C', nick: 'comprador' };
+const admin: AuthUser = { id: 'u-admin', email: 'a@x', role: 'BACKER', isAdmin: true, nome: 'A', nick: 'admin' };
+
+function anuncioCompleto(over: Record<string, unknown> = {}) {
+  return {
+    id: 'a1',
+    vendedorId: vendedor.id,
+    preconId: 'p1',
+    comandantePrincipalId: null,
+    preco: 35000,
+    condicao: 'SEMINOVO',
+    detalhes: ['SHIELDADO'],
+    descricao: 'Pouco jogado',
+    cidade: null,
+    estado: null,
+    contatoWhatsapp: true,
+    status: AnuncioStatus.ATIVO,
+    compradorId: null,
+    vendidoEm: null,
+    compraConfirmadaEm: null,
+    removidoMotivo: null,
+    createdAt: new Date('2026-12-01'),
+    updatedAt: new Date('2026-12-01'),
+    precon: {
+      id: 'p1',
+      nome: 'Counter Intelligence',
+      setNome: 'Tarkir',
+      ano: 2025,
+      comandantes: [
+        { id: 'c1', comandante: 'Inspirit, Flagship Vessel', colorIdentity: 'URW', isPrincipal: true, ordem: 1 },
+      ],
+    },
+    comandantePrincipal: null,
+    fotos: [{ id: 'f1', url: '/api/uploads/bazar/a1/x.webp', ordem: 0 }],
+    vendedor: { id: vendedor.id, nick: 'vendedor', foto: null, cidade: 'Campinas', estado: 'SP' },
+    comprador: null,
+    _count: { interesses: 1 },
+    ...over,
+  };
+}
+
+describe('BazarService', () => {
+  let service: BazarService;
+  let prisma: Record<string, Record<string, jest.Mock>> & { $transaction: jest.Mock };
+  let notificacoes: { criar: jest.Mock };
+
+  beforeEach(async () => {
+    const modelo = () => ({
+      findMany: jest.fn().mockResolvedValue([]),
+      findUnique: jest.fn(),
+      findFirst: jest.fn(),
+      create: jest.fn().mockResolvedValue({ id: 'a1' }),
+      createMany: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+      count: jest.fn().mockResolvedValue(0),
+    });
+    prisma = {
+      anuncioBazar: modelo(),
+      anuncioFoto: modelo(),
+      anuncioInteresse: modelo(),
+      anuncioEvento: modelo(),
+      anuncioDenuncia: modelo(),
+      inscricao: modelo(),
+      mesaoInscricao: { groupBy: jest.fn().mockResolvedValue([]) },
+      precon: modelo(),
+      preconComandante: modelo(),
+      user: modelo(),
+      $transaction: jest.fn(),
+    } as never;
+    prisma.$transaction.mockImplementation((arg: unknown) =>
+      typeof arg === 'function' ? (arg as (tx: unknown) => unknown)(prisma) : Promise.all(arg as unknown[]),
+    );
+    prisma.user.findUnique.mockResolvedValue({ id: vendedor.id, nick: 'vendedor', foto: null, cidade: 'Campinas', estado: 'SP', createdAt: new Date() });
+    notificacoes = { criar: jest.fn().mockResolvedValue({}) };
+
+    const module = await Test.createTestingModule({
+      providers: [
+        BazarService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: NotificacoesService, useValue: notificacoes },
+        { provide: BazarFotosStorage, useValue: { validar: jest.fn(), salvar: jest.fn(), apagar: jest.fn() } },
+      ],
+    }).compile();
+    service = module.get(BazarService);
+  });
+
+  describe('mapper', () => {
+    it('une as cores dos comandantes em ordem WUBRG', () => {
+      expect(coresDoPrecon([{ colorIdentity: 'GR' }, { colorIdentity: 'UW' }])).toBe('WURG');
+      expect(coresDoPrecon([{ colorIdentity: '' }])).toBe('');
+    });
+
+    it('não expõe dados do vendedor para visitante', () => {
+      const r = toResumo(anuncioCompleto() as never, false);
+      expect(r.vendedor).toBeUndefined();
+      expect(r.cidade).toBeUndefined();
+      expect(toResumo(anuncioCompleto() as never, true).vendedor?.nick).toBe('vendedor');
+    });
+
+    it('monta o link do WhatsApp com DDI e ignora telefone inválido', () => {
+      expect(linkWhatsapp('(11) 98888-7777', 'Deck')).toMatch(/^https:\/\/wa\.me\/5511988887777\?text=/);
+      expect(linkWhatsapp('123', 'Deck')).toBeNull();
+    });
+  });
+
+  it('vitrine filtra por cor contida no deck', async () => {
+    prisma.anuncioBazar.findMany.mockResolvedValue([anuncioCompleto()]);
+    expect(await service.listar({ cores: 'WU' })).toHaveLength(1);
+    expect(await service.listar({ cores: 'G' })).toHaveLength(0);
+  });
+
+  it('detalhe de anúncio pausado é invisível para terceiros', async () => {
+    prisma.anuncioBazar.findUnique.mockResolvedValue(anuncioCompleto({ status: AnuncioStatus.PAUSADO }));
+    await expect(service.detalhe('a1', comprador)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.detalhe('a1')).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('criar respeita o limite de anúncios abertos', async () => {
+    prisma.precon.findUnique.mockResolvedValue({ id: 'p1', comandantes: [{ id: 'c1' }] });
+    prisma.anuncioBazar.count.mockResolvedValue(MAX_ANUNCIOS_ABERTOS);
+    await expect(
+      service.criar({ preconId: 'p1', preco: 1000, condicao: 'USADO' }, vendedor),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('criar recusa comandante de outro precon', async () => {
+    prisma.precon.findUnique.mockResolvedValue({ id: 'p1', comandantes: [{ id: 'c1' }] });
+    await expect(
+      service.criar({ preconId: 'p1', comandantePrincipalId: 'outro', preco: 1000, condicao: 'USADO' }, vendedor),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('criar grava o evento CRIADO na mesma transação', async () => {
+    prisma.precon.findUnique.mockResolvedValue({ id: 'p1', comandantes: [{ id: 'c1' }] });
+    prisma.anuncioBazar.findUnique.mockResolvedValue(anuncioCompleto());
+    await service.criar({ preconId: 'p1', preco: 1000, condicao: 'USADO' }, vendedor);
+    expect(prisma.anuncioEvento.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ tipo: AnuncioEventoTipo.CRIADO, atorId: vendedor.id }) }),
+    );
+  });
+
+  it('só o dono altera o anúncio', async () => {
+    prisma.anuncioBazar.findUnique.mockResolvedValue(anuncioCompleto());
+    await expect(service.alterarStatus('a1', 'pausar', comprador)).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('não registra interesse no próprio anúncio', async () => {
+    prisma.anuncioBazar.findUnique.mockResolvedValue({ ...anuncioCompleto(), vendedor: { telefone: '11988887777' } });
+    await expect(service.registrarInteresse('a1', vendedor)).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('interesse novo notifica o vendedor e devolve o WhatsApp', async () => {
+    prisma.anuncioBazar.findUnique.mockResolvedValue({ ...anuncioCompleto(), vendedor: { telefone: '11988887777' } });
+    prisma.anuncioInteresse.findUnique.mockResolvedValue(null);
+    const r = await service.registrarInteresse('a1', comprador);
+    expect(r.whatsappUrl).toContain('wa.me/5511988887777');
+    expect(prisma.anuncioEvento.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ tipo: AnuncioEventoTipo.INTERESSE }) }),
+    );
+    expect(notificacoes.criar).toHaveBeenCalledWith(expect.objectContaining({ userId: vendedor.id }));
+  });
+
+  it('comprador precisa estar entre os interessados', async () => {
+    prisma.anuncioBazar.findUnique.mockResolvedValue(anuncioCompleto());
+    prisma.anuncioInteresse.findUnique.mockResolvedValue(null);
+    await expect(service.marcarVendido('a1', { compradorId: comprador.id }, vendedor)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+
+  it('só o comprador indicado confirma a compra', async () => {
+    prisma.anuncioBazar.findUnique.mockResolvedValue(
+      anuncioCompleto({ status: AnuncioStatus.VENDIDO, compradorId: comprador.id }),
+    );
+    await expect(service.responderCompra('a1', true, vendedor)).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('recusar a compra devolve o anúncio para ativo', async () => {
+    prisma.anuncioBazar.findUnique.mockResolvedValue(
+      anuncioCompleto({ status: AnuncioStatus.VENDIDO, compradorId: comprador.id }),
+    );
+    await service.responderCompra('a1', false, comprador);
+    expect(prisma.anuncioBazar.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { status: AnuncioStatus.ATIVO, compradorId: null, vendidoEm: null } }),
+    );
+  });
+
+  it('admin remove com motivo e deixa rastro', async () => {
+    prisma.anuncioBazar.findUnique.mockResolvedValue(anuncioCompleto());
+    await service.removerAdmin('a1', 'Anúncio duplicado', admin);
+    expect(prisma.anuncioEvento.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ tipo: AnuncioEventoTipo.REMOVIDO_ADMIN, atorId: admin.id }),
+      }),
+    );
+  });
+});

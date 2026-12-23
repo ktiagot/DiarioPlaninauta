@@ -6,6 +6,7 @@ import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { validateEnv } from './common/env.validation';
 import { AnalisesModule } from './analises/analises.module';
 import { AuthModule } from './auth/auth.module';
+import { BazarModule } from './bazar/bazar.module';
 import { ComunidadeModule } from './comunidade/comunidade.module';
 import { HealthModule } from './health/health.module';
 import { LojaModule } from './loja/loja.module';
@@ -38,6 +39,7 @@ import { UsersModule } from './users/users.module';
     PreconsModule,
     AnalisesModule,
     MesaoLiveModule,
+    BazarModule,
     TemaModule,
     HealthModule,
   ],

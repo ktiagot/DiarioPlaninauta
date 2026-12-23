@@ -1,3 +1,5 @@
+import { SkeletonComponent } from '../../shared/skeleton/skeleton';
+import { EstadoErroComponent } from '../../shared/estado-erro/estado-erro';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -17,7 +19,7 @@ type Filtro = 'todas' | 'abertas';
 
 @Component({
   selector: 'app-mesoes',
-  imports: [PageHeaderComponent, 
+  imports: [SkeletonComponent, EstadoErroComponent, PageHeaderComponent, 
     FormsModule,
     MatButtonModule,
     MatCardModule,
@@ -33,6 +35,10 @@ type Filtro = 'todas' | 'abertas';
 export class MesoesComponent implements OnInit {
   private readonly mesasService = inject(MesasService);
   private readonly session = inject(SessionService);
+
+  /** Posições da mesa, para o indicador visual de vagas. */
+
+  protected readonly vagas = Array.from({ length: 4 }, (_, i) => i);
 
   readonly mesas = signal<Mesa[]>([]);
   readonly loading = signal(true);
@@ -72,6 +78,7 @@ export class MesoesComponent implements OnInit {
 
   carregarMesas(): void {
     this.loading.set(true);
+    this.error.set(null);
     this.mesasService.listar().subscribe({
       next: (mesas) => {
         this.mesas.set(mesas);

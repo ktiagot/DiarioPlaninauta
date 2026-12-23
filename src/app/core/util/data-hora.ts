@@ -37,11 +37,23 @@ export function isoParaInputLocal(iso: string): string {
   return parts.replace(' ', 'T');
 }
 
+export const MSG_SEM_CONEXAO =
+  'Não foi possível falar com o servidor. Verifique sua internet e tente de novo.';
+export const MSG_ERRO_SERVIDOR = 'O servidor teve um problema. Tente de novo em instantes.';
+
+/** Texto técnico do navegador/Angular (inglês), que não deve chegar ao usuário. */
+function textoTecnico(m: string): boolean {
+  return /failed to fetch|networkerror|load failed|http failure|unknown error|^\[object/i.test(m);
+}
+
 export function mensagemErro(err: unknown, fallback: string): string {
   if (err instanceof HttpErrorResponse) {
+    // status 0: a requisição nem chegou (servidor fora do ar, rede caiu, CORS).
+    if (err.status === 0) return MSG_SEM_CONEXAO;
     const m = err.error?.message;
-    if (typeof m === 'string' && m) return m;
-    if (Array.isArray(m) && typeof m[0] === 'string') return m[0];
+    if (typeof m === 'string' && m && !textoTecnico(m)) return m;
+    if (Array.isArray(m) && typeof m[0] === 'string' && !textoTecnico(m[0])) return m[0];
+    if (err.status >= 500) return MSG_ERRO_SERVIDOR;
   }
   return fallback;
 }

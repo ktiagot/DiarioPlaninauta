@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 
 import { Injectable, inject } from '@angular/core';
 
@@ -47,7 +47,10 @@ export class RodadasService {
 
       map((rodada) => (rodada ? mapRodadaAtual(rodada) : null)),
 
-      catchError(() =>
+      catchError((err: HttpErrorResponse) =>
+
+        // Sem campeonato publicado (404) não é erro: só não há rodada ainda.
+        err.status === 404 ? of(null) :
 
         throwError(() => new Error('Não foi possível carregar as mesas da rodada.')),
 

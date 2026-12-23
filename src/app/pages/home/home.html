@@ -1,0 +1,91 @@
+<div class="home">
+  <header class="home__header">
+    <h1 class="home__title">Olá, {{ nick() || 'planinauta' }}</h1>
+    <p class="home__lead">
+      Seus pontos: <strong>{{ pontos() }}</strong>
+    </p>
+  </header>
+
+  <div class="home__grid">
+    <section class="home__panel home__panel--main" aria-labelledby="h-agora">
+      <h2 id="h-agora" class="home__heading">Agora</h2>
+
+      @if (avisoRodada(); as aviso) {
+        <a class="home__next" routerLink="/precompeonato">
+          <mat-icon class="home__next-icon" fontSet="material-icons-outlined" aria-hidden="true">emoji_events</mat-icon>
+          <span class="home__next-text">
+            <span class="home__next-name">{{ aviso.nome }}</span>
+            <span class="home__next-when">{{ aviso.quando }}</span>
+          </span>
+          <span class="home__next-cta">Ver torneio</span>
+        </a>
+      } @else {
+        <p class="home__muted">Nenhuma rodada marcada por enquanto. Avisamos você por notificação.</p>
+      }
+
+      <h3 class="home__subheading">Suas mesas</h3>
+      @if (carregando()) {
+        <p class="home__muted" role="status">Carregando…</p>
+      } @else if (proximasMesas().length) {
+        <ul class="home__list">
+          @for (mesa of proximasMesas(); track mesa.id) {
+            <li class="home__row">
+              <span class="home__tag">{{ mesa.tipo }}</span>
+              <span class="home__row-main">
+                <span class="home__row-title">{{ mesa.titulo }}</span>
+                @if (mesa.quando) {
+                  <span class="home__row-meta">{{ mesa.quando | date: 'dd/MM HH:mm' : '-0300' }}</span>
+                }
+              </span>
+              @if (mesa.link) {
+                <a class="home__link" [href]="mesa.link" target="_blank" rel="noopener noreferrer">Abrir partida</a>
+              }
+            </li>
+          }
+        </ul>
+        <a class="home__more" routerLink="/perfil">Ver todas no perfil</a>
+      } @else {
+        <p class="home__muted">Você ainda não está em nenhuma mesa.</p>
+        <a class="home__action" routerLink="/mesoes">Encontrar uma mesa</a>
+      }
+    </section>
+
+    <section class="home__panel" aria-labelledby="h-notif">
+      <h2 id="h-notif" class="home__heading">
+        Novidades
+        @if (naoLidas() > 0) {
+          <span class="home__count">{{ naoLidas() }}</span>
+        }
+      </h2>
+      @if (recentes().length) {
+        <ul class="home__list">
+          @for (n of recentes(); track n.id) {
+            <li class="home__row home__row--stack" [class.home__row--unread]="!n.lida">
+              <span class="home__row-title">{{ n.titulo }}</span>
+              <span class="home__row-meta">{{ n.mensagem }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="home__muted">Tudo em dia. Nada novo por aqui.</p>
+      }
+    </section>
+
+    <nav class="home__panel home__panel--wide" aria-labelledby="h-ir">
+      <h2 id="h-ir" class="home__heading">Ir para</h2>
+      <ul class="home__shortcuts">
+        @for (a of atalhos; track a.path) {
+          <li>
+            <a class="home__shortcut" [routerLink]="a.path">
+              <mat-icon fontSet="material-icons-outlined" aria-hidden="true">{{ a.icon }}</mat-icon>
+              <span class="home__shortcut-text">
+                <span class="home__shortcut-name">{{ a.label }}</span>
+                <span class="home__row-meta">{{ a.descricao }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+</div>

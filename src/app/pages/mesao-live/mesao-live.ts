@@ -53,6 +53,14 @@ export class MesaoLiveComponent implements OnInit {
     return Array.from({ length: total }, (_, i) => ocupados[i]?.nick ?? null);
   }
 
+  /** O ocupante da posição `i` da lista é o próprio usuário? */
+  protected souEu(s: MesaoSessao, tipo: MesaoTipo, i: number): boolean {
+    const m = s.minhaInscricao;
+    if (!m || m.tipo !== tipo) return false;
+    const lista = tipo === 'JOGADOR' ? s.jogadores : s.suplentes;
+    return lista[i]?.posicao === m.posicao;
+  }
+
   protected inscrever(s: MesaoSessao, tipo: MesaoTipo): void {
     if (this.enviandoId()) return;
     this.enviandoId.set(s.id);

@@ -1,310 +1,183 @@
-<main class="perfil-page mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+<main class="perfil mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
 
   @if (loading()) {
-    <div class="flex flex-1 items-center justify-center py-24">
-      <mat-spinner diameter="48" />
-    </div>
+    <app-skeleton forma="linha" [quantidade]="5" rotulo="Carregando perfil…" />
   } @else if (profile()) {
-    <mat-card class="perfil-card">
-      <div class="perfil-grid">
-        <aside class="perfil-left">
-          <div class="perfil-avatar-wrap">
-            <div class="perfil-avatar">
-              @if (avatarUrl()) {
-                <img
-                  [src]="avatarUrl()!"
-                  [alt]="'Foto de ' + displayNick()"
-                  class="h-full w-full object-cover"
-                />
-              } @else {
-                <span class="text-4xl font-bold text-white/80">{{ avatarInitial() }}</span>
-              }
-            </div>
-
-            <div
-              class="perfil-badge-icon"
-              [class.perfil-badge-icon--default]="!badgeLabel()"
-              [matTooltip]="badgeLabel() ?? 'Membro da comunidade'"
-            >
-              <mat-icon>{{ badgeLabel() ? 'workspace_premium' : 'style' }}</mat-icon>
-            </div>
-          </div>
-
-          <div class="w-full">
-            <p class="perfil-section-label">Formatos</p>
-            @if (displayFormatos().length) {
-              <p class="text-sm leading-relaxed text-white/70">
-                {{ displayFormatos().join(', ') }}
-              </p>
-            } @else {
-              <p class="text-sm text-white/45">Nenhum formato informado</p>
-            }
-          </div>
-
-
-          <div class="w-full">
-            <p class="perfil-section-label">Melhores resultados</p>
-            @if (displayMelhoresResultados().length) {
-              <ul class="perfil-result-list">
-                @for (resultado of displayMelhoresResultados(); track resultado) {
-                  <li>{{ resultado }}</li>
-                }
-              </ul>
-            } @else {
-              <p class="text-sm text-white/45">Nenhum resultado registrado</p>
-            }
-          </div>
-        </aside>
-
-        <mat-divider class="perfil-divider hidden lg:block" [vertical]="true" />
-
-        <section class="perfil-right">
-          <div class="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h1 class="text-2xl font-extrabold text-white sm:text-[1.625rem]">
-              {{ displayNick() }}
-            </h1>
-            @if (displayPronome()) {
-              <span class="text-sm text-white/45">({{ displayPronome() }})</span>
-            }
-            <div class="ml-auto flex gap-2">
-              <a routerLink="/perfil/editar" mat-stroked-button class="text-xs">
-                Editar perfil
-              </a>
-              <a routerLink="/perfil/senha" mat-stroked-button class="text-xs">
-                Alterar senha
-              </a>
-            </div>
-          </div>
-
-          <div class="mb-5 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            <span class="text-white/75">{{ displayNome() }}</span>
-            <span class="text-white/45">{{ displayTelefone() }}</span>
-          </div>
-
-          <div class="mb-6 flex flex-col">
-            <div class="perfil-info-row">
-              <fa-icon [icon]="faLocationDot" class="perfil-info-icon" />
-              <span>{{ displayCidade() }}</span>
-            </div>
-            <div class="perfil-info-row">
-              <fa-icon [icon]="faLayerGroup" class="perfil-info-icon" />
-              <span>{{ displayColecaoFavorita() }}</span>
-            </div>
-            <div class="perfil-info-row">
-              <fa-icon [icon]="faCalendarDays" class="perfil-info-icon" />
-              <span>{{ displayDias() }}</span>
-            </div>
-            <div class="perfil-info-row">
-              <fa-icon [icon]="faClock" class="perfil-info-icon" />
-              <span>{{ displayHorarios() }}</span>
-            </div>
-          </div>
-
-          <div class="grid gap-6 sm:grid-cols-2">
-            <div>
-              <p class="perfil-section-label">Precompeonatos</p>
-              @if (displayPreCampeonatos().length) {
-                <ul class="perfil-plain-list">
-                  @for (campeonato of displayPreCampeonatos(); track campeonato) {
-                    <li>{{ campeonato }}</li>
-                  }
-                </ul>
-              } @else {
-                <p class="text-sm text-white/45">Nenhum precompeonato registrado</p>
-              }
-            </div>
-
-            <div>
-              <p class="perfil-section-label">Decks mais usados</p>
-              @if (displayDecks().length) {
-                <ul class="perfil-deck-list">
-                  @for (deck of displayDecks(); track deck) {
-                    <li>
-                      <span>{{ deck }}</span>
-                      <fa-icon
-                        [icon]="faArrowUpRightFromSquare"
-                        class="text-xs text-[var(--sys-color-primary)]"
-                      />
-                    </li>
-                  }
-                </ul>
-              } @else {
-                <p class="text-sm text-white/45">Nenhum deck registrado</p>
-              }
-            </div>
-          </div>
-        </section>
-      </div>
-    </mat-card>
-
-    <mat-card class="perfil-promo-card">
-      <mat-card-content class="!p-6 sm:!p-8">
-        <div class="mb-6 text-center">
-          <h2 class="text-lg font-bold text-white">
-            {{ promos[0].title }}
-          </h2>
-          <p class="mt-1 text-sm text-white/60">
-            {{ promos[0].subtitle }}
-          </p>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-          @for (promo of promos; track $index) {
-            @if (promo.imageUrl) {
-              <button
-                type="button"
-                class="perfil-promo-banner perfil-promo-banner--clickable"
-                [class.perfil-promo-banner--clickable]="!!promo.link"
-                [attr.aria-label]="promo.imageAlt ?? promo.title"
-                (click)="openPromoLink(promo.link)"
-              >
-                <img
-                  [src]="promo.imageUrl"
-                  [alt]="promo.imageAlt ?? promo.title"
-                  class="h-full min-h-24 w-full object-cover"
-                  (error)="$any($event.target).style.display = 'none'"
-                />
-              </button>
-            } @else {
-              <button
-                type="button"
-                class="perfil-promo-placeholder"
-                [class.perfil-promo-placeholder--clickable]="!!promo.link"
-                [disabled]="!promo.link"
-                [attr.aria-label]="promo.imageAlt ?? promo.title"
-                (click)="openPromoLink(promo.link)"
-              >
-                <mat-icon>local_offer</mat-icon>
-                <span class="perfil-promo-placeholder__title">{{ promo.imageAlt ?? promo.title }}</span>
-                @if (promo.link) {
-                  <span class="perfil-promo-placeholder__cta">Saiba mais</span>
-                }
-              </button>
-            }
+    <!-- Identidade -->
+    <header class="perfil__id">
+      <div class="perfil__avatar-wrap">
+        <div class="perfil__avatar">
+          @if (avatarUrl()) {
+            <img [src]="avatarUrl()!" [alt]="'Foto de ' + displayNick()" />
+          } @else {
+            <span class="perfil__avatar-inicial" aria-hidden="true">{{ avatarInitial() }}</span>
           }
         </div>
-      </mat-card-content>
-    </mat-card>
+        <div
+          class="perfil__selo"
+          [class.perfil__selo--padrao]="!badgeLabel()"
+          [matTooltip]="badgeLabel() ?? 'Membro da comunidade'"
+        >
+          <mat-icon>{{ badgeLabel() ? 'workspace_premium' : 'style' }}</mat-icon>
+        </div>
+      </div>
 
-    <!-- Minhas Mesas -->
-    <section class="mt-2">
-      <h2 class="perfil-section-label mb-4 text-base">Minhas Mesas</h2>
+      <div class="perfil__id-texto">
+        <h1 class="perfil__nick">
+          {{ displayNick() }}
+          @if (displayPronome()) {
+            <span class="perfil__pronome">({{ displayPronome() }})</span>
+          }
+        </h1>
+        <p class="perfil__nome">
+          {{ displayNome() }}
+          <span class="perfil__telefone">{{ displayTelefone() }}</span>
+        </p>
+      </div>
+
+      <div class="perfil__acoes">
+        <a routerLink="/perfil/editar" mat-flat-button color="primary">Editar perfil</a>
+        <a routerLink="/perfil/senha" mat-stroked-button>Alterar senha</a>
+      </div>
+    </header>
+
+    <!-- Minhas mesas: o que o jogador precisa agir -->
+    <section aria-labelledby="perfil-mesas">
+      <h2 id="perfil-mesas" class="perfil__titulo">Minhas mesas</h2>
       @if (mesasView().length) {
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="perfil__mesas stagger">
           @for (mesa of mesasView(); track mesa.id) {
-            <mat-card class="perfil-mesa-card">
-              <mat-card-content class="!p-4">
-                <div class="mb-2 flex items-center justify-between gap-2">
-                  <span class="text-sm font-bold text-white">{{ mesa.titulo }}</span>
-                  <span class="perfil-mesa-tipo">
-                    {{ mesa.tipo === 'casual' ? 'Casual' : 'Torneio' }}
-                  </span>
-                </div>
-                <ul class="perfil-mesa-jogadores">
-                  @for (jogador of mesa.jogadores; track jogador.nick) {
-                    <li [class.perfil-mesa-jogador--destaque]="jogador.posicaoFinal === 1">
-                      <span class="perfil-mesa-jogador-nick">{{ jogador.nick }}</span>
-                      <span class="text-white/50">{{ jogador.deckNome }}</span>
-                      @if (jogador.posicaoFinal) {
-                        <span class="perfil-mesa-jogador-pos" [class.text-[var(--sys-color-primary)]]="jogador.posicaoFinal === 1">
-                          {{ jogador.posicaoFinal }}º
-                        </span>
-                      }
-                    </li>
-                  }
-                </ul>
-                @if (mesa.minhaPosicaoFinal) {
-                  <p class="mt-2 text-xs font-semibold" [class.text-[var(--sys-color-primary)]]="mesa.minhaPosicaoFinal === 1">
-                    Minha posição: {{ mesa.minhaPosicaoFinal }}º lugar
-                  </p>
+            <article class="perfil__mesa">
+              <div class="perfil__mesa-topo">
+                <h3>{{ mesa.titulo }}</h3>
+                <span class="perfil__tag">{{ mesa.tipo === 'casual' ? 'Casual' : 'Torneio' }}</span>
+              </div>
+              <ul class="perfil__jogadores">
+                @for (jogador of mesa.jogadores; track jogador.nick) {
+                  <li [class.perfil__jogador--destaque]="jogador.posicaoFinal === 1">
+                    <span class="perfil__jogador-nick">{{ jogador.nick }}</span>
+                    <span class="perfil__jogador-deck">{{ jogador.deckNome }}</span>
+                    @if (jogador.posicaoFinal) {
+                      <span class="perfil__jogador-pos">{{ jogador.posicaoFinal }}º</span>
+                    }
+                  </li>
                 }
-                @if (mesa.linkPartida) {
-                  <a
-                    [href]="mesa.linkPartida"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="perfil-mesa-link"
-                  >
-                    <mat-icon>open_in_new</mat-icon>
-                    Abrir Partida
-                  </a>
-                }
-              </mat-card-content>
-            </mat-card>
+              </ul>
+              @if (mesa.minhaPosicaoFinal) {
+                <p class="perfil__minha-pos">Minha posição: {{ mesa.minhaPosicaoFinal }}º lugar</p>
+              }
+              @if (mesa.linkPartida) {
+                <a [href]="mesa.linkPartida" target="_blank" rel="noopener noreferrer" class="perfil__link-partida">
+                  <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                  Abrir partida
+                </a>
+              }
+            </article>
           }
         </div>
       } @else {
-        <p class="text-sm text-white/45">Nenhuma mesa ainda</p>
+        <div class="perfil__vazio">
+          <p>Você ainda não está em nenhuma mesa.</p>
+          <a routerLink="/mesoes" mat-stroked-button>Encontrar uma mesa</a>
+        </div>
       }
     </section>
-  } @else {
-    <mat-card class="perfil-card">
-      <mat-card-content class="flex flex-col items-center gap-4 px-6 py-12 text-center sm:px-10">
-        <mat-icon class="!h-12 !w-12 text-[var(--sys-color-primary)]">person_outline</mat-icon>
-        <div>
-          <h1 class="text-xl font-bold text-white">Meu Perfil</h1>
-          <p class="mt-2 max-w-md text-sm leading-relaxed text-white/65">
-            @if (isAuthenticated()) {
-              Não foi possível carregar seus dados. Tente entrar novamente.
-            } @else {
-              Faça login para visualizar suas informações de perfil, formatos, resultados e muito mais.
-            }
-          </p>
-        </div>
-        <a mat-flat-button color="primary" routerLink="/login">
-          {{ isAuthenticated() ? 'Ir para login' : 'Entrar' }}
-        </a>
-      </mat-card-content>
-    </mat-card>
 
-    <mat-card class="perfil-promo-card">
-      <mat-card-content class="!p-6 sm:!p-8">
-        <div class="mb-6 text-center">
-          <h2 class="text-lg font-bold text-white">
-            {{ promos[0].title }}
-          </h2>
-          <p class="mt-1 text-sm text-white/60">
-            {{ promos[0].subtitle }}
-          </p>
-        </div>
+    <!-- Dados -->
+    <div class="perfil__colunas">
+      <section aria-labelledby="perfil-sobre">
+        <h2 id="perfil-sobre" class="perfil__titulo">Sobre você</h2>
+        <dl class="perfil__dados">
+          <div>
+            <dt><fa-icon [icon]="faLocationDot" aria-hidden="true" /> Cidade</dt>
+            <dd>{{ displayCidade() }}</dd>
+          </div>
+          <div>
+            <dt><fa-icon [icon]="faLayerGroup" aria-hidden="true" /> Formato favorito</dt>
+            <dd>{{ displayColecaoFavorita() }}</dd>
+          </div>
+          <div>
+            <dt><fa-icon [icon]="faCalendarDays" aria-hidden="true" /> Dias disponíveis</dt>
+            <dd>{{ displayDias() }}</dd>
+          </div>
+          <div>
+            <dt><fa-icon [icon]="faClock" aria-hidden="true" /> Horários</dt>
+            <dd>{{ displayHorarios() }}</dd>
+          </div>
+          <div>
+            <dt>Formatos que joga</dt>
+            <dd>{{ displayFormatos().length ? displayFormatos().join(', ') : '—' }}</dd>
+          </div>
+        </dl>
+      </section>
 
-        <div class="grid gap-4 sm:grid-cols-2">
-          @for (promo of promos; track $index) {
-            @if (promo.imageUrl) {
-              <button
-                type="button"
-                class="perfil-promo-banner perfil-promo-banner--clickable"
-                [class.perfil-promo-banner--clickable]="!!promo.link"
-                [attr.aria-label]="promo.imageAlt ?? promo.title"
-                (click)="openPromoLink(promo.link)"
-              >
-                <img
-                  [src]="promo.imageUrl"
-                  [alt]="promo.imageAlt ?? promo.title"
-                  class="h-full min-h-24 w-full object-cover"
-                  (error)="$any($event.target).style.display = 'none'"
-                />
-              </button>
-            } @else {
-              <button
-                type="button"
-                class="perfil-promo-placeholder"
-                [class.perfil-promo-placeholder--clickable]="!!promo.link"
-                [disabled]="!promo.link"
-                [attr.aria-label]="promo.imageAlt ?? promo.title"
-                (click)="openPromoLink(promo.link)"
-              >
-                <mat-icon>local_offer</mat-icon>
-                <span class="perfil-promo-placeholder__title">{{ promo.imageAlt ?? promo.title }}</span>
-                @if (promo.link) {
-                  <span class="perfil-promo-placeholder__cta">Saiba mais</span>
-                }
-              </button>
-            }
+      <section aria-labelledby="perfil-jogo">
+        <h2 id="perfil-jogo" class="perfil__titulo">No jogo</h2>
+        <dl class="perfil__dados">
+          <div>
+            <dt>Melhores resultados</dt>
+            <dd>
+              @if (displayMelhoresResultados().length) {
+                {{ displayMelhoresResultados().join(' · ') }}
+              } @else {
+                <span class="perfil__ausente">Nenhum resultado registrado</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Precompeonatos</dt>
+            <dd>
+              @if (displayPreCampeonatos().length) {
+                {{ displayPreCampeonatos().join(', ') }}
+              } @else {
+                <span class="perfil__ausente">Nenhum precompeonato registrado</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Decks mais usados</dt>
+            <dd>
+              @if (displayDecks().length) {
+                {{ displayDecks().join(', ') }}
+              } @else {
+                <span class="perfil__ausente">Nenhum deck registrado</span>
+              }
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <!-- Comunidade -->
+    @if (promosVisiveis().length) {
+      <section class="perfil__comunidade" aria-labelledby="perfil-comunidade">
+        <h2 id="perfil-comunidade" class="perfil__titulo">Fique mais perto da comunidade</h2>
+        <div class="perfil__promos">
+          @for (promo of promosVisiveis(); track $index) {
+            <button type="button" class="perfil__promo" (click)="openPromoLink(promo.link)">
+              <mat-icon aria-hidden="true">{{ promo.link?.includes('discord') ? 'forum' : 'favorite' }}</mat-icon>
+              <span>{{ promo.imageAlt ?? promo.title }}</span>
+              <mat-icon class="perfil__promo-seta" aria-hidden="true">arrow_outward</mat-icon>
+            </button>
           }
         </div>
-      </mat-card-content>
-    </mat-card>
+      </section>
+    }
+  } @else {
+    <div class="perfil__vazio perfil__vazio--grande">
+      <mat-icon class="perfil__vazio-icone" aria-hidden="true">person_outline</mat-icon>
+      <h1>Meu perfil</h1>
+      <p>
+        @if (isAuthenticated()) {
+          Não foi possível carregar seus dados. Tente entrar novamente.
+        } @else {
+          Faça login para ver suas informações de perfil, formatos, resultados e muito mais.
+        }
+      </p>
+      <a mat-flat-button color="primary" routerLink="/login">
+        {{ isAuthenticated() ? 'Ir para login' : 'Entrar' }}
+      </a>
+    </div>
   }
 
 </main>

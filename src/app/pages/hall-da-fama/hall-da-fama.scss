@@ -8,7 +8,7 @@
 
 .hall-empty {
   text-align: center;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-3);
   padding: 2rem 0;
 }
 
@@ -48,11 +48,11 @@
 }
 
 .hall-card__edicao {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--text-3);
 }
 
 .hall-card__campeao {
@@ -75,8 +75,8 @@
 
 .hall-card__nick {
   margin: 0.1rem 0 0;
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 
 .hall-card__tags {
@@ -109,7 +109,7 @@
 
 .hall-card__sem-campeao {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-style: italic;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-3);
 }

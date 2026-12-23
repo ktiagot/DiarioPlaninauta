@@ -14,7 +14,7 @@ export const TEMA_PADRAO: Tema = {
   modo: 'PADRAO',
   primary: '#f58220',
   primaryStrong: '#ff6b00',
-  onPrimary: '#ffffff',
+  onPrimary: '#000000',
   bg: '#000000',
   text: '#ffffff',
 };

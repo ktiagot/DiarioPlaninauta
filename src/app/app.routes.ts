@@ -18,6 +18,12 @@ export const routes: Routes = [
       {
         path: '',
         canActivate: [authGuard],
+        loadComponent: () => import('./pages/home/home').then((m) => m.HomeComponent),
+        data: { title: 'Início' },
+      },
+      {
+        path: 'perfil',
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/perfil/perfil').then((m) => m.PerfilComponent),
         data: { title: 'Meu perfil' },
       },
@@ -80,6 +86,41 @@ export const routes: Routes = [
             (m) => m.EstatisticasComponent,
           ),
         data: { title: 'Estatísticas' },
+      },
+      // ── Bazar: vitrine e detalhe públicos; o resto exige login ──
+      {
+        path: 'bazar',
+        loadComponent: () => import('./pages/bazar/vitrine/vitrine').then((m) => m.BazarVitrineComponent),
+        data: { title: 'Bazar' },
+      },
+      {
+        path: 'bazar/anuncio/:id',
+        loadComponent: () => import('./pages/bazar/detalhe/detalhe').then((m) => m.BazarDetalheComponent),
+        data: { title: 'Anúncio do Bazar' },
+      },
+      {
+        path: 'bazar/anunciar',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/bazar/anunciar/anunciar').then((m) => m.BazarAnunciarComponent),
+        data: { title: 'Anunciar deck' },
+      },
+      {
+        path: 'bazar/anuncio/:id/editar',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/bazar/anunciar/anunciar').then((m) => m.BazarAnunciarComponent),
+        data: { title: 'Editar anúncio' },
+      },
+      {
+        path: 'bazar/meus',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/bazar/meus/meus').then((m) => m.BazarMeusComponent),
+        data: { title: 'Meus anúncios' },
+      },
+      {
+        path: 'bazar/vendedor/:userId',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/bazar/vendedor/vendedor').then((m) => m.BazarVendedorComponent),
+        data: { title: 'Vendedor do Bazar' },
       },
       {
         path: 'mesoes',
@@ -174,6 +215,17 @@ export const routes: Routes = [
                 (m) => m.AdminMesaoLiveComponent,
               ),
             data: { title: 'Admin — Mesão ao Vivo' },
+          },
+          {
+            path: 'bazar',
+            loadComponent: () => import('./pages/admin/bazar/admin-bazar').then((m) => m.AdminBazarComponent),
+            data: { title: 'Admin — Bazar' },
+          },
+          {
+            path: 'denuncias',
+            loadComponent: () =>
+              import('./pages/admin/denuncias/admin-denuncias').then((m) => m.AdminDenunciasComponent),
+            data: { title: 'Admin — Denúncias' },
           },
           {
             path: 'parceiros',

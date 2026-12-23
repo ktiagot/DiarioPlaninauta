@@ -22,12 +22,17 @@ export function toPreconResponse(precon: PreconWithComandantes): PreconResponseD
   };
 }
 
-export function toPreconListItem(precon: Precon): PreconListItemDto {
+export function toPreconListItem(
+  precon: Precon & { comandantes?: PreconComandante[] },
+): PreconListItemDto {
   return {
     id: precon.id,
     nome: precon.nome,
     setNome: precon.setNome,
     ano: precon.ano,
+    comandantes: [...(precon.comandantes ?? [])]
+      .sort((a, b) => a.ordem - b.ordem)
+      .map((c) => c.comandante),
   };
 }
 

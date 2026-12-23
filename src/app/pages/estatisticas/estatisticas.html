@@ -7,13 +7,14 @@
   />
 
   @if (loading()) {
-    <div class="flex justify-center py-16">
-      <mat-spinner diameter="48"></mat-spinner>
-    </div>
+    <div class="w-full max-w-4xl"><app-skeleton forma="card" [quantidade]="4" rotulo="Carregando estatísticas…" /></div>
   } @else if (error()) {
-    <div class="glass-card p-6 text-center w-full max-w-3xl">
-      <mat-icon class="text-red-400 mb-2">error_outline</mat-icon>
-      <p class="text-red-300">{{ error() }}</p>
+    <div class="w-full max-w-3xl">
+      <app-estado-erro
+        titulo="Não foi possível carregar as estatísticas"
+        mensagem="Tente de novo em instantes. Se ainda não há campeonato aberto, não há números para mostrar."
+        (tentar)="carregar()"
+      />
     </div>
   } @else {
     <mat-tab-group class="w-full max-w-4xl estatisticas-tabs" animationDuration="200ms">

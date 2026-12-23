@@ -46,20 +46,20 @@
 ::ng-deep {
   .comunidade-page {
     .mat-mdc-form-field {
-      --mdc-outlined-text-field-outline-color: rgba(255, 255, 255, 0.25);
-      --mdc-outlined-text-field-hover-outline-color: rgba(255, 255, 255, 0.5);
+      --mdc-outlined-text-field-outline-color: var(--border-2);
+      --mdc-outlined-text-field-hover-outline-color: var(--text-3);
       --mdc-outlined-text-field-focus-outline-color: var(--sys-color-primary);
-      --mdc-outlined-text-field-label-text-color: rgba(255, 255, 255, 0.6);
+      --mdc-outlined-text-field-label-text-color: var(--text-3);
       --mdc-outlined-text-field-focus-label-text-color: var(--sys-color-primary);
-      --mdc-outlined-text-field-input-text-color: white;
-      --mat-select-trigger-text-color: white;
+      --mdc-outlined-text-field-input-text-color: var(--text-1);
+      --mat-select-trigger-text-color: var(--text-1);
     }
 
     // Compacta os campos da barra de filtro (menos altura/padding).
     .filters-bar .mat-mdc-form-field {
       --mat-form-field-container-height: 44px;
       --mat-form-field-container-vertical-padding: 8px;
-      font-size: 0.9rem;
+      font-size: var(--fs-base);
     }
 
     .filters-bar .mat-mdc-text-field-wrapper {
@@ -130,44 +130,47 @@
   align-items: center;
   padding: 1.5rem 1rem 1rem;
   gap: 0.75rem;
-  background: rgba(217, 217, 217, 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 1rem;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  background: var(--surface-1);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--dur-fast) var(--ease-out);
 
-  &:hover {
-    border-color: color-mix(in srgb, var(--sys-color-primary) 50%, transparent);
-    transform: translateY(-2px);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--border-accent);
+    }
   }
 }
 
 // --- Fav button ---
 .fav-btn {
   position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
   background: none;
   border: none;
   cursor: pointer;
-  padding: 0.25rem;
   border-radius: 50%;
-  transition: background 0.2s ease;
+  transition: background var(--dur-fast) var(--ease-out);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-2);
   }
 
   mat-icon {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-3);
     font-size: 24px;
     width: 24px;
     height: 24px;
     transition: color 0.2s ease;
 
     &.favorited {
-      color: #f44336;
+      color: var(--color-danger);
     }
   }
 }
@@ -192,7 +195,7 @@
   }
 
   .initials {
-    font-size: 1.25rem;
+    font-size: var(--fs-xl);
     font-weight: 700;
     color: var(--sys-color-primary);
   }
@@ -209,21 +212,21 @@
 }
 
 .player-nick {
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
-  color: white;
+  color: var(--text-1);
   margin: 0;
 }
 
 .player-nome {
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
   margin: 0;
 }
 
 .player-cidade {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
   margin: 0;
   display: flex;
   align-items: center;
@@ -247,7 +250,7 @@
 }
 
 .formato-tag {
-  font-size: 0.7rem;
+  font-size: var(--fs-xs);
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--sys-color-primary) 20%, transparent);
@@ -258,8 +261,8 @@
 
 // --- Disponibilidade ---
 .player-disponibilidade {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
   margin: 0.25rem 0 0;
   display: flex;
   align-items: center;
@@ -268,7 +271,7 @@
   flex-wrap: wrap;
 
   .horarios {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-3);
   }
 }
 
@@ -278,7 +281,7 @@
   // Fixa o badge ao fim do conteúdo, logo acima das ações, uniforme entre cards.
   margin-top: auto;
   align-self: center;
-  font-size: 0.7rem;
+  font-size: var(--fs-xs);
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--sys-color-primary) 10%, transparent);
@@ -288,7 +291,7 @@
 
 // --- Botão contato ---
 .contato-btn {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   gap: 0.4rem;
   width: 100%;
 
@@ -335,6 +338,65 @@
 }
 
 .menu-mesa-vagas {
-  color: rgba(0, 0, 0, 0.5);
+  color: var(--text-3);
   margin-left: 0.25rem;
+}
+
+// --- Resumo e estados ---
+.resumo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  margin-bottom: var(--space-3);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.resumo__limpar {
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--sys-color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  border: 1px dashed var(--border-2);
+  border-radius: var(--radius-lg);
+  text-align: center;
+
+  h2 {
+    margin: var(--space-2) 0 0;
+    color: var(--text-1);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0 0 var(--space-3);
+    max-width: 26rem;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+}
+
+.vazio__icone {
+  width: 3rem;
+  height: 3rem;
+  color: var(--text-3);
+  font-size: 3rem;
 }

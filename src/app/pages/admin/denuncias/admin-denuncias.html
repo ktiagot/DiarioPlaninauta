@@ -1,0 +1,328 @@
+<div class="adm">
+  <div class="adm__barra">
+    <div class="adm__status" role="group" aria-label="Filtrar por situação">
+      @for (f of filtros; track f.valor) {
+        <button type="button" [attr.aria-pressed]="filtroStatus() === f.valor" (click)="escolherStatus(f.valor)">
+          {{ f.rotulo }}
+          <span class="adm__conta">{{ f.valor ? contagem()[f.valor] : totalGeral() }}</span>
+        </button>
+      }
+    </div>
+    <label class="adm__motivo">
+      <span class="sr-only">Motivo</span>
+      <select [ngModel]="filtroMotivo()" (ngModelChange)="escolherMotivo($event)">
+        <option value="">Todos os motivos</option>
+        @for (m of motivos; track m.valor) {
+          <option [value]="m.valor">{{ m.rotulo }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (erro(); as msg) {
+    <p class="adm__erro" role="alert">{{ msg }} <button type="button" (click)="carregar()">Tentar de novo</button></p>
+  } @else if (carregando() && !itens().length) {
+    <div class="adm__esqueleto" role="status" aria-label="Carregando"><span></span><span></span><span></span></div>
+  } @else if (!itens().length) {
+    <div class="adm__vazio">
+      <mat-icon aria-hidden="true">verified_user</mat-icon>
+      <p>
+        @if (filtroStatus() === 'ABERTA') {
+          Nenhuma denúncia esperando análise.
+        } @else {
+          Nenhuma denúncia com esses filtros.
+        }
+      </p>
+    </div>
+  } @else {
+    <ul class="lista" [class.lista--recarregando]="carregando()">
+      @for (d of itens(); track d.id) {
+        <li>
+          <button
+            type="button"
+            class="item"
+            [class.item--selecionado]="selecionadaId() === d.id"
+            [class.item--fechada]="d.status !== 'ABERTA'"
+            (click)="abrir(d.id)"
+          >
+            <span class="item__capa" aria-hidden="true">
+              @if (capa(d.anuncio); as src) {
+                <img [src]="src" alt="" loading="lazy" (error)="esconder($event)" />
+              }
+            </span>
+            <span class="item__corpo">
+              <span class="item__topo">
+                <span [class]="'motivo motivo--' + d.motivo">{{ rotuloMotivo(d.motivo) }}</span>
+                @if (d.status !== 'ABERTA') {
+                  <span [class]="'situacao situacao--' + d.status">{{ rotuloStatus(d.status) }}</span>
+                }
+                @if (d.anuncio.totalDenuncias > 1) {
+                  <span class="item__multi">{{ d.anuncio.totalDenuncias }} denúncias neste anúncio</span>
+                }
+              </span>
+              <strong class="item__deck">
+                {{ d.anuncio.precon.nome }}
+                <span class="item__preco">{{ preco(d.anuncio.preco) }}</span>
+              </strong>
+              <span class="item__pessoas">
+                Vende <b>{{ d.anuncio.vendedor.nick }}</b>, denunciado por <b>{{ d.denunciante.nick }}</b>
+              </span>
+              @if (d.comentario) {
+                <span class="item__comentario">"{{ d.comentario }}"</span>
+              }
+            </span>
+            <time class="item__data" [attr.datetime]="d.createdAt">{{ d.createdAt | date: 'dd/MM/yy HH:mm' }}</time>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+@if (selecionadaId()) {
+  <div class="veu" (click)="fechar()" aria-hidden="true"></div>
+  <aside class="painel" role="dialog" aria-modal="true" aria-labelledby="painel-titulo" (keydown.escape)="fechar()">
+    <header class="painel__topo">
+      <div>
+        <h2 id="painel-titulo">Denúncia</h2>
+        @if (detalhe(); as d) {
+          <div class="painel__selos">
+            <span [class]="'motivo motivo--' + d.motivo">{{ rotuloMotivo(d.motivo) }}</span>
+            <span [class]="'situacao situacao--' + d.status">{{ rotuloStatus(d.status) }}</span>
+            <time [attr.datetime]="d.createdAt">{{ d.createdAt | date: 'dd/MM/yyyy HH:mm' }}</time>
+          </div>
+        }
+      </div>
+      <button type="button" class="painel__fechar" aria-label="Fechar" #fecharBtn (click)="fechar()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+
+    <div class="painel__corpo">
+      @if (carregandoDetalhe() || !detalhe()) {
+        <div class="adm__esqueleto" role="status" aria-label="Carregando denúncia"><span></span><span></span><span></span></div>
+      } @else if (detalhe(); as d) {
+        @if (d.comentario) {
+          <blockquote class="relato">
+            <p>{{ d.comentario }}</p>
+            <cite>{{ d.denunciante.nick }}</cite>
+          </blockquote>
+        } @else {
+          <p class="painel__nada">Quem denunciou não escreveu comentário.</p>
+        }
+
+        <!-- Anúncio -->
+        <section aria-labelledby="t-anuncio">
+          <h3 id="t-anuncio">Anúncio</h3>
+          <div class="anuncio">
+            <span class="anuncio__capa" aria-hidden="true">
+              @if (capa(d.anuncio); as src) {
+                <img [src]="src" alt="" (error)="esconder($event)" />
+              }
+            </span>
+            <div class="anuncio__info">
+              <strong>{{ d.anuncio.precon.nome }}</strong>
+              <span class="anuncio__linha">
+                <span class="anuncio__preco">{{ preco(d.anuncio.preco) }}</span>
+                <span [class]="'status status--' + d.anuncio.status">{{ rotuloAnuncio(d.anuncio.status) }}</span>
+              </span>
+              <span class="anuncio__meta">
+                {{ rotuloCondicao(d.anuncio.condicao) }}. Publicado em {{ d.anuncio.createdAt | date: 'dd/MM/yyyy' }}.
+                {{ d.anuncio.totalInteressados }} {{ d.anuncio.totalInteressados === 1 ? 'interessado' : 'interessados' }}.
+              </span>
+            </div>
+          </div>
+
+          @if (d.anuncio.removidoMotivo) {
+            <p class="painel__motivo">Removido: {{ d.anuncio.removidoMotivo }}</p>
+          }
+
+          @if (d.anuncio.descricao) {
+            <p class="anuncio__descricao">{{ d.anuncio.descricao }}</p>
+          }
+
+          @if (d.anuncio.linkLigaMagic || d.anuncio.linkListaCartas) {
+            <ul class="links">
+              @if (d.anuncio.linkLigaMagic; as l) {
+                <li>
+                  <span>Deck lacrado</span>
+                  <a [href]="l" target="_blank" rel="noopener noreferrer nofollow">{{ host(l) }} <mat-icon aria-hidden="true">open_in_new</mat-icon></a>
+                </li>
+              }
+              @if (d.anuncio.linkListaCartas; as l) {
+                <li>
+                  <span>Lista das cartas</span>
+                  <a [href]="l" target="_blank" rel="noopener noreferrer nofollow">{{ host(l) }} <mat-icon aria-hidden="true">open_in_new</mat-icon></a>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (d.anuncio.fotos.length) {
+            <div class="fotos">
+              @for (f of d.anuncio.fotos; track f.id) {
+                <a [href]="foto(f.url)" target="_blank"><img [src]="foto(f.url)" alt="" loading="lazy" /></a>
+              }
+            </div>
+          }
+
+          <div class="atalhos">
+            <a [routerLink]="['/bazar/anuncio', d.anuncio.id]" target="_blank">
+              Abrir anúncio <mat-icon aria-hidden="true">open_in_new</mat-icon>
+            </a>
+            <a routerLink="/admin/bazar" [queryParams]="{ anuncio: d.anuncio.id }">Linha do tempo no admin do Bazar</a>
+          </div>
+        </section>
+
+        <!-- Pessoas -->
+        <section class="pessoas" aria-label="Quem vende e quem denunciou">
+          <article class="pessoa">
+            <span class="pessoa__papel">Quem vende</span>
+            <strong class="pessoa__nick">{{ d.vendedor.nick }}</strong>
+            <dl class="pessoa__dados">
+              <div><dt>Nome</dt><dd>{{ d.vendedor.nome }} {{ d.vendedor.sobrenome }}</dd></div>
+              <div><dt>E-mail</dt><dd><a [href]="'mailto:' + d.vendedor.email">{{ d.vendedor.email }}</a></dd></div>
+              <div><dt>Telefone</dt><dd>{{ telefone(d.vendedor.telefone) }}</dd></div>
+              <div>
+                <dt>Cidade</dt>
+                <dd>{{ d.vendedor.cidade || '-' }}{{ d.vendedor.estado ? ' - ' + d.vendedor.estado : '' }}</dd>
+              </div>
+              <div><dt>No portal desde</dt><dd>{{ mesAno(d.vendedor.createdAt) }}</dd></div>
+            </dl>
+            <app-tags-usuario [tags]="d.vendedor.tags" />
+            <dl class="pessoa__numeros">
+              <div><dt>Vendas confirmadas</dt><dd>{{ d.vendedor.vendasConfirmadas }}</dd></div>
+              <div><dt>À venda</dt><dd>{{ d.vendedor.anunciosAtivos }}</dd></div>
+              <div><dt>Removidos</dt><dd>{{ d.vendedor.anunciosRemovidos }}</dd></div>
+              <div [class.pessoa__alerta]="d.vendedor.denunciasRecebidas.procedentes > 0">
+                <dt>Denúncias recebidas</dt>
+                <dd>
+                  {{ d.vendedor.denunciasRecebidas.total }}
+                  <small>{{ d.vendedor.denunciasRecebidas.procedentes }} procedentes</small>
+                </dd>
+              </div>
+            </dl>
+            <span class="pessoa__acoes">
+              <a [routerLink]="['/perfil', d.vendedor.id]" target="_blank">Perfil</a>
+              <a routerLink="/admin/bazar" [queryParams]="{ usuario: d.vendedor.id, nick: d.vendedor.nick }">Tudo dele no Bazar</a>
+            </span>
+          </article>
+
+          <article class="pessoa">
+            <span class="pessoa__papel">Quem denunciou</span>
+            <strong class="pessoa__nick">{{ d.denunciante.nick }}</strong>
+            <dl class="pessoa__dados">
+              <div><dt>Nome</dt><dd>{{ d.denunciante.nome }} {{ d.denunciante.sobrenome }}</dd></div>
+              <div><dt>E-mail</dt><dd><a [href]="'mailto:' + d.denunciante.email">{{ d.denunciante.email }}</a></dd></div>
+              <div><dt>Telefone</dt><dd>{{ telefone(d.denunciante.telefone) }}</dd></div>
+              <div>
+                <dt>Cidade</dt>
+                <dd>{{ d.denunciante.cidade || '-' }}{{ d.denunciante.estado ? ' - ' + d.denunciante.estado : '' }}</dd>
+              </div>
+              <div><dt>No portal desde</dt><dd>{{ mesAno(d.denunciante.createdAt) }}</dd></div>
+            </dl>
+            <app-tags-usuario [tags]="d.denunciante.tags" />
+            <dl class="pessoa__numeros">
+              <div><dt>Denúncias feitas</dt><dd>{{ d.denunciante.denuncias.total }}</dd></div>
+              <div><dt>Procedentes</dt><dd>{{ d.denunciante.denuncias.procedentes }}</dd></div>
+              <div [class.pessoa__alerta]="d.denunciante.denuncias.improcedentes > 2">
+                <dt>Improcedentes</dt>
+                <dd>{{ d.denunciante.denuncias.improcedentes }}</dd>
+              </div>
+            </dl>
+            <span class="pessoa__acoes">
+              <a [routerLink]="['/perfil', d.denunciante.id]" target="_blank">Perfil</a>
+              <a routerLink="/admin/bazar" [queryParams]="{ usuario: d.denunciante.id, nick: d.denunciante.nick }">Tudo dele no Bazar</a>
+            </span>
+          </article>
+        </section>
+
+        @if (d.anuncio.outrasDenuncias.length) {
+          <section aria-labelledby="t-outras">
+            <h3 id="t-outras">Outras denúncias deste anúncio ({{ d.anuncio.outrasDenuncias.length }})</h3>
+            <ul class="outras">
+              @for (o of d.anuncio.outrasDenuncias; track o.id) {
+                <li>
+                  <button type="button" (click)="abrir(o.id)">
+                    <span [class]="'motivo motivo--' + o.motivo">{{ rotuloMotivo(o.motivo) }}</span>
+                    <b>{{ o.denunciante.nick }}</b>
+                    <span [class]="'situacao situacao--' + o.status">{{ rotuloStatus(o.status) }}</span>
+                    <time>{{ o.createdAt | date: 'dd/MM HH:mm' }}</time>
+                  </button>
+                  @if (o.comentario) {
+                    <p>"{{ o.comentario }}"</p>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        <!-- Análise -->
+        <section class="analise" aria-labelledby="t-analise">
+          <h3 id="t-analise">Análise</h3>
+          @if (d.status === 'ABERTA') {
+            <label class="campo">
+              <span>Anotação (fica no rastro do anúncio)</span>
+              <textarea
+                rows="3"
+                maxlength="500"
+                placeholder="O que você verificou e por que decidiu assim"
+                [ngModel]="resolucao()"
+                (ngModelChange)="resolucao.set($event)"
+              ></textarea>
+              <span class="ajuda">Mínimo de 5 caracteres. Quem denunciou recebe só o resultado, não a anotação.</span>
+            </label>
+
+            @if (d.anuncio.status !== 'REMOVIDO') {
+              <label class="marcar">
+                <input type="checkbox" [ngModel]="removerAnuncio()" (ngModelChange)="removerAnuncio.set($event)" />
+                <span>
+                  Tirar o anúncio do ar (se procedente)
+                  <small>
+                    O vendedor recebe a anotação como motivo.
+                    @if (outrasAbertas()) {
+                      As outras {{ outrasAbertas() }} denúncias abertas deste anúncio também serão encerradas.
+                    }
+                  </small>
+                </span>
+              </label>
+              @if (sugerirRemocao(d) && !removerAnuncio()) {
+                <p class="analise__dica">Golpe e conteúdo ofensivo costumam pedir a retirada do anúncio.</p>
+              }
+            }
+
+            <div class="analise__acoes">
+              <button
+                type="button"
+                class="btn-ghost"
+                [disabled]="resolucao().trim().length < 5 || enviando()"
+                (click)="analisar('IMPROCEDENTE')"
+              >
+                Improcedente
+              </button>
+              <button
+                type="button"
+                [class]="removerAnuncio() ? 'btn-perigo' : 'btn-primario'"
+                [disabled]="resolucao().trim().length < 5 || enviando()"
+                (click)="analisar('PROCEDENTE')"
+              >
+                {{ enviando() ? 'Salvando...' : removerAnuncio() ? 'Procedente e tirar do ar' : 'Procedente' }}
+              </button>
+            </div>
+          } @else {
+            <div [class]="'resultado resultado--' + d.status">
+              <strong>{{ rotuloStatus(d.status) }}</strong>
+              <span>
+                por {{ d.analisadaPor?.nick ?? 'admin' }} em {{ d.analisadaEm | date: 'dd/MM/yyyy HH:mm' }}
+              </span>
+              @if (d.resolucao) {
+                <p>{{ d.resolucao }}</p>
+              }
+            </div>
+          }
+        </section>
+      }
+    </div>
+  </aside>
+}

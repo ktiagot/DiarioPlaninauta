@@ -29,6 +29,9 @@
                     role="menuitem"
                   >
                     {{ child.label }}
+                    @if (child.badge) {
+                      <span class="portal-header__badge">{{ child.badge }}</span>
+                    }
                   </a>
                 }
               </div>
@@ -64,7 +67,7 @@
         <app-notificacoes-sino />
 
         <a
-          routerLink="/"
+          routerLink="/perfil"
           mat-icon-button
           routerLinkActive="portal-header__icon-btn--active"
           aria-label="Meu perfil"
@@ -90,6 +93,7 @@
         type="button"
         class="portal-header__hamburger"
         [class.portal-header__hamburger--open]="mobileMenuOpen()"
+        [class.portal-header__hamburger--tabbed]="isAuthenticated()"
         aria-label="Menu"
         [attr.aria-expanded]="mobileMenuOpen()"
         (click)="toggleMobileMenu()"
@@ -117,6 +121,9 @@
             (click)="closeMobileMenu()"
           >
             {{ child.label }}
+            @if (child.badge) {
+              <span class="portal-header__badge">{{ child.badge }}</span>
+            }
           </a>
         }
       } @else if (item.external) {
@@ -143,3 +150,29 @@
     }
   </nav>
 </header>
+
+@if (isAuthenticated()) {
+  <nav class="portal-tabbar" aria-label="Navegação principal">
+    @for (tab of tabItems; track tab.path) {
+      <a
+        [routerLink]="tab.path"
+        class="portal-tabbar__item"
+        [class.portal-tabbar__item--active]="isTabActive(tab)"
+        [attr.aria-current]="isTabActive(tab) ? 'page' : null"
+      >
+        <mat-icon class="portal-tabbar__icon" fontSet="material-icons-outlined" aria-hidden="true">{{ tab.icon }}</mat-icon>
+        <span>{{ tab.label }}</span>
+      </a>
+    }
+    <button
+      type="button"
+      class="portal-tabbar__item"
+      [class.portal-tabbar__item--active]="mobileMenuOpen()"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      (click)="toggleMobileMenu()"
+    >
+      <mat-icon class="portal-tabbar__icon" fontSet="material-icons-outlined" aria-hidden="true">menu</mat-icon>
+      <span>Mais</span>
+    </button>
+  </nav>
+}

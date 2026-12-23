@@ -29,8 +29,8 @@ import { MatIconModule } from '@angular/material/icon';
       text-align: center;
       gap: 0.75rem;
       padding: 4rem 1.5rem;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--surface-1);
+      border: 1px solid var(--border-1);
       border-radius: 1rem;
     }
 
@@ -44,15 +44,15 @@ import { MatIconModule } from '@angular/material/icon';
 
     .em-breve__titulo {
       margin: 0;
-      font-size: 1.75rem;
+      font-size: var(--fs-3xl);
       font-weight: 700;
-      color: #fff;
+      color: var(--text-1);
     }
 
     .em-breve__mensagem {
       margin: 0;
       max-width: 24rem;
-      color: rgba(255, 255, 255, 0.7);
+      color: var(--text-2);
     }
   `,
 })

@@ -90,6 +90,8 @@ export class NotificacoesService {
         tipo: dto.tipo,
         titulo: dto.titulo,
         mensagem: dto.mensagem,
+        referenciaTipo: dto.referenciaTipo ?? null,
+        referenciaId: dto.referenciaId ?? null,
       },
     });
 

@@ -7,7 +7,7 @@
 .chave__admin {
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem;
   padding: 1rem; border-radius: 0.75rem;
-  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface-1); border: 1px solid rgba(255, 255, 255, 0.12);
 }
 .chave__data {
   display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.8rem; color: rgba(255, 255, 255, 0.7);
@@ -18,7 +18,7 @@
 }
 .chave__bloqueio, .chave__ok {
   display: flex; align-items: center; gap: 0.4rem; margin: 0; flex-basis: 100%;
-  font-size: 0.85rem; color: #fbbf24;
+  font-size: var(--fs-sm); color: #fbbf24;
   mat-icon { font-size: 1.1rem; width: 1.1rem; height: 1.1rem; }
 }
 .chave__ok { color: #66bb6a; }
@@ -30,7 +30,7 @@
 .chave__coluna { display: flex; flex-direction: column; gap: 0.75rem; }
 .chave__fase {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0;
-  font-size: 1rem; font-weight: 700;
+  font-size: var(--fs-base); font-weight: 700;
 }
 .chave__badge {
   padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
@@ -49,7 +49,7 @@
 .chave__mesa-titulo { margin: 0 0 0.5rem; font-size: 0.75rem; font-weight: 700; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; }
 .chave__vaga {
   display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem; border-radius: 0.5rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-1);
   &--vencedor { background: rgba(212, 160, 23, 0.2); }
   &--vazia { opacity: 0.55; font-style: italic; }
 }

@@ -38,9 +38,9 @@
     margin-bottom: 1rem;
 
     h4 {
-      font-size: 1.1rem;
+      font-size: var(--fs-lg);
       font-weight: 700;
-      color: #fff;
+      color: var(--text-1);
       margin: 0;
     }
   }
@@ -57,9 +57,9 @@
   align-items: center;
   gap: 0.4rem;
   padding: 1.25rem 1rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface-1);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-1);
   border-radius: 12px;
   transition: border-color 0.2s;
 
@@ -69,20 +69,20 @@
 
   &__icon {
     color: var(--sys-color-primary);
-    font-size: 1.5rem;
+    font-size: var(--fs-2xl);
     width: 1.5rem;
     height: 1.5rem;
   }
 
   &__value {
-    font-size: 1.75rem;
+    font-size: var(--fs-3xl);
     font-weight: 700;
-    color: #fff;
+    color: var(--text-1);
     line-height: 1;
   }
 
   &__label {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     color: #aaa;
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -91,16 +91,16 @@
 }
 
 .chart-card {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface-1);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-1);
   border-radius: 12px;
   padding: 1.25rem;
 
   &__title {
-    font-size: 0.9rem;
+    font-size: var(--fs-base);
     font-weight: 700;
-    color: #fff;
+    color: var(--text-1);
     margin-bottom: 1rem;
   }
 
@@ -123,7 +123,7 @@
   display: inline-block;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
 
@@ -138,7 +138,7 @@
   }
 
   &--inativo {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--surface-2);
     color: #888;
   }
 
@@ -160,13 +160,13 @@
 .admin-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
 
   th,
   td {
     padding: 0.6rem 0.75rem;
     text-align: left;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--border-1);
   }
 
   th {
@@ -176,20 +176,20 @@
   }
 
   td {
-    color: #fff;
+    color: var(--text-1);
   }
 }
 
 .jogador-nick {
   display: block;
   font-weight: 600;
-  color: #fff;
+  color: var(--text-1);
 }
 
 .jogador-deck {
   display: block;
   color: #aaa;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
 }
 
 .comunidade-admin__youtube {
@@ -202,7 +202,7 @@
 
 .comunidade-admin__youtube-hint {
   margin: 0.25rem 0 1rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--sys-color-text-muted, rgba(255, 255, 255, 0.6));
   max-width: 60ch;
 }
@@ -215,12 +215,12 @@
 
 .comunidade-admin__youtube-erro {
   margin: 0.75rem 0 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: #fca5a5;
 }
 
 .comunidade-admin__youtube-ok {
   margin: 0.75rem 0 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: #86efac;
 }

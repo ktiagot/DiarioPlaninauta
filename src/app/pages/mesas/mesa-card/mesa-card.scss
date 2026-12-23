@@ -6,7 +6,7 @@
   background-color: rgba(217, 217, 217, 0.1);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--border-2);
   border-radius: 1.5rem;
   overflow: hidden;
   color: var(--sys-color-white);
@@ -44,7 +44,7 @@
   color: #ffd700;
 
   mat-icon {
-    font-size: 1.25rem;
+    font-size: var(--fs-xl);
     width: 1.25rem;
     height: 1.25rem;
   }
@@ -52,7 +52,7 @@
 
 .mesa-card__title {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--sys-color-white);
   text-transform: uppercase;
@@ -61,15 +61,15 @@
 
 .mesa-card__subtitle {
   margin: 0;
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 
 .mesa-card__badge {
   flex-shrink: 0;
   padding: 0.25rem 0.625rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 
@@ -92,7 +92,7 @@
   border: 1px solid rgba(212, 160, 23, 0.65);
   background: rgba(212, 160, 23, 0.12);
   color: #ffd700;
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -108,7 +108,7 @@
 
 .mesa-card__watch-tag-icon,
 .mesa-card__watch-tag-external {
-  font-size: 1rem;
+  font-size: var(--fs-base);
   width: 1rem;
   height: 1rem;
 }
@@ -142,9 +142,9 @@
 }
 
 .mesa-card__label {
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--text-1);
 }
 
 .mesa-card__link-row {
@@ -180,7 +180,7 @@
 }
 
 .mesa-card__link-icon {
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--text-3);
   margin-right: 0.25rem;
 }
 
@@ -198,7 +198,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-3);
 }
 
 %toggle-vars {
@@ -214,7 +214,7 @@
   @extend %toggle-vars;
   flex-shrink: 0;
   --mat-slide-toggle-label-text-color: rgba(255, 255, 255, 0.7);
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
 }
 
 .mesa-jogadores {
@@ -233,8 +233,8 @@
   align-items: center;
   gap: 0.625rem;
   padding: 0.75rem 0.875rem;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
   border-radius: 0.625rem;
   cursor: grab;
   transition:
@@ -257,7 +257,7 @@
   flex-shrink: 0;
   margin-left: auto;
   --mat-slide-toggle-label-text-color: rgba(255, 255, 255, 0.65);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   white-space: nowrap;
 }
 
@@ -308,7 +308,7 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  font-size: 1.125rem;
+  font-size: var(--fs-lg);
 
   &--first {
     background: rgba(212, 160, 23, 0.25);
@@ -322,9 +322,9 @@
 }
 
 .mesa-jogador__posicao {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--text-3);
   text-align: center;
   line-height: 1.2;
 
@@ -359,15 +359,15 @@
 
 .mesa-jogador__nome {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 600;
   color: var(--sys-color-white);
 }
 
 .mesa-jogador__comandante {
   margin: 0.125rem 0 0;
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.65);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 
 .mesa-jogador__deck-tag {
@@ -379,7 +379,7 @@
   border-radius: 9999px;
   background: rgba(88, 28, 135, 0.35);
   border: 1px solid rgba(168, 85, 247, 0.4);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: #ffd700;
   text-decoration: none;
@@ -416,7 +416,7 @@
 }
 
 .mesa-card__confirm-icon {
-  font-size: 1.125rem;
+  font-size: var(--fs-lg);
   width: 1.125rem;
   height: 1.125rem;
 }
@@ -450,15 +450,15 @@
 
 .mesa-card__kills-title {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--sys-color-white);
 }
 
 .mesa-card__kills-hint {
   margin: 0;
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 
 .mesa-card__kills-form {
@@ -484,8 +484,8 @@
   justify-content: center;
   align-self: center;
   height: var(--sys-input-height, 36px);
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 1.125rem;
+  color: var(--text-3);
+  font-size: var(--fs-lg);
 }
 
 .mesa-card__kill-add-btn {
@@ -496,7 +496,7 @@
 
   mat-icon {
     margin-right: 0.25rem;
-    font-size: 1.125rem;
+    font-size: var(--fs-lg);
     width: 1.125rem;
     height: 1.125rem;
   }
@@ -517,13 +517,13 @@
   gap: 0.5rem;
   padding: 0.625rem 0.75rem;
   border-radius: 0.5rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
 }
 
 .mesa-card__kill-item-icon {
   flex-shrink: 0;
-  font-size: 1.125rem;
+  font-size: var(--fs-lg);
   width: 1.125rem;
   height: 1.125rem;
   color: rgba(239, 68, 68, 0.85);
@@ -532,8 +532,8 @@
 .mesa-card__kill-item-text {
   flex: 1;
   min-width: 0;
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--fs-sm);
+  color: var(--text-1);
 
   strong {
     color: var(--sys-color-white);
@@ -543,7 +543,7 @@
 
 .mesa-card__kill-remove-btn {
   flex-shrink: 0;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--text-3);
 
   &:hover {
     color: rgba(239, 68, 68, 0.9);
@@ -552,8 +552,8 @@
 
 .mesa-card__kills-empty {
   margin: 0;
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.45);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
   font-style: italic;
 }
 
@@ -564,7 +564,7 @@
   padding: 0.75rem;
   border-radius: 0.625rem;
   background: rgba(0, 0, 0, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-1);
 }
 
 .mesa-card__kills-summary-title {
@@ -573,7 +573,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--text-3);
 }
 
 .mesa-card__kills-summary-grid {
@@ -589,13 +589,13 @@
   gap: 0.5rem;
   padding: 0.5rem 0.625rem;
   border-radius: 0.5rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface-1);
 }
 
 .mesa-kill-stat__nome {
   min-width: 0;
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--fs-sm);
+  color: var(--text-1);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -607,14 +607,14 @@
   border-radius: 9999px;
   background: rgba(239, 68, 68, 0.2);
   border: 1px solid rgba(239, 68, 68, 0.35);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: #fca5a5;
 }
 
 .mesa-card__kills-progress {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--sys-color-primary);
 }

@@ -31,7 +31,7 @@ import { PORTAL_LOGO_URL } from './portal-brand.constants';
 
     .portal-brand__subtitle {
       margin: 0.25rem 0 0;
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--mat-sys-on-surface-variant);

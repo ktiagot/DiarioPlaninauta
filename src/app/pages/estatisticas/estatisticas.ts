@@ -1,3 +1,6 @@
+import { SkeletonComponent } from '../../shared/skeleton/skeleton';
+import { artUrl } from '../../core/scryfall/scryfall-art';
+import { EstadoErroComponent } from '../../shared/estado-erro/estado-erro';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,7 +19,7 @@ import { PageHeaderComponent } from '../../shared/page-header/page-header';
 
 @Component({
   selector: 'app-estatisticas',
-  imports: [PageHeaderComponent, 
+  imports: [SkeletonComponent, EstadoErroComponent, PageHeaderComponent, 
     MatCardModule,
     MatIconModule,
     MatProgressSpinnerModule,
@@ -44,10 +47,16 @@ export class EstatisticasComponent implements OnInit {
 
   /** URL da arte do comandante no Scryfall (art_crop). */
   protected artUrl(comandante: string): string {
-    return `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(comandante)}&format=image&version=art_crop`;
+    return artUrl(comandante);
   }
 
   ngOnInit(): void {
+    this.carregar();
+  }
+
+  protected carregar(): void {
+    this.loading.set(true);
+    this.error.set(null);
     const userId = this.session.getUserId() ?? undefined;
     this.estatisticasService.getEstatisticas(userId).subscribe({
       next: (data) => {

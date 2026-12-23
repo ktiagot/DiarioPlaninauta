@@ -68,15 +68,24 @@ export class PreconsService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async search(busca?: string): Promise<PreconListItemDto[]> {
+  /**
+   * Busca no catálogo. `incluirBanidos` serve ao Bazar: banido vale só para o
+   * Precompeonato, e um deck banido do torneio continua podendo ser vendido.
+   */
+  async search(busca?: string, incluirBanidos = false): Promise<PreconListItemDto[]> {
     const term = busca?.trim();
     const where = {
-      banido: false,
+      ...(incluirBanidos ? {} : { banido: false }),
       ...(term
         ? {
             OR: [
               { nome: { contains: term, mode: 'insensitive' as const } },
               { setNome: { contains: term, mode: 'insensitive' as const } },
+              {
+                comandantes: {
+                  some: { comandante: { contains: term, mode: 'insensitive' as const } },
+                },
+              },
             ],
           }
         : {}),
@@ -84,19 +93,20 @@ export class PreconsService {
 
     const precons = await this.prisma.precon.findMany({
       where,
+      include: { comandantes: { orderBy: { ordem: 'asc' } } },
       orderBy: [{ ano: 'desc' }, { nome: 'asc' }],
     });
 
     return precons.map(toPreconListItem);
   }
 
-  async listComandantes(preconId: string): Promise<PreconComandanteResponseDto[]> {
+  async listComandantes(preconId: string, incluirBanidos = false): Promise<PreconComandanteResponseDto[]> {
     const precon = await this.prisma.precon.findUnique({
       where: { id: preconId },
       include: { comandantes: { orderBy: { ordem: 'asc' } } },
     });
 
-    if (!precon || precon.banido) {
+    if (!precon || (precon.banido && !incluirBanidos)) {
       throw new NotFoundException('Precon não encontrado.');
     }
 

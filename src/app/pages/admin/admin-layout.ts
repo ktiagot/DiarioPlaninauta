@@ -44,6 +44,20 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
           Análises
         </a>
         <a
+          routerLink="/admin/bazar"
+          routerLinkActive="admin-layout__nav-link--active"
+          class="admin-layout__nav-link"
+        >
+          Bazar
+        </a>
+        <a
+          routerLink="/admin/denuncias"
+          routerLinkActive="admin-layout__nav-link--active"
+          class="admin-layout__nav-link"
+        >
+          Denúncias
+        </a>
+        <a
           routerLink="/admin/mesao-live"
           routerLinkActive="admin-layout__nav-link--active"
           class="admin-layout__nav-link"
@@ -64,31 +78,36 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
       padding: 2rem clamp(1rem, 3vw, 3rem);
 
       &__title {
-        font-size: 1.75rem;
+        font-size: var(--fs-3xl);
         font-weight: 800;
-        color: #fff;
+        color: var(--text-1);
         margin-bottom: 1.5rem;
       }
 
       &__nav {
         display: flex;
         gap: 0;
-        border-bottom: 2px solid rgba(255, 255, 255, 0.08);
         margin-bottom: 1.5rem;
+        // com 7 abas o menu passa da largura no celular: rola na horizontal
+        overflow-x: auto;
+        scrollbar-width: none;
+        // linha de base desenhada por dentro, para o overflow não cortar o sublinhado da aba ativa
+        box-shadow: inset 0 -2px 0 var(--border-1);
       }
 
       &__nav-link {
         padding: 0.75rem 1.5rem;
-        font-size: 0.95rem;
+        font-size: var(--fs-base);
         font-weight: 600;
-        color: rgba(255, 255, 255, 0.6);
+        color: var(--text-3);
         text-decoration: none;
         border-bottom: 2px solid transparent;
-        margin-bottom: -2px;
+        flex: none;
+        white-space: nowrap;
         transition: color 0.2s, border-color 0.2s;
 
         &:hover {
-          color: #fff;
+          color: var(--text-1);
         }
 
         &--active {

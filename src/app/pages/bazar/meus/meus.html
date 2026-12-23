@@ -1,0 +1,186 @@
+<div class="meus">
+  <a class="voltar" routerLink="/bazar">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    Bazar
+  </a>
+
+  <header class="meus__topo">
+    <h1>Meus anúncios</h1>
+    <a class="btn btn--primario" routerLink="/bazar/anunciar">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Anunciar deck
+    </a>
+  </header>
+
+  @if (erro(); as msg) {
+    <app-estado-erro titulo="Algo deu errado" [mensagem]="msg" (tentar)="carregar()" />
+  } @else if (carregando() && !anuncios().length && !compras().length) {
+    <div class="esqueleto" role="status" aria-label="Carregando">
+      <span></span><span></span><span></span>
+    </div>
+  } @else {
+    @if (comprasPendentes().length) {
+      <section class="pendentes" aria-labelledby="t-pendentes">
+        <h2 id="t-pendentes">
+          <mat-icon aria-hidden="true">mark_email_unread</mat-icon>
+          Confirme suas compras
+        </h2>
+        @for (c of comprasPendentes(); track c.id) {
+          <article class="pendente">
+            <a class="pendente__deck" [routerLink]="['/bazar/anuncio', c.id]">
+              @if (capa(c); as src) {
+                <img [src]="src" alt="" (error)="$any($event.target).style.visibility = 'hidden'" />
+              }
+              <span>
+                <strong>{{ c.precon.nome }}</strong>
+                <span>{{ c.vendedor?.nick }} marcou você como comprador, por {{ preco(c.preco) }}.</span>
+              </span>
+            </a>
+            <div class="pendente__acoes">
+              <button type="button" class="btn btn--primario" [disabled]="ocupadoId() === c.id" (click)="responderCompra(c, true)">
+                Sim, comprei
+              </button>
+              <button type="button" class="btn btn--ghost" [disabled]="ocupadoId() === c.id" (click)="responderCompra(c, false)">
+                Não comprei
+              </button>
+            </div>
+          </article>
+        }
+      </section>
+    }
+
+    <div class="filtros" role="tablist" aria-label="Situação dos anúncios">
+      <button type="button" role="tab" class="aba" [attr.aria-selected]="filtro() === 'abertos'" (click)="filtro.set('abertos')">
+        À venda <span class="aba__n">{{ contagem().abertos }}</span>
+      </button>
+      <button type="button" role="tab" class="aba" [attr.aria-selected]="filtro() === 'VENDIDO'" (click)="filtro.set('VENDIDO')">
+        Vendidos <span class="aba__n">{{ contagem().VENDIDO }}</span>
+      </button>
+      @if (contagem().REMOVIDO) {
+        <button type="button" role="tab" class="aba" [attr.aria-selected]="filtro() === 'REMOVIDO'" (click)="filtro.set('REMOVIDO')">
+          Removidos <span class="aba__n">{{ contagem().REMOVIDO }}</span>
+        </button>
+      }
+    </div>
+
+    @if (lista().length) {
+      <ul class="lista stagger" role="tabpanel">
+        @for (a of lista(); track a.id) {
+          <li class="item" [class.item--pausado]="a.status === 'PAUSADO'">
+            <a class="item__capa" [routerLink]="['/bazar/anuncio', a.id]" [attr.aria-label]="'Ver ' + a.precon.nome">
+              @if (capa(a); as src) {
+                <img [src]="src" alt="" loading="lazy" (error)="$any($event.target).style.visibility = 'hidden'" />
+              }
+            </a>
+            <div class="item__info">
+              <div class="item__linha">
+                <a class="item__nome" [routerLink]="['/bazar/anuncio', a.id]">{{ a.precon.nome }}</a>
+                <span [class]="'status status--' + a.status">{{ rotuloStatus(a.status) }}</span>
+              </div>
+              <span class="item__preco">{{ preco(a.preco) }}</span>
+              <span class="item__meta">{{ situacao(a) }}</span>
+              @if (a.status === 'REMOVIDO' && a.removidoMotivo) {
+                <p class="item__motivo">Removido pela organização: {{ a.removidoMotivo }}</p>
+              }
+
+              @if (a.status === 'ATIVO' || a.status === 'PAUSADO') {
+                <div class="item__acoes">
+                  <button
+                    type="button"
+                    class="link interessados-btn"
+                    [attr.aria-expanded]="abertoId() === a.id"
+                    [disabled]="!a.interessados.length"
+                    (click)="alternarInteressados(a.id)"
+                  >
+                    <mat-icon aria-hidden="true">group</mat-icon>
+                    {{ a.interessados.length }} {{ a.interessados.length === 1 ? 'interessado' : 'interessados' }}
+                  </button>
+                  <span class="item__espaco"></span>
+                  <a class="btn btn--ghost btn--mini" [routerLink]="['/bazar/anuncio', a.id, 'editar']">Editar</a>
+                  @if (a.status === 'ATIVO') {
+                    <button type="button" class="btn btn--ghost btn--mini" [disabled]="ocupadoId() === a.id" (click)="alterarStatus(a, 'pausar')">Pausar</button>
+                  } @else {
+                    <button type="button" class="btn btn--ghost btn--mini" [disabled]="ocupadoId() === a.id" (click)="alterarStatus(a, 'reativar')">Reativar</button>
+                  }
+                  <button type="button" class="btn btn--primario btn--mini" [disabled]="ocupadoId() === a.id" (click)="abrirVenda(a)">Vendi</button>
+                </div>
+
+                @if (abertoId() === a.id) {
+                  <ul class="interessados">
+                    @for (i of a.interessados; track i.id) {
+                      <li>
+                        @if (foto(i.foto); as f) {
+                          <img class="avatar" [src]="f" alt="" width="28" height="28" />
+                        } @else {
+                          <span class="avatar avatar--inicial" aria-hidden="true">{{ i.nick.charAt(0).toUpperCase() }}</span>
+                        }
+                        <a [routerLink]="['/perfil', i.id]">{{ i.nick }}</a>
+                        <span class="interessados__quando">{{ i.createdAt | date: 'dd/MM HH:mm' }}</span>
+                      </li>
+                    }
+                  </ul>
+                }
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="vazio" role="tabpanel">
+        @if (filtro() === 'abertos') {
+          <p>Você não tem nada à venda agora.</p>
+          <a class="btn btn--primario" routerLink="/bazar/anunciar">Anunciar deck</a>
+        } @else {
+          <p>Nada por aqui ainda.</p>
+        }
+      </div>
+    }
+
+    @if (comprasConfirmadas().length) {
+      <section class="compras" aria-labelledby="t-compras">
+        <h2 id="t-compras">Minhas compras</h2>
+        <ul>
+          @for (c of comprasConfirmadas(); track c.id) {
+            <li>
+              <a [routerLink]="['/bazar/anuncio', c.id]">{{ c.precon.nome }}</a>
+              <span>de {{ c.vendedor?.nick }}, {{ preco(c.preco) }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</div>
+
+<dialog #dialogoVenda class="dialogo" aria-labelledby="t-venda" (click)="cliqueFundo($event)">
+  @if (vendendo(); as a) {
+    <form class="dialogo__corpo" (ngSubmit)="confirmarVenda()">
+      <h2 id="t-venda">Para quem você vendeu?</h2>
+      <p class="dialogo__ajuda">
+        {{ a.precon.nome }}. Quem você escolher recebe um aviso para confirmar a compra; só vendas confirmadas contam no seu perfil.
+      </p>
+      <div class="compradores" role="radiogroup">
+        @for (i of a.interessados; track i.id) {
+          <label class="comprador" [class.comprador--on]="compradorEscolhido() === i.id">
+            <input type="radio" name="comprador" [value]="i.id" [checked]="compradorEscolhido() === i.id" (change)="compradorEscolhido.set(i.id)" />
+            @if (foto(i.foto); as f) {
+              <img class="avatar" [src]="f" alt="" width="32" height="32" />
+            } @else {
+              <span class="avatar avatar--inicial" aria-hidden="true">{{ i.nick.charAt(0).toUpperCase() }}</span>
+            }
+            {{ i.nick }}
+          </label>
+        }
+        <label class="comprador" [class.comprador--on]="compradorEscolhido() === 'fora'">
+          <input type="radio" name="comprador" value="fora" [checked]="compradorEscolhido() === 'fora'" (change)="compradorEscolhido.set('fora')" />
+          <mat-icon aria-hidden="true">storefront</mat-icon>
+          Vendi para alguém de fora do portal
+        </label>
+      </div>
+      <div class="dialogo__acoes">
+        <button type="button" class="btn btn--ghost" (click)="fecharVenda()">Cancelar</button>
+        <button type="submit" class="btn btn--primario">Marcar como vendido</button>
+      </div>
+    </form>
+  }
+</dialog>

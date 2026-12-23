@@ -58,4 +58,7 @@ export class PreconListItemDto {
 
   @ApiProperty()
   ano: number;
+
+  @ApiProperty({ type: [String], description: 'Nomes dos comandantes, na ordem do deck.' })
+  comandantes: string[];
 }

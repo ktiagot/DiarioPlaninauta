@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateNotificacaoDto {
   @ApiProperty({ description: 'ID do usuário destinatário' })
@@ -25,4 +25,14 @@ export class CreateNotificacaoDto {
   @IsString()
   @IsNotEmpty()
   mensagem!: string;
+
+  @ApiPropertyOptional({ description: 'Tipo da referência (ex.: anuncio_bazar)' })
+  @IsOptional()
+  @IsString()
+  referenciaTipo?: string;
+
+  @ApiPropertyOptional({ description: 'ID da entidade referenciada' })
+  @IsOptional()
+  @IsString()
+  referenciaId?: string;
 }

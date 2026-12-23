@@ -1,0 +1,300 @@
+:host {
+  display: block;
+}
+
+.card {
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--text-1);
+  text-decoration: none;
+  isolation: isolate;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) ease;
+
+  // Faixa com as cores do deck (identidade como dado)
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    height: 3px;
+    background: var(--identidade);
+  }
+
+  // Spotlight que segue o cursor
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      420px circle at var(--mx) var(--my),
+      color-mix(in srgb, var(--sys-color-primary) 13%, transparent),
+      transparent 45%
+    );
+    opacity: 0;
+    transition: opacity var(--dur-base) ease;
+    pointer-events: none;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sys-color-primary);
+    outline-offset: 3px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--border-accent);
+
+    &::after {
+      opacity: 1;
+    }
+
+    .card__arte img {
+      transform: scale(1.05);
+    }
+  }
+}
+
+.card__arte {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #111;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 600ms var(--ease-out);
+  }
+
+  // leitura do preço sobre a arte
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 40%;
+    background: linear-gradient(to top, rgba(10, 10, 12, 0.55), transparent);
+    pointer-events: none;
+  }
+}
+
+.card__arte-vazia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--text-3);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--identidade);
+    opacity: 0.18;
+  }
+
+  mat-icon {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+  }
+}
+
+.card__carimbo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  padding: 0.2em 0.7em;
+  border: 3px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  color: var(--color-danger);
+  background: rgba(20, 10, 10, 0.55);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  animation: carimbo 220ms var(--ease-out) both;
+}
+
+@keyframes carimbo {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(1.25);
+  }
+}
+
+.card--vendido {
+  .card__arte img {
+    filter: grayscale(0.85) brightness(0.6);
+  }
+
+  .card__corpo,
+  .card__vendedor {
+    opacity: 0.6;
+  }
+}
+
+.card__corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.card__topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.card__preco {
+  color: var(--sys-color-primary);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.card__condicao {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.card__nome {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.card__comandante {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  --pip-size: 16px;
+}
+
+.card__comandante-nome {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: auto 0 0;
+  padding: var(--space-1) 0 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.chip--extra {
+  color: var(--text-3);
+}
+
+.card__vendedor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--border-1);
+  font-size: var(--fs-sm);
+}
+
+.avatar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar--inicial {
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.card__vendedor-nome {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card__local {
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card__cadeado {
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+  font-size: 16px;
+}
+
+.card__vendedor-oculto {
+  color: var(--text-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card__arte img {
+    transition: none;
+  }
+
+  .card__carimbo {
+    animation: none;
+  }
+
+  .card:hover .card__arte img {
+    transform: none;
+  }
+}

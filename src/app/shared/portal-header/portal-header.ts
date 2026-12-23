@@ -10,6 +10,8 @@ import {
   PORTAL_GUEST_NAV_ITEMS,
   PORTAL_LOGO_MINIMAL_URL,
   PORTAL_NAV_ITEMS,
+  PORTAL_TAB_ITEMS,
+  PortalTabItem,
   PortalNavItem,
 } from './portal-header.constants';
 import { SessionService } from '../../core/auth/session.service';
@@ -27,6 +29,7 @@ export class PortalHeaderComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
 
   protected readonly logoUrl = PORTAL_LOGO_MINIMAL_URL;
+  protected readonly tabItems = PORTAL_TAB_ITEMS;
   protected readonly mobileMenuOpen = signal(false);
   protected readonly openGroup = signal<string | null>(null);
   private readonly currentUrl = signal(this.router.url);
@@ -59,6 +62,12 @@ export class PortalHeaderComponent {
         this.currentUrl.set((event as NavigationEnd).urlAfterRedirects);
         this.openGroup.set(null);
       });
+  }
+
+  protected isTabActive(tab: PortalTabItem): boolean {
+    const url = this.currentUrl().split(/[?#]/)[0];
+    if (tab.exact ? url === tab.path : url === tab.path || url.startsWith(tab.path + '/')) return true;
+    return (tab.match ?? []).some((m) => url === m || url.startsWith(m + '/'));
   }
 
   protected toggleGroup(label: string): void {

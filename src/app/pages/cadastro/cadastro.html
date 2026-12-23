@@ -2,17 +2,16 @@
 
   <app-portal-brand />
 
-  <mat-card class="cadastro-card w-full max-w-lg">
-    <mat-card-header>
-      <mat-card-title>Cadastro</mat-card-title>
-      <mat-card-subtitle>Preencha seus dados para criar sua conta</mat-card-subtitle>
-    </mat-card-header>
+  <section class="cadastro-card w-full max-w-lg" aria-labelledby="cadastro-titulo">
+    <h1 id="cadastro-titulo" class="cadastro-card__titulo">Criar conta</h1>
+    <p class="cadastro-card__sub">Use o mesmo e-mail do APOIA.se para liberar o acesso de apoiador.</p>
 
-    <mat-card-content class="pt-4">
+    <div class="pt-4">
       <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4" novalidate>
+        <h2 class="cadastro-grupo">Acesso</h2>
 
         <div class="field-group">
-          <label for="email" class="text-white">E-mail</label>
+          <label for="email" class="campo-label">E-mail</label>
           <div class="email-row">
             <mat-form-field appearance="outline" class="email-field" subscriptSizing="dynamic">
               <input
@@ -63,7 +62,7 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="field-group">
-            <label for="senha" class="text-white">Senha</label>
+            <label for="senha" class="campo-label">Senha</label>
             <mat-form-field appearance="outline" class="w-full">
               <input
                 matInput
@@ -83,7 +82,7 @@
           </div>
 
           <div class="field-group">
-            <label for="confirmarSenha" class="text-white">Confirmar senha</label>
+            <label for="confirmarSenha" class="campo-label">Confirmar senha</label>
             <mat-form-field appearance="outline" class="w-full">
               <input
                 matInput
@@ -106,9 +105,10 @@
           </div>
         </div>
 
+        <h2 class="cadastro-grupo">Sobre você</h2>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="field-group">
-            <label for="nome" class="text-white">Nome</label>
+            <label for="nome" class="campo-label">Nome</label>
             <mat-form-field appearance="outline" class="w-full">
               <input matInput id="nome" formControlName="nome" autocomplete="given-name" />
               @if (form.controls.nome.invalid && form.controls.nome.touched) {
@@ -118,7 +118,7 @@
           </div>
 
           <div class="field-group">
-            <label for="sobrenome" class="text-white">Sobrenome</label>
+            <label for="sobrenome" class="campo-label">Sobrenome</label>
             <mat-form-field appearance="outline" class="w-full">
               <input matInput id="sobrenome" formControlName="sobrenome" autocomplete="family-name" />
               @if (form.controls.sobrenome.invalid && form.controls.sobrenome.touched) {
@@ -129,7 +129,7 @@
         </div>
 
         <div class="field-group">
-          <label for="nick" class="text-white">Nick do Discord</label>
+          <label for="nick" class="campo-label">Nick do Discord</label>
           <mat-form-field appearance="outline" class="w-full">
             <input matInput id="nick" formControlName="nick" autocomplete="nickname" placeholder="Seu usuário no Discord" />
             @if (form.controls.nick.invalid && form.controls.nick.touched) {
@@ -142,7 +142,7 @@
         </div>
 
         <div class="field-group">
-          <label for="telefone" class="text-white">Telefone</label>
+          <label for="telefone" class="campo-label">Telefone</label>
           <mat-form-field appearance="outline" class="w-full">
             <input
               matInput
@@ -158,8 +158,9 @@
           </mat-form-field>
         </div>
 
+        <h2 class="cadastro-grupo">Seu jogo</h2>
         <div class="field-group">
-          <label for="formatos" class="text-white">Formatos</label>
+          <label for="formatos" class="campo-label">Formatos</label>
           <mat-form-field appearance="outline" class="w-full">
             <mat-select id="formatos" formControlName="formatos" multiple placeholder="Selecione">
               @for (formato of formatosDisponiveis; track formato) {
@@ -173,7 +174,7 @@
         </div>
 
         <div class="field-group">
-          <label for="cidade" class="text-white">Cidade</label>
+          <label for="cidade" class="campo-label">Cidade</label>
           <mat-form-field appearance="outline" class="w-full">
             <input
               matInput
@@ -203,22 +204,18 @@
           color="primary"
           type="submit"
           [disabled]="form.invalid || loading()"
-          class="w-full"
+          class="cadastro-enviar"
         >
-          @if (loading()) { Cadastrando… } @else { Cadastrar }
+          @if (loading()) { Criando conta… } @else { Criar conta }
         </button>
 
       </form>
-    </mat-card-content>
+    </div>
 
-    <mat-card-footer class="px-4 pb-4 pt-2 text-center">
-      <p class="text-sm text-white/70">
-        Já tem conta?
-        <a routerLink="/login" class="font-medium text-[var(--mat-sys-primary)] hover:underline">
-          Fazer login
-        </a>
-      </p>
-    </mat-card-footer>
-  </mat-card>
+    <p class="cadastro-card__rodape">
+      Já tem conta?
+      <a routerLink="/login">Fazer login</a>
+    </p>
+  </section>
 
 </div>
