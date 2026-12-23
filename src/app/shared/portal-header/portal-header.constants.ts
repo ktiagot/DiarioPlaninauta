@@ -41,7 +41,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     label: 'Comunidade',
     children: [
       { label: 'Apoiadores', path: '/comunidade' },
-      { label: 'Empório Planinauta', path: '/emporio' },
+      { label: 'Feira do Rolo', path: '/feira-do-rolo' },
       { label: 'Estatísticas', path: '/estatisticas' },
       { label: 'Hall da Fama', path: '/hall-da-fama', badge: 'Em breve' },
     ],
@@ -61,7 +61,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
 export const PORTAL_GUEST_NAV_ITEMS: PortalNavItem[] = [
   { label: 'Login', path: '/login', exact: true },
   { label: 'Cadastro', path: '/cadastro', exact: true },
-  { label: 'Empório Planinauta', path: '/emporio' },
+  { label: 'Feira do Rolo', path: '/feira-do-rolo' },
   { label: 'Regras', path: '/regras' },
   { label: 'Sugestões', path: '/sugestoes' },
   { label: 'Apoia-se', href: APOIA_SE_URL, external: true },
@@ -72,5 +72,5 @@ export const PORTAL_TAB_ITEMS: PortalTabItem[] = [
   { label: 'Início', icon: 'home', path: '/', exact: true },
   { label: 'Torneio', icon: 'emoji_events', path: '/precompeonato' },
   { label: 'Mesas', icon: 'table_restaurant', path: '/mesoes', match: ['/mesao-live'] },
-  { label: 'Comunidade', icon: 'groups', path: '/comunidade', match: ['/estatisticas', '/hall-da-fama', '/emporio'] },
+  { label: 'Comunidade', icon: 'groups', path: '/comunidade', match: ['/estatisticas', '/hall-da-fama', '/feira-do-rolo'] },
 ];

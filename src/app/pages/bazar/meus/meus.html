@@ -1,12 +1,12 @@
 <div class="meus">
-  <a class="voltar" routerLink="/emporio">
+  <a class="voltar" routerLink="/feira-do-rolo">
     <mat-icon aria-hidden="true">arrow_back</mat-icon>
-    Empório Planinauta
+    Feira do Rolo
   </a>
 
   <header class="meus__topo">
     <h1>Meus anúncios</h1>
-    <a class="btn btn--primario" routerLink="/emporio/anunciar">
+    <a class="btn btn--primario" routerLink="/feira-do-rolo/anunciar">
       <mat-icon aria-hidden="true">add</mat-icon>
       Anunciar deck
     </a>
@@ -27,7 +27,7 @@
         </h2>
         @for (c of comprasPendentes(); track c.id) {
           <article class="pendente">
-            <a class="pendente__deck" [routerLink]="['/emporio/anuncio', c.id]">
+            <a class="pendente__deck" [routerLink]="['/feira-do-rolo/anuncio', c.id]">
               @if (capa(c); as src) {
                 <img [src]="src" alt="" (error)="$any($event.target).style.visibility = 'hidden'" />
               }
@@ -67,14 +67,14 @@
       <ul class="lista stagger" role="tabpanel">
         @for (a of lista(); track a.id) {
           <li class="item" [class.item--pausado]="a.status === 'PAUSADO'">
-            <a class="item__capa" [routerLink]="['/emporio/anuncio', a.id]" [attr.aria-label]="'Ver ' + a.titulo">
+            <a class="item__capa" [routerLink]="['/feira-do-rolo/anuncio', a.id]" [attr.aria-label]="'Ver ' + a.titulo">
               @if (capa(a); as src) {
                 <img [src]="src" alt="" loading="lazy" (error)="$any($event.target).style.visibility = 'hidden'" />
               }
             </a>
             <div class="item__info">
               <div class="item__linha">
-                <a class="item__nome" [routerLink]="['/emporio/anuncio', a.id]">{{ a.titulo }}</a>
+                <a class="item__nome" [routerLink]="['/feira-do-rolo/anuncio', a.id]">{{ a.titulo }}</a>
                 <span [class]="'status status--' + a.status">{{ rotuloStatus(a.status) }}</span>
               </div>
               <span class="item__preco">{{ preco(a.preco) }}</span>
@@ -96,7 +96,7 @@
                     {{ a.interessados.length }} {{ a.interessados.length === 1 ? 'interessado' : 'interessados' }}
                   </button>
                   <span class="item__espaco"></span>
-                  <a class="btn btn--ghost btn--mini" [routerLink]="['/emporio/anuncio', a.id, 'editar']">Editar</a>
+                  <a class="btn btn--ghost btn--mini" [routerLink]="['/feira-do-rolo/anuncio', a.id, 'editar']">Editar</a>
                   @if (a.status === 'ATIVO') {
                     <button type="button" class="btn btn--ghost btn--mini" [disabled]="ocupadoId() === a.id" (click)="alterarStatus(a, 'pausar')">Pausar</button>
                   } @else {
@@ -129,7 +129,7 @@
       <div class="vazio" role="tabpanel">
         @if (filtro() === 'abertos') {
           <p>Você não tem nada à venda agora.</p>
-          <a class="btn btn--primario" routerLink="/emporio/anunciar">Anunciar deck</a>
+          <a class="btn btn--primario" routerLink="/feira-do-rolo/anunciar">Anunciar deck</a>
         } @else {
           <p>Nada por aqui ainda.</p>
         }
@@ -142,7 +142,7 @@
         <ul>
           @for (c of comprasConfirmadas(); track c.id) {
             <li>
-              <a [routerLink]="['/emporio/anuncio', c.id]">{{ c.titulo }}</a>
+              <a [routerLink]="['/feira-do-rolo/anuncio', c.id]">{{ c.titulo }}</a>
               <span>de {{ c.vendedor?.nick }}, {{ preco(c.preco) }}</span>
             </li>
           }

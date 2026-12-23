@@ -44,11 +44,11 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
           Análises
         </a>
         <a
-          routerLink="/admin/emporio"
+          routerLink="/admin/feira-do-rolo"
           routerLinkActive="admin-layout__nav-link--active"
           class="admin-layout__nav-link"
         >
-          Empório Planinauta
+          Feira do Rolo
         </a>
         <a
           routerLink="/admin/denuncias"

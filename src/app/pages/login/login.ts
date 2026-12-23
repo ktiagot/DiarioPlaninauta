@@ -49,7 +49,7 @@ export class LoginComponent implements OnInit {
       });
   }
 
-  /** Só aceita caminho interno ("/emporio/..."), nunca URL externa. */
+  /** Só aceita caminho interno ("/feira-do-rolo/..."), nunca URL externa. */
   private destino(): string {
     const voltar = this.route.snapshot.queryParamMap.get('voltar') ?? '';
     return voltar.startsWith('/') && !voltar.startsWith('//') ? voltar : '/';

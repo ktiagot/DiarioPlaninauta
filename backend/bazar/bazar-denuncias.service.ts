@@ -79,7 +79,7 @@ export class BazarDenunciasService {
     });
 
     await this.avisarAdmins(
-      'Nova denúncia no Empório Planinauta',
+      'Nova denúncia na Feira do Rolo',
       `${user.nick} denunciou o anúncio do ${tituloAnuncio(a)}: ${ROTULO_MOTIVO[dto.motivo]}.`,
       denuncia.id,
     );

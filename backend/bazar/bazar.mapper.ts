@@ -143,6 +143,6 @@ export function linkWhatsapp(
 ): string | null {
   const numero = numeroWhatsapp(telefone, ddi);
   if (!numero) return null;
-  const msg = `Oi! Vi seu anúncio do ${deck} no Empório Planinauta. Ainda está disponível?`;
+  const msg = `Oi! Vi seu anúncio do ${deck} na Feira do Rolo do Diário Planinauta. Ainda está disponível?`;
   return `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
 }

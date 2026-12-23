@@ -97,7 +97,7 @@ export class BazarVitrineComponent {
         switchMap((f) =>
           this.bazar.listar(f).pipe(
             catchError((err) => {
-              this.erro.set(mensagemErro(err, 'Não foi possível carregar o Empório Planinauta.'));
+              this.erro.set(mensagemErro(err, 'Não foi possível carregar a Feira do Rolo.'));
               return of<AnuncioResumo[]>([]);
             }),
           ),
@@ -140,9 +140,9 @@ export class BazarVitrineComponent {
 
   protected anunciar(): void {
     if (this.logado()) {
-      this.router.navigate(['/emporio/anunciar']);
+      this.router.navigate(['/feira-do-rolo/anunciar']);
     } else {
-      this.router.navigate(['/login'], { queryParams: { voltar: '/emporio/anunciar' } });
+      this.router.navigate(['/login'], { queryParams: { voltar: '/feira-do-rolo/anunciar' } });
     }
   }
 }
