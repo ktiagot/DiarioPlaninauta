@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { AnuncioCondicao, AnuncioStatus } from '@prisma/client';
+import { AnuncioCondicao, AnuncioStatus, DenunciaMotivo, DenunciaStatus } from '@prisma/client';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -12,13 +12,16 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUrl,
   IsUUID,
   Max,
   MaxLength,
   Min,
+  MinLength,
+  ValidateIf,
 } from 'class-validator';
 
-import { DETALHES_BAZAR } from '../bazar.constants';
+import { DETALHES_BAZAR, HOSTS_LIGAMAGIC, MAX_LINK } from '../bazar.constants';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
@@ -29,10 +32,38 @@ const lista = ({ value }: { value: unknown }) => {
   return undefined;
 };
 
+/** Link opcional: "" vira null (limpa o campo na edição). */
+const link = ({ value }: { value: unknown }) => {
+  if (typeof value !== 'string') return value;
+  const v = value.trim();
+  return v === '' ? null : v;
+};
+
+const URL_HTTPS = { protocols: ['https'], require_protocol: true, require_tld: true };
+
+/** Campos de link comuns a criar e editar. */
+class LinksAnuncio {
+  @ApiPropertyOptional({ description: 'Página do deck lacrado na LigaMagic (https://www.ligamagic.com.br/...).', nullable: true })
+  @IsOptional()
+  @Transform(link)
+  @ValidateIf((_, v) => v !== null)
+  @IsUrl({ ...URL_HTTPS, host_whitelist: HOSTS_LIGAMAGIC }, { message: 'O link do deck lacrado precisa ser uma página da LigaMagic (https://www.ligamagic.com.br/...).' })
+  @MaxLength(MAX_LINK)
+  linkLigaMagic?: string | null;
+
+  @ApiPropertyOptional({ description: 'Lista de cartas com preço (link https).', nullable: true })
+  @IsOptional()
+  @Transform(link)
+  @ValidateIf((_, v) => v !== null)
+  @IsUrl(URL_HTTPS, { message: 'O link da lista de cartas precisa começar com https://.' })
+  @MaxLength(MAX_LINK)
+  linkListaCartas?: string | null;
+}
+
 const bool = ({ value }: { value: unknown }) =>
   value === true || value === 'true' || value === '1' ? true : value === false || value === 'false' || value === '0' ? false : value;
 
-export class CreateAnuncioDto {
+export class CreateAnuncioDto extends LinksAnuncio {
   @ApiProperty()
   @IsString()
   @MaxLength(64)
@@ -90,7 +121,7 @@ export class CreateAnuncioDto {
   contatoWhatsapp?: boolean;
 }
 
-export class UpdateAnuncioDto {
+export class UpdateAnuncioDto extends LinksAnuncio {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -256,4 +287,47 @@ export class ListarAdminQuery {
   @IsString()
   @MaxLength(64)
   userId?: string;
+}
+
+export class DenunciarAnuncioDto {
+  @ApiProperty({ enum: DenunciaMotivo })
+  @IsEnum(DenunciaMotivo)
+  motivo!: DenunciaMotivo;
+
+  @ApiPropertyOptional({ maxLength: 500 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  @Transform(trim)
+  comentario?: string;
+}
+
+export class ListarDenunciasQuery {
+  @ApiPropertyOptional({ enum: DenunciaStatus })
+  @IsOptional()
+  @IsEnum(DenunciaStatus)
+  status?: DenunciaStatus;
+
+  @ApiPropertyOptional({ enum: DenunciaMotivo })
+  @IsOptional()
+  @IsEnum(DenunciaMotivo)
+  motivo?: DenunciaMotivo;
+}
+
+export class AnalisarDenunciaDto {
+  @ApiProperty({ enum: [DenunciaStatus.PROCEDENTE, DenunciaStatus.IMPROCEDENTE] })
+  @IsIn([DenunciaStatus.PROCEDENTE, DenunciaStatus.IMPROCEDENTE])
+  decisao!: 'PROCEDENTE' | 'IMPROCEDENTE';
+
+  @ApiProperty({ description: 'Anotação da análise (fica no rastro; vira o motivo se o anúncio for removido).' })
+  @IsString()
+  @MinLength(5)
+  @MaxLength(500)
+  @Transform(trim)
+  resolucao!: string;
+
+  @ApiPropertyOptional({ description: 'Só com PROCEDENTE: tira o anúncio do ar.' })
+  @IsOptional()
+  @IsBoolean()
+  removerAnuncio?: boolean;
 }

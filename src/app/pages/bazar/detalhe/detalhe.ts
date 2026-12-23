@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -8,11 +9,15 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SessionService } from '../../../core/auth/session.service';
 import {
   AnuncioDetalhe,
+  DenunciaMotivo,
+  MOTIVOS_DENUNCIA,
+  ROTULO_MOTIVO,
   ROTULO_CONDICAO,
   ROTULO_DETALHE,
   ROTULO_STATUS,
   formatarMesAno,
   formatarPreco,
+  hostDoLink,
 } from '../../../core/bazar/bazar.models';
 import { BazarService } from '../../../core/bazar/bazar.service';
 import { bannerSrc } from '../../../core/config/api.config';
@@ -22,17 +27,20 @@ import { EstadoErroComponent } from '../../../shared/estado-erro/estado-erro';
 import { ManaPipsComponent } from '../../../shared/mana-pips/mana-pips';
 import { AnuncioCardComponent } from '../anuncio-card/anuncio-card';
 import { FotoGaleria, GaleriaComponent } from '../galeria/galeria';
+import { TagsUsuarioComponent } from '../tags-usuario/tags-usuario';
 
 @Component({
   selector: 'app-bazar-detalhe',
   imports: [
     DatePipe,
+    FormsModule,
     RouterLink,
     MatIconModule,
     ManaPipsComponent,
     GaleriaComponent,
     AnuncioCardComponent,
     EstadoErroComponent,
+    TagsUsuarioComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detalhe.html',
@@ -51,6 +59,39 @@ export class BazarDetalheComponent {
   protected readonly ocupado = signal(false);
   protected readonly logado = computed(() => this.session.isAuthenticated());
   private id = '';
+
+  // denúncia
+  protected readonly motivos = MOTIVOS_DENUNCIA;
+  protected readonly denunciaAberta = signal(false);
+  protected readonly motivoDenuncia = signal<DenunciaMotivo | null>(null);
+  protected readonly comentarioDenuncia = signal('');
+  protected readonly enviandoDenuncia = signal(false);
+
+  /** Logado, não é o dono e o anúncio está visível ao público. */
+  protected readonly podeDenunciar = computed(() => {
+    const a = this.anuncio();
+    return !!a && this.logado() && !a.souDono && (a.status === 'ATIVO' || a.status === 'VENDIDO');
+  });
+
+  protected readonly hostLista = computed(() => hostDoLink(this.anuncio()?.linkListaCartas ?? ''));
+
+  /** "23 de dezembro de 2026" + "hoje", "ontem", "há 5 dias"... */
+  protected readonly publicado = computed(() => {
+    const iso = this.anuncio()?.createdAt;
+    if (!iso) return { data: '', relativo: '' };
+    const d = new Date(iso);
+    const data = d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const inicio = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const dias = Math.round((inicio(new Date()) - inicio(d)) / 86_400_000);
+    let relativo: string;
+    if (dias <= 0) relativo = 'hoje';
+    else if (dias === 1) relativo = 'ontem';
+    else if (dias < 30) relativo = `há ${dias} dias`;
+    else if (dias < 60) relativo = 'há 1 mês';
+    else if (dias < 365) relativo = `há ${Math.floor(dias / 30)} meses`;
+    else relativo = Math.floor(dias / 365) === 1 ? 'há 1 ano' : `há ${Math.floor(dias / 365)} anos`;
+    return { data, relativo };
+  });
 
   protected readonly preco = computed(() => formatarPreco(this.anuncio()?.preco ?? 0));
   protected readonly condicao = computed(() => ROTULO_CONDICAO[this.anuncio()?.condicao ?? ''] ?? '');
@@ -184,6 +225,34 @@ export class BazarDetalheComponent {
         this.snack.open(mensagemErro(err, 'Não foi possível concluir.'), 'OK', { duration: 6000 });
       },
     });
+  }
+
+  protected alternarDenuncia(): void {
+    this.denunciaAberta.update((v) => !v);
+    this.motivoDenuncia.set(null);
+    this.comentarioDenuncia.set('');
+  }
+
+  protected enviarDenuncia(): void {
+    const motivo = this.motivoDenuncia();
+    if (!motivo || this.enviandoDenuncia()) return;
+    this.enviandoDenuncia.set(true);
+    this.bazar.denunciar(this.id, motivo, this.comentarioDenuncia()).subscribe({
+      next: (d) => {
+        this.enviandoDenuncia.set(false);
+        this.denunciaAberta.set(false);
+        this.anuncio.update((a) => (a ? { ...a, minhaDenuncia: d } : a));
+        this.snack.open('Denúncia enviada. A organização vai analisar.', 'OK', { duration: 5000 });
+      },
+      error: (err) => {
+        this.enviandoDenuncia.set(false);
+        this.snack.open(mensagemErro(err, 'Não foi possível enviar a denúncia.'), 'OK', { duration: 6000 });
+      },
+    });
+  }
+
+  protected rotuloMotivo(m: string): string {
+    return ROTULO_MOTIVO[m] ?? m;
   }
 
   protected mesAno(iso: string): string {

@@ -216,6 +216,63 @@
                 <span class="ajuda contador">{{ descricao().length }}/2000</span>
               </label>
 
+              <fieldset class="links">
+                <legend>Compare na LigaMagic</legend>
+                <p class="links__intro">
+                  Opcional. Os links aparecem no anúncio como botões e abrem em uma nova guia.
+                </p>
+
+                <label class="campo">
+                  <span>Preço do deck lacrado</span>
+                  <input
+                    type="url"
+                    name="linkLigaMagic"
+                    inputmode="url"
+                    maxlength="600"
+                    placeholder="https://www.ligamagic.com.br/?view=cards/card&card=..."
+                    [attr.aria-invalid]="linkLigaMagicInvalido()"
+                    aria-describedby="ajuda-liga"
+                    [ngModel]="linkLigaMagic()"
+                    (ngModelChange)="linkLigaMagic.set($event)"
+                  />
+                  @if (linkLigaMagicInvalido()) {
+                    <span class="erro-campo" id="ajuda-liga">Use o link de uma página da LigaMagic (ligamagic.com.br).</span>
+                  } @else {
+                    <span class="ajuda" id="ajuda-liga">
+                      Abra a página do precon na LigaMagic e cole o endereço aqui.
+                      @if (precon(); as p) {
+                        <a [href]="buscaLiga(p.nome)" target="_blank" rel="noopener noreferrer">
+                          Procurar {{ p.nome }} na LigaMagic
+                          <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                        </a>
+                      }
+                    </span>
+                  }
+                </label>
+
+                <label class="campo">
+                  <span>Preço da lista das cartas</span>
+                  <input
+                    type="url"
+                    name="linkListaCartas"
+                    inputmode="url"
+                    maxlength="600"
+                    placeholder="https://..."
+                    [attr.aria-invalid]="linkListaInvalido()"
+                    aria-describedby="ajuda-lista"
+                    [ngModel]="linkListaCartas()"
+                    (ngModelChange)="linkListaCartas.set($event)"
+                  />
+                  @if (linkListaInvalido()) {
+                    <span class="erro-campo" id="ajuda-lista">Esse endereço não parece um link válido.</span>
+                  } @else {
+                    <span class="ajuda" id="ajuda-lista">
+                      Link da lista do deck com o preço de cada carta (LigaMagic, Moxfield ou outro site).
+                    </span>
+                  }
+                </label>
+              </fieldset>
+
               <div class="linha">
                 <label class="campo">
                   <span>Cidade</span>

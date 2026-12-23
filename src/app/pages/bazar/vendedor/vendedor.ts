@@ -9,12 +9,13 @@ import { bannerSrc } from '../../../core/config/api.config';
 import { mensagemErro } from '../../../core/util/data-hora';
 import { EstadoErroComponent } from '../../../shared/estado-erro/estado-erro';
 import { AnuncioCardComponent } from '../anuncio-card/anuncio-card';
+import { TagsUsuarioComponent } from '../tags-usuario/tags-usuario';
 
 type Aba = 'venda' | 'vendidos';
 
 @Component({
   selector: 'app-bazar-vendedor',
-  imports: [RouterLink, MatIconModule, AnuncioCardComponent, EstadoErroComponent],
+  imports: [RouterLink, MatIconModule, AnuncioCardComponent, EstadoErroComponent, TagsUsuarioComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './vendedor.html',
   styleUrl: './vendedor.scss',

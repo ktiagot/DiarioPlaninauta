@@ -135,6 +135,8 @@ model User {
   comprasBazar    AnuncioBazar[]     @relation("AnuncioComprador")
   interessesBazar AnuncioInteresse[]
   eventosBazar    AnuncioEvento[]
+  denunciasBazar      AnuncioDenuncia[] @relation("DenunciaAutor")
+  denunciasAnalisadas AnuncioDenuncia[] @relation("DenunciaAnalista")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -704,6 +706,21 @@ enum AnuncioEventoTipo {
   COMPRA_CONFIRMADA
   COMPRA_RECUSADA
   REMOVIDO_ADMIN
+  DENUNCIADO
+  DENUNCIA_ANALISADA
+}
+
+enum DenunciaMotivo {
+  JA_VENDIDO
+  INFORMACAO_ERRADA
+  GOLPE
+  OFENSIVO
+}
+
+enum DenunciaStatus {
+  ABERTA
+  PROCEDENTE
+  IMPROCEDENTE
 }
 
 model AnuncioBazar {
@@ -718,6 +735,10 @@ model AnuncioBazar {
   cidade                String?
   estado                String?
   contatoWhatsapp       Boolean         @default(true)
+  /// Página do deck lacrado na LigaMagic (só ligamagic.com.br).
+  linkLigaMagic         String?
+  /// Lista de cartas com preço (qualquer site https, informado pelo vendedor).
+  linkListaCartas       String?
   status                AnuncioStatus   @default(ATIVO)
   compradorId           String?
   vendidoEm             DateTime?
@@ -732,6 +753,7 @@ model AnuncioBazar {
   fotos      AnuncioFoto[]
   interesses AnuncioInteresse[]
   eventos    AnuncioEvento[]
+  denuncias  AnuncioDenuncia[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -788,4 +810,30 @@ model AnuncioEvento {
   @@index([anuncioId, createdAt])
   @@index([atorId])
   @@map("anuncio_eventos")
+}
+
+/// Denúncia de um usuário logado sobre um anúncio. Uma por usuário e anúncio;
+/// a análise do admin fica registrada (quem, quando, decisão e anotação).
+model AnuncioDenuncia {
+  id             String         @id @default(uuid())
+  anuncioId      String
+  denuncianteId  String
+  motivo         DenunciaMotivo
+  comentario     String?
+  status         DenunciaStatus @default(ABERTA)
+  analisadaPorId String?
+  analisadaEm    DateTime?
+  resolucao      String?
+
+  anuncio      AnuncioBazar @relation(fields: [anuncioId], references: [id], onDelete: Restrict)
+  denunciante  User         @relation("DenunciaAutor", fields: [denuncianteId], references: [id], onDelete: Restrict)
+  analisadaPor User?        @relation("DenunciaAnalista", fields: [analisadaPorId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([anuncioId, denuncianteId])
+  @@index([status, createdAt])
+  @@index([denuncianteId])
+  @@map("anuncio_denuncias")
 }

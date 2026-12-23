@@ -76,6 +76,10 @@
   }
 }
 
+.perfil__tags {
+  margin-bottom: var(--space-3);
+}
+
 .numeros {
   display: flex;
   grid-column: 1 / -1;

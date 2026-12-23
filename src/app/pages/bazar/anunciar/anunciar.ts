@@ -14,6 +14,10 @@ import {
   CONDICOES,
   DETALHES_BAZAR,
   ROTULO_DETALHE,
+  buscaLigaMagic,
+  ehLinkLigaMagic,
+  ehLinkValido,
+  normalizarLink,
 } from '../../../core/bazar/bazar.models';
 import { BazarService } from '../../../core/bazar/bazar.service';
 import { prepararFoto } from '../../../core/bazar/imagem';
@@ -100,6 +104,15 @@ export class BazarAnunciarComponent implements OnDestroy {
   protected readonly estado = signal('');
   protected readonly contatoWhatsapp = signal(true);
   protected readonly semTelefone = signal(false);
+  protected readonly linkLigaMagic = signal('');
+  protected readonly linkListaCartas = signal('');
+
+  protected readonly linkLigaMagicInvalido = computed(
+    () => !!this.linkLigaMagic().trim() && !ehLinkLigaMagic(this.linkLigaMagic()),
+  );
+  protected readonly linkListaInvalido = computed(
+    () => !!this.linkListaCartas().trim() && !ehLinkValido(this.linkListaCartas()),
+  );
 
   private urlsLocais: string[] = [];
 
@@ -122,7 +135,12 @@ export class BazarAnunciarComponent implements OnDestroy {
       case 2:
         return !this.processandoFotos();
       default:
-        return (this.preco() ?? 0) >= 1 && this.descricao().length <= 2000;
+        return (
+          (this.preco() ?? 0) >= 1 &&
+          this.descricao().length <= 2000 &&
+          !this.linkLigaMagicInvalido() &&
+          !this.linkListaInvalido()
+        );
     }
   });
 
@@ -224,7 +242,13 @@ export class BazarAnunciarComponent implements OnDestroy {
     this.cidade.set(a.cidade ?? '');
     this.estado.set(a.estado ?? '');
     this.contatoWhatsapp.set(a.contatoWhatsapp);
+    this.linkLigaMagic.set(a.linkLigaMagic ?? '');
+    this.linkListaCartas.set(a.linkListaCartas ?? '');
     this.passo.set(1);
+  }
+
+  protected buscaLiga(nome: string): string {
+    return buscaLigaMagic(nome);
   }
 
   protected arte(nome: string): string {
@@ -358,6 +382,9 @@ export class BazarAnunciarComponent implements OnDestroy {
       cidade: this.cidade().trim() || undefined,
       estado: this.estado().trim() || undefined,
       contatoWhatsapp: this.contatoWhatsapp(),
+      // null limpa o link na edição
+      linkLigaMagic: normalizarLink(this.linkLigaMagic()) || null,
+      linkListaCartas: normalizarLink(this.linkListaCartas()) || null,
     };
     try {
       const editando = this.editandoId();

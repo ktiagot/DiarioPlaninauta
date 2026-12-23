@@ -51,6 +51,13 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
           Bazar
         </a>
         <a
+          routerLink="/admin/denuncias"
+          routerLinkActive="admin-layout__nav-link--active"
+          class="admin-layout__nav-link"
+        >
+          Denúncias
+        </a>
+        <a
           routerLink="/admin/mesao-live"
           routerLinkActive="admin-layout__nav-link--active"
           class="admin-layout__nav-link"

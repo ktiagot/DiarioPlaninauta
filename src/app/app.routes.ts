@@ -222,6 +222,12 @@ export const routes: Routes = [
             data: { title: 'Admin — Bazar' },
           },
           {
+            path: 'denuncias',
+            loadComponent: () =>
+              import('./pages/admin/denuncias/admin-denuncias').then((m) => m.AdminDenunciasComponent),
+            data: { title: 'Admin — Denúncias' },
+          },
+          {
             path: 'parceiros',
             loadComponent: () =>
               import('./pages/admin/parceiros/admin-parceiros').then(

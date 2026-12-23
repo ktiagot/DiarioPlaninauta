@@ -70,12 +70,86 @@ export interface AnuncioResumo {
   vendedor?: UsuarioBazar;
 }
 
+export type TipoTag = 'CAMPEAO' | 'PODIO' | 'PRECOMPEONATO' | 'MESAO' | 'APOIADOR' | 'MEMBRO_YOUTUBE';
+
+/** Selo do histórico do jogador (calculado no servidor a partir de dado real). */
+export interface TagUsuario {
+  tipo: TipoTag;
+  rotulo: string;
+  detalhe?: string;
+}
+
+export const ICONE_TAG: Record<TipoTag, string> = {
+  CAMPEAO: 'emoji_events',
+  PODIO: 'military_tech',
+  PRECOMPEONATO: 'stadium',
+  MESAO: 'groups',
+  APOIADOR: 'favorite',
+  MEMBRO_YOUTUBE: 'smart_display',
+};
+
+export type DenunciaMotivo = 'JA_VENDIDO' | 'INFORMACAO_ERRADA' | 'GOLPE' | 'OFENSIVO';
+export type DenunciaStatus = 'ABERTA' | 'PROCEDENTE' | 'IMPROCEDENTE';
+
+export const MOTIVOS_DENUNCIA: { valor: DenunciaMotivo; rotulo: string }[] = [
+  { valor: 'JA_VENDIDO', rotulo: 'Já foi vendido' },
+  { valor: 'INFORMACAO_ERRADA', rotulo: 'Informação errada' },
+  { valor: 'GOLPE', rotulo: 'Parece golpe' },
+  { valor: 'OFENSIVO', rotulo: 'Conteúdo ofensivo' },
+];
+
+export const ROTULO_MOTIVO: Record<string, string> = Object.fromEntries(
+  MOTIVOS_DENUNCIA.map((m) => [m.valor, m.rotulo]),
+);
+
+export const ROTULO_DENUNCIA_STATUS: Record<DenunciaStatus, string> = {
+  ABERTA: 'Aberta',
+  PROCEDENTE: 'Procedente',
+  IMPROCEDENTE: 'Improcedente',
+};
+
+/** Busca do precon na LigaMagic, para o vendedor achar e copiar o link certo. */
+export function buscaLigaMagic(nome: string): string {
+  return `https://www.ligamagic.com.br/?view=cards/search&card=${encodeURIComponent(nome)}`;
+}
+
+/** Aceita link sem protocolo ("www.site.com/x") e devolve com https://. */
+export function normalizarLink(v: string): string {
+  const t = v.trim();
+  if (!t) return '';
+  return /^https?:\/\//i.test(t) ? t.replace(/^http:/i, 'https:') : `https://${t}`;
+}
+
+function urlDe(v: string): URL | null {
+  try {
+    return new URL(normalizarLink(v));
+  } catch {
+    return null;
+  }
+}
+
+export function ehLinkLigaMagic(v: string): boolean {
+  const u = urlDe(v);
+  return !!u && u.protocol === 'https:' && /^(www\.)?ligamagic\.com\.br$/i.test(u.hostname);
+}
+
+export function ehLinkValido(v: string): boolean {
+  const u = urlDe(v);
+  return !!u && u.protocol === 'https:' && u.hostname.includes('.');
+}
+
+/** Host sem "www.", para mostrar no botão. */
+export function hostDoLink(v: string): string {
+  return urlDe(v)?.hostname.replace(/^www\./, '') ?? '';
+}
+
 export interface VendedorResumo extends UsuarioBazar {
   cidade: string | null;
   estado: string | null;
   membroDesde: string;
   vendasConfirmadas: number;
   anunciosAtivos: number;
+  tags: TagUsuario[];
 }
 
 export interface AnuncioDetalhe extends AnuncioResumo {
@@ -84,10 +158,13 @@ export interface AnuncioDetalhe extends AnuncioResumo {
   comandantes: { id: string; nome: string; colorIdentity: string; isPrincipal: boolean }[];
   comandantePrincipalId: string | null;
   contatoWhatsapp: boolean;
+  linkLigaMagic: string | null;
+  linkListaCartas: string | null;
   souDono: boolean;
   souComprador: boolean;
   jaTenhoInteresse: boolean;
   compraConfirmadaEm: string | null;
+  minhaDenuncia?: { motivo: DenunciaMotivo; createdAt: string } | null;
   totalInteressados?: number;
   comprador?: UsuarioBazar | null;
   vendedorPerfil?: VendedorResumo;
@@ -141,6 +218,8 @@ export interface AnuncioPayload {
   cidade?: string;
   estado?: string;
   contatoWhatsapp?: boolean;
+  linkLigaMagic?: string | null;
+  linkListaCartas?: string | null;
 }
 
 // ── admin ──
@@ -172,6 +251,74 @@ export interface RastroAnuncio {
   fotos: { id: string; url: string }[];
   interesses: { createdAt: string; user: UsuarioBazar & { email: string } }[];
   eventos: EventoAnuncio[];
+}
+
+export interface ContagemDenuncias {
+  total: number;
+  abertas: number;
+  procedentes: number;
+  improcedentes: number;
+}
+
+export interface DenunciaItem {
+  id: string;
+  motivo: DenunciaMotivo;
+  comentario: string | null;
+  status: DenunciaStatus;
+  createdAt: string;
+  analisadaEm: string | null;
+  resolucao: string | null;
+  analisadaPor: UsuarioBazar | null;
+  denunciante: UsuarioBazar & { email: string };
+  anuncio: AnuncioResumo & {
+    vendedor: UsuarioBazar & { email: string; cidade: string | null; estado: string | null };
+    totalDenuncias: number;
+  };
+}
+
+export interface ListaDenuncias {
+  contagem: Record<DenunciaStatus, number>;
+  itens: DenunciaItem[];
+}
+
+export interface PessoaDenuncia extends UsuarioBazar {
+  nome: string;
+  sobrenome: string;
+  email: string;
+  telefone: string;
+  cidade: string | null;
+  estado: string | null;
+  createdAt: string;
+  tags: TagUsuario[];
+}
+
+export interface OutraDenuncia {
+  id: string;
+  motivo: DenunciaMotivo;
+  status: DenunciaStatus;
+  comentario: string | null;
+  createdAt: string;
+  denunciante: UsuarioBazar;
+}
+
+export interface DenunciaDetalhe extends Omit<DenunciaItem, 'denunciante' | 'anuncio'> {
+  anuncio: AnuncioResumo & {
+    descricao: string;
+    fotos: { id: string; url: string }[];
+    linkLigaMagic: string | null;
+    linkListaCartas: string | null;
+    removidoMotivo: string | null;
+    atualizadoEm: string;
+    totalInteressados: number;
+    outrasDenuncias: OutraDenuncia[];
+  };
+  denunciante: PessoaDenuncia & { denuncias: ContagemDenuncias };
+  vendedor: PessoaDenuncia & {
+    vendasConfirmadas: number;
+    anunciosAtivos: number;
+    anunciosRemovidos: number;
+    denunciasRecebidas: ContagemDenuncias;
+  };
 }
 
 /** R$ 1.234,56 a partir de centavos. */

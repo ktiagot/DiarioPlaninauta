@@ -14,7 +14,7 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs';
 
 import {
@@ -43,6 +43,15 @@ const ROTULO_EVENTO: Record<string, string> = {
   COMPRA_CONFIRMADA: 'confirmou a compra',
   COMPRA_RECUSADA: 'recusou a compra',
   REMOVIDO_ADMIN: 'removeu o anúncio (admin)',
+  DENUNCIADO: 'denunciou o anúncio',
+  DENUNCIA_ANALISADA: 'analisou uma denúncia',
+};
+
+const ROTULO_MOTIVO_EVENTO: Record<string, string> = {
+  JA_VENDIDO: 'Já foi vendido',
+  INFORMACAO_ERRADA: 'Informação errada',
+  GOLPE: 'Parece golpe',
+  OFENSIVO: 'Conteúdo ofensivo',
 };
 
 const ROTULO_CAMPO: Record<string, string> = {
@@ -54,6 +63,8 @@ const ROTULO_CAMPO: Record<string, string> = {
   estado: 'Estado',
   contatoWhatsapp: 'WhatsApp',
   comandantePrincipalId: 'Comandante da capa',
+  linkLigaMagic: 'Link do deck lacrado',
+  linkListaCartas: 'Link da lista de cartas',
 };
 
 type FiltroStatus = AnuncioStatus | '';
@@ -105,10 +116,17 @@ export class AdminBazarComponent {
   });
 
   private readonly fecharBtn = viewChild<ElementRef<HTMLButtonElement>>('fecharBtn');
+  private readonly route = inject(ActivatedRoute);
+  private abrirAoCarregar: string | null = null;
 
   constructor() {
     // painel aberto: foco no botão de fechar (Esc também fecha)
     effect(() => this.fecharBtn()?.nativeElement.focus());
+    // Atalhos vindos da tela de denúncias: ?usuario=<id>&nick=<nick> e ?anuncio=<id>
+    const qp = this.route.snapshot.queryParamMap;
+    const usuario = qp.get('usuario');
+    if (usuario) this.filtroUsuario.set({ id: usuario, nick: qp.get('nick') ?? 'usuário' });
+    this.abrirAoCarregar = qp.get('anuncio');
     this.carregar();
     toObservable(this.q)
       .pipe(skip(1), debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
@@ -126,6 +144,9 @@ export class AdminBazarComponent {
           this.carregando.set(false);
           const sel = this.selecionado();
           if (sel) this.selecionado.set(lista.find((a) => a.id === sel.id) ?? sel);
+          const pendente = this.abrirAoCarregar && lista.find((a) => a.id === this.abrirAoCarregar);
+          this.abrirAoCarregar = null;
+          if (pendente) this.abrir(pendente);
         },
         error: (err) => {
           this.erro.set(mensagemErro(err, 'Não foi possível carregar os anúncios.'));
@@ -217,6 +238,13 @@ export class AdminBazarComponent {
         return [d['compradorId'] ? `Comprador: ${this.nickDe(String(d['compradorId']))}` : 'Vendido fora do portal'];
       case 'REMOVIDO_ADMIN':
         return [`Motivo: ${d['motivo']}`];
+      case 'DENUNCIADO':
+        return [`Motivo: ${ROTULO_MOTIVO_EVENTO[String(d['motivo'])] ?? d['motivo']}`];
+      case 'DENUNCIA_ANALISADA':
+        return [
+          `${d['decisao'] === 'PROCEDENTE' ? 'Procedente' : 'Improcedente'}: ${d['resolucao']}`,
+          ...(Number(d['encerradas']) > 1 ? [`${d['encerradas']} denúncias encerradas`] : []),
+        ];
       case 'EDITADO':
         return Object.entries(d).map(([campo, v]) => {
           const { de, para } = (v ?? {}) as { de: unknown; para: unknown };

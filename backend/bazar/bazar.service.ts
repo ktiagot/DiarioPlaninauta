@@ -12,6 +12,7 @@ import { AuthUser } from '../auth/strategies/jwt.strategy';
 import { NotificacoesService } from '../notificacoes/notificacoes.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ArquivoUpload, BazarFotosStorage } from './bazar-fotos.storage';
+import { TagUsuario, tagsDoUsuario } from './bazar-tags';
 import { LIMITE_VITRINE, MAX_ANUNCIOS_ABERTOS, MAX_FOTOS_POR_ANUNCIO } from './bazar.constants';
 import {
   AnuncioComIncludes,
@@ -39,6 +40,7 @@ export interface VendedorResumo extends UsuarioPublico {
   membroDesde: Date;
   vendasConfirmadas: number;
   anunciosAtivos: number;
+  tags: TagUsuario[];
 }
 
 export interface AnuncioDetalhe extends AnuncioResumo {
@@ -47,10 +49,14 @@ export interface AnuncioDetalhe extends AnuncioResumo {
   comandantes: { id: string; nome: string; colorIdentity: string; isPrincipal: boolean }[];
   comandantePrincipalId: string | null;
   contatoWhatsapp: boolean;
+  linkLigaMagic: string | null;
+  linkListaCartas: string | null;
   souDono: boolean;
   souComprador: boolean;
   jaTenhoInteresse: boolean;
   compraConfirmadaEm: Date | null;
+  /** Denúncia que o usuário logado já fez deste anúncio. */
+  minhaDenuncia?: { motivo: string; createdAt: Date } | null;
   totalInteressados?: number;
   comprador?: UsuarioPublico | null;
   vendedorPerfil?: VendedorResumo;
@@ -146,6 +152,8 @@ export class BazarService {
       })),
       comandantePrincipalId: a.comandantePrincipalId,
       contatoWhatsapp: a.contatoWhatsapp,
+      linkLigaMagic: a.linkLigaMagic,
+      linkListaCartas: a.linkListaCartas,
       souDono,
       souComprador,
       jaTenhoInteresse: false,
@@ -153,9 +161,13 @@ export class BazarService {
     };
     if (!user) return base;
 
-    const [interesse, vendedorPerfil, outros] = await Promise.all([
+    const [interesse, minhaDenuncia, vendedorPerfil, outros] = await Promise.all([
       this.prisma.anuncioInteresse.findUnique({
         where: { anuncioId_userId: { anuncioId: id, userId: user.id } },
+      }),
+      this.prisma.anuncioDenuncia.findUnique({
+        where: { anuncioId_denuncianteId: { anuncioId: id, denuncianteId: user.id } },
+        select: { motivo: true, createdAt: true },
       }),
       this.vendedorResumo(a.vendedorId),
       this.prisma.anuncioBazar.findMany({
@@ -169,6 +181,7 @@ export class BazarService {
     return {
       ...base,
       jaTenhoInteresse: !!interesse,
+      minhaDenuncia,
       totalInteressados: souDono || user.isAdmin ? a._count.interesses : undefined,
       comprador: souDono || souComprador || user.isAdmin ? a.comprador : undefined,
       vendedorPerfil,
@@ -253,6 +266,8 @@ export class BazarService {
           cidade: dto.cidade || perfil?.cidade || null,
           estado: dto.estado || perfil?.estado || null,
           contatoWhatsapp: dto.contatoWhatsapp ?? true,
+          linkLigaMagic: dto.linkLigaMagic ?? null,
+          linkListaCartas: dto.linkListaCartas ?? null,
         },
       });
       await this.evento(tx, a.id, user.id, AnuncioEventoTipo.CRIADO, { preco: dto.preco });
@@ -570,9 +585,10 @@ export class BazarService {
       select: { ...USUARIO_PUBLICO, cidade: true, estado: true, createdAt: true },
     });
     if (!u) throw new NotFoundException('Vendedor não encontrado.');
-    const [vendasConfirmadas, anunciosAtivos] = await Promise.all([
+    const [vendasConfirmadas, anunciosAtivos, tags] = await Promise.all([
       this.prisma.anuncioBazar.count({ where: { vendedorId: userId, compraConfirmadaEm: { not: null } } }),
       this.prisma.anuncioBazar.count({ where: { vendedorId: userId, status: AnuncioStatus.ATIVO } }),
+      tagsDoUsuario(this.prisma, userId),
     ]);
     return {
       id: u.id,
@@ -583,6 +599,7 @@ export class BazarService {
       membroDesde: u.createdAt,
       vendasConfirmadas,
       anunciosAtivos,
+      tags,
     };
   }
 

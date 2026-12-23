@@ -9,7 +9,11 @@ import {
   AnuncioPayload,
   AnuncioResumo,
   AnuncioStatus,
+  DenunciaDetalhe,
+  DenunciaMotivo,
+  DenunciaStatus,
   FiltrosBazar,
+  ListaDenuncias,
   MeusAnuncios,
   PaginaVendedor,
   RastroAnuncio,
@@ -87,7 +91,36 @@ export class BazarService {
     return this.http.post<AnuncioDetalhe>(`${this.base}/anuncios/${id}/compra`, { confirmar });
   }
 
+  denunciar(id: string, motivo: DenunciaMotivo, comentario?: string): Observable<{ motivo: DenunciaMotivo; createdAt: string }> {
+    const texto = comentario?.trim();
+    return this.http.post<{ motivo: DenunciaMotivo; createdAt: string }>(`${this.base}/anuncios/${id}/denuncia`, {
+      motivo,
+      ...(texto ? { comentario: texto } : {}),
+    });
+  }
+
   // ── admin ──
+  denunciasAdmin(f: { status?: DenunciaStatus | ''; motivo?: DenunciaMotivo | '' } = {}): Observable<ListaDenuncias> {
+    let params = new HttpParams();
+    if (f.status) params = params.set('status', f.status);
+    if (f.motivo) params = params.set('motivo', f.motivo);
+    return this.http.get<ListaDenuncias>(`${this.base}/admin/denuncias`, { params });
+  }
+
+  denunciaAdmin(id: string): Observable<DenunciaDetalhe> {
+    return this.http.get<DenunciaDetalhe>(`${this.base}/admin/denuncias/${id}`);
+  }
+
+  analisarDenuncia(
+    id: string,
+    body: { decisao: 'PROCEDENTE' | 'IMPROCEDENTE'; resolucao: string; removerAnuncio?: boolean },
+  ): Observable<{ ok: boolean; encerradas: number; anuncioRemovido: boolean }> {
+    return this.http.post<{ ok: boolean; encerradas: number; anuncioRemovido: boolean }>(
+      `${this.base}/admin/denuncias/${id}/analisar`,
+      body,
+    );
+  }
+
   listarAdmin(f: { q?: string; status?: AnuncioStatus | ''; userId?: string } = {}): Observable<AnuncioAdmin[]> {
     let params = new HttpParams();
     if (f.q?.trim()) params = params.set('q', f.q.trim());

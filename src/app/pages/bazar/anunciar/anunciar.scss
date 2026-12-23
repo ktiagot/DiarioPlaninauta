@@ -520,6 +520,57 @@
   }
 }
 
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+
+  legend {
+    padding: 0 var(--space-2);
+    margin-left: calc(var(--space-2) * -1);
+    color: var(--text-1);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  &__intro {
+    margin: calc(var(--space-2) * -1) 0 0;
+    color: var(--text-3);
+    font-size: var(--fs-xs);
+  }
+
+  .ajuda a {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: var(--space-1);
+    color: var(--sys-color-primary);
+    font-weight: 600;
+    text-decoration: none;
+
+    mat-icon {
+      width: 14px;
+      height: 14px;
+      font-size: 14px;
+    }
+  }
+
+  input[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+}
+
+.erro-campo {
+  color: var(--color-danger);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
 .contador {
   align-self: flex-end;
   font-variant-numeric: tabular-nums;

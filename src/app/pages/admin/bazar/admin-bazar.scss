@@ -527,8 +527,13 @@
     background: var(--color-warning);
   }
 
-  &--REMOVIDO_ADMIN::before {
+  &--REMOVIDO_ADMIN::before,
+  &--DENUNCIADO::before {
     background: var(--color-danger);
+  }
+
+  &--DENUNCIA_ANALISADA::before {
+    background: var(--text-1);
   }
 
   time {

@@ -21,10 +21,12 @@ import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { AuthUser } from '../auth/strategies/jwt.strategy';
 import { ArquivoUpload } from './bazar-fotos.storage';
 import { MAX_FOTOS_POR_ANUNCIO } from './bazar.constants';
+import { BazarDenunciasService } from './bazar-denuncias.service';
 import { BazarService } from './bazar.service';
 import {
   AlterarStatusDto,
   CreateAnuncioDto,
+  DenunciarAnuncioDto,
   ListarAnunciosQuery,
   MarcarVendidoDto,
   OrdenarFotosDto,
@@ -38,7 +40,10 @@ type ReqOpcional = { user?: AuthUser };
 @ApiTags('Bazar')
 @Controller('bazar')
 export class BazarController {
-  constructor(private readonly bazar: BazarService) {}
+  constructor(
+    private readonly bazar: BazarService,
+    private readonly denuncias: BazarDenunciasService,
+  ) {}
 
   @Get('anuncios')
   @UseGuards(OptionalJwtAuthGuard)
@@ -139,5 +144,13 @@ export class BazarController {
   @ApiBearerAuth()
   compra(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ResponderCompraDto, @Request() req: Req) {
     return this.bazar.responderCompra(id, dto.confirmar, req.user);
+  }
+
+  @Post('anuncios/:id/denuncia')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Denuncia um anúncio (uma vez por usuário; avisa a organização).' })
+  denunciar(@Param('id', ParseUUIDPipe) id: string, @Body() dto: DenunciarAnuncioDto, @Request() req: Req) {
+    return this.denuncias.denunciar(id, dto, req.user);
   }
 }

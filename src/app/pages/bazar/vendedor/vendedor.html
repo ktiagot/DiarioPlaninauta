@@ -23,6 +23,7 @@
           }
           No portal desde {{ mesAno(p.membroDesde) }}.
         </p>
+        <app-tags-usuario class="perfil__tags" [tags]="p.tags" />
         <a class="link" [routerLink]="['/perfil', p.id]">Ver perfil de jogador</a>
       </div>
       <dl class="numeros">

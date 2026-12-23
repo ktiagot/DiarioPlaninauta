@@ -21,5 +21,10 @@ export const MAX_FOTOS_POR_ANUNCIO = 6;
 /** Teto de anúncios lidos por consulta da vitrine (filtros de cor/busca rodam em memória). */
 export const LIMITE_VITRINE = 500;
 
+/** Hosts aceitos no link "Preço do deck lacrado". */
+export const HOSTS_LIGAMAGIC = ['ligamagic.com.br', 'www.ligamagic.com.br'];
+
+export const MAX_LINK = 600;
+
 /** Ordem canônica das cores (WUBRG) para montar a identidade do deck. */
 export const ORDEM_CORES = ['W', 'U', 'B', 'R', 'G'];

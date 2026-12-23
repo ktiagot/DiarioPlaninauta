@@ -30,6 +30,12 @@
         <p class="painel__preco">{{ preco() }}</p>
         <h1 class="painel__nome">{{ a.precon.nome }}</h1>
         <p class="painel__set">{{ a.precon.setNome }}, {{ a.precon.ano }}</p>
+        <p class="painel__publicado">
+          <mat-icon aria-hidden="true">schedule</mat-icon>
+          <span>
+            Publicado em <time [attr.datetime]="a.createdAt">{{ publicado().data }}</time>&ngsp;<span class="painel__relativo">({{ publicado().relativo }})</span>
+          </span>
+        </p>
 
         <div class="painel__identidade">
           <app-mana-pips [cores]="a.cores" />
@@ -51,10 +57,6 @@
               <dd>{{ local() }}</dd>
             </div>
           }
-          <div>
-            <dt>Publicado</dt>
-            <dd>{{ a.createdAt | date: 'dd/MM/yyyy' }}</dd>
-          </div>
         </dl>
 
         @if (detalhes().length) {
@@ -70,6 +72,33 @@
             <h2>Sobre o deck</h2>
             <p>{{ a.descricao }}</p>
           </div>
+        }
+
+        @if (a.linkLigaMagic || a.linkListaCartas) {
+          <section class="compare" aria-labelledby="t-compare">
+            <h2 id="t-compare">Compare na LigaMagic</h2>
+            <div class="compare__botoes">
+              @if (a.linkLigaMagic; as link) {
+                <a class="compare__btn" [href]="link" target="_blank" rel="noopener noreferrer nofollow">
+                  <span class="compare__rotulo">Preço do deck lacrado</span>
+                  <mat-icon aria-hidden="true">north_east</mat-icon>
+                  <span class="sr-only">(abre a LigaMagic em uma nova guia)</span>
+                </a>
+              }
+              @if (a.linkListaCartas; as link) {
+                <a class="compare__btn" [href]="link" target="_blank" rel="noopener noreferrer nofollow">
+                  <span class="compare__rotulo">
+                    Preço das cartas
+                    @if (hostLista() !== 'ligamagic.com.br') {
+                      <small>{{ hostLista() }}</small>
+                    }
+                  </span>
+                  <mat-icon aria-hidden="true">north_east</mat-icon>
+                  <span class="sr-only">(abre {{ hostLista() }} em uma nova guia)</span>
+                </a>
+              }
+            </div>
+          </section>
         }
 
         <!-- Ações -->
@@ -152,6 +181,66 @@
             Compartilhar anúncio
           </button>
         </div>
+
+        <!-- Denúncia: só logado, nunca no próprio anúncio -->
+        @if (podeDenunciar()) {
+          <div class="denuncia">
+            @if (a.minhaDenuncia; as d) {
+              <p class="denuncia__feita" role="status">
+                <mat-icon aria-hidden="true">flag</mat-icon>
+                Você denunciou este anúncio ({{ rotuloMotivo(d.motivo) }}) em {{ d.createdAt | date: 'dd/MM/yyyy' }}.
+                A organização vai analisar.
+              </p>
+            } @else {
+              <button
+                type="button"
+                class="denuncia__abrir"
+                [attr.aria-expanded]="denunciaAberta()"
+                aria-controls="denuncia-form"
+                (click)="alternarDenuncia()"
+              >
+                Denunciar este anúncio
+              </button>
+              @if (denunciaAberta()) {
+                <form id="denuncia-form" class="denuncia__form" (ngSubmit)="enviarDenuncia()">
+                  <div class="denuncia__motivos" role="radiogroup" aria-label="Motivo da denúncia">
+                    @for (m of motivos; track m.valor) {
+                      <button
+                        type="button"
+                        class="denuncia__motivo"
+                        role="radio"
+                        [attr.aria-checked]="motivoDenuncia() === m.valor"
+                        (click)="motivoDenuncia.set(m.valor)"
+                      >
+                        {{ m.rotulo }}
+                      </button>
+                    }
+                  </div>
+                  @if (motivoDenuncia()) {
+                    <label class="denuncia__campo">
+                      <span>Quer contar mais? (opcional)</span>
+                      <textarea
+                        name="comentario"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="O que você viu de errado?"
+                        [ngModel]="comentarioDenuncia()"
+                        (ngModelChange)="comentarioDenuncia.set($event)"
+                      ></textarea>
+                    </label>
+                    <div class="denuncia__acoes">
+                      <button type="button" class="btn btn--ghost" (click)="alternarDenuncia()">Cancelar</button>
+                      <button type="submit" class="btn btn--perigo" [disabled]="enviandoDenuncia()">
+                        {{ enviandoDenuncia() ? 'Enviando...' : 'Enviar denúncia' }}
+                      </button>
+                    </div>
+                    <p class="denuncia__nota">Quem vende não fica sabendo quem denunciou.</p>
+                  }
+                </form>
+              }
+            }
+          </div>
+        }
       </div>
     </article>
 
@@ -176,6 +265,7 @@
               </span>
             </span>
           </a>
+          <app-tags-usuario class="vendedor__tags" [tags]="v.tags" />
           <dl class="vendedor__numeros">
             <div>
               <dt>Vendas confirmadas</dt>
