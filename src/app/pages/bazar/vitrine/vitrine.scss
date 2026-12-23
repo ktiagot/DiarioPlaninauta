@@ -215,6 +215,8 @@
     max-height: none;
     padding: 0;
     border: 0;
+    // Sem padding, o canto arredondado do painel do celular cortava "Filtros" e "Limpar".
+    border-radius: 0;
     background: none;
     transform: none;
     visibility: visible;
