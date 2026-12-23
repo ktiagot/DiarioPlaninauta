@@ -16,13 +16,17 @@ import {
 export class PreconsService {
   private readonly http = inject(HttpClient);
 
-  search(busca?: string): Observable<PreconListItem[]> {
-    const params = busca?.trim() ? { busca: busca.trim() } : undefined;
+  /** `incluirBanidos`: o Bazar aceita decks banidos do Precompeonato; a inscrição não. */
+  search(busca?: string, incluirBanidos = false): Observable<PreconListItem[]> {
+    const params: Record<string, string> = {};
+    if (busca?.trim()) params['busca'] = busca.trim();
+    if (incluirBanidos) params['incluirBanidos'] = 'true';
     return this.http.get<PreconListItem[]>(`${API_URL}/precons`, { params });
   }
 
-  listComandantes(preconId: string): Observable<PreconComandante[]> {
-    return this.http.get<PreconComandante[]>(`${API_URL}/precons/${preconId}/comandantes`);
+  listComandantes(preconId: string, incluirBanidos = false): Observable<PreconComandante[]> {
+    const params: Record<string, string> = incluirBanidos ? { incluirBanidos: 'true' } : {};
+    return this.http.get<PreconComandante[]>(`${API_URL}/precons/${preconId}/comandantes`, { params });
   }
 
   listAdmin(): Observable<PreconAdmin[]> {

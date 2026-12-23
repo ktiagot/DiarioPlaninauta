@@ -41,9 +41,17 @@ export class PreconsController {
   @Get()
   @ApiOperation({ summary: 'Buscar precons ativos', description: 'Endpoint público.' })
   @ApiQuery({ name: 'busca', required: false })
+  @ApiQuery({
+    name: 'incluirBanidos',
+    required: false,
+    description: 'true inclui os banidos do Precompeonato (usado pelo Bazar).',
+  })
   @ApiOkResponse({ description: 'Lista de precons.', type: [PreconListItemDto] })
-  search(@Query('busca') busca?: string): Promise<PreconListItemDto[]> {
-    return this.preconsService.search(busca);
+  search(
+    @Query('busca') busca?: string,
+    @Query('incluirBanidos') incluirBanidos?: string,
+  ): Promise<PreconListItemDto[]> {
+    return this.preconsService.search(busca, incluirBanidos === 'true');
   }
 
   @Get('admin')
@@ -74,9 +82,13 @@ export class PreconsController {
   @Get(':id/comandantes')
   @ApiOperation({ summary: 'Comandantes de um precon' })
   @ApiOkResponse({ description: 'Lista de comandantes.', type: [PreconComandanteResponseDto] })
+  @ApiQuery({ name: 'incluirBanidos', required: false })
   @ApiNotFoundResponse({ description: 'Precon não encontrado ou banido.' })
-  listComandantes(@Param('id') id: string): Promise<PreconComandanteResponseDto[]> {
-    return this.preconsService.listComandantes(id);
+  listComandantes(
+    @Param('id') id: string,
+    @Query('incluirBanidos') incluirBanidos?: string,
+  ): Promise<PreconComandanteResponseDto[]> {
+    return this.preconsService.listComandantes(id, incluirBanidos === 'true');
   }
 
   @Post()

@@ -171,7 +171,7 @@ export class BazarAnunciarComponent implements OnDestroy {
         debounceTime(250),
         switchMap((q) => {
           this.buscando.set(true);
-          return this.precons.search(q).pipe(catchError(() => of<PreconListItem[]>([])));
+          return this.precons.search(q, true).pipe(catchError(() => of<PreconListItem[]>([])));
         }),
         takeUntilDestroyed(),
       )
@@ -260,7 +260,7 @@ export class BazarAnunciarComponent implements OnDestroy {
     this.precon.set(p);
     this.comandantes.set([]);
     this.comandanteId.set(null);
-    this.precons.listComandantes(p.id).subscribe({
+    this.precons.listComandantes(p.id, true).subscribe({
       next: (lista) => {
         this.comandantes.set(lista);
         this.comandanteId.set((lista.find((c) => c.isPrincipal) ?? lista[0])?.id ?? null);
