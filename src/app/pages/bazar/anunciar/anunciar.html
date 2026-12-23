@@ -337,12 +337,13 @@
                     inputmode="url"
                     maxlength="600"
                     placeholder="https://www.ligamagic.com.br/?view=cards/card&card=..."
-                    [attr.aria-invalid]="linkLigaMagicInvalido()"
+                    [attr.aria-invalid]="ligaTocado() && linkLigaMagicInvalido()"
+                    (blur)="ligaTocado.set(true)"
                     aria-describedby="ajuda-liga"
                     [ngModel]="linkLigaMagic()"
                     (ngModelChange)="linkLigaMagic.set($event)"
                   />
-                  @if (linkLigaMagicInvalido()) {
+                  @if (ligaTocado() && linkLigaMagicInvalido()) {
                     <span class="erro-campo" id="ajuda-liga">Use o link de uma página da LigaMagic (ligamagic.com.br).</span>
                   } @else {
                     <span class="ajuda" id="ajuda-liga">
@@ -368,13 +369,14 @@
                     inputmode="url"
                     maxlength="600"
                     placeholder="https://..."
-                    [attr.aria-invalid]="linkListaInvalido()"
+                    [attr.aria-invalid]="listaTocado() && linkListaInvalido()"
+                    (blur)="listaTocado.set(true)"
                     aria-describedby="ajuda-lista"
                     [attr.aria-required]="linkListaObrigatorio()"
                     [ngModel]="linkListaCartas()"
                     (ngModelChange)="linkListaCartas.set($event)"
                   />
-                  @if (linkListaInvalido() && linkListaCartas().trim()) {
+                  @if (listaTocado() && linkListaInvalido() && linkListaCartas().trim()) {
                     <span class="erro-campo" id="ajuda-lista">Esse endereço não parece um link válido.</span>
                   } @else {
                     <span class="ajuda" id="ajuda-lista">

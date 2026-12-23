@@ -123,6 +123,9 @@ export class BazarAnunciarComponent implements OnDestroy {
   protected readonly semTelefone = signal(false);
   protected readonly linkLigaMagic = signal('');
   protected readonly linkListaCartas = signal('');
+  // O erro do link só aparece depois que a pessoa sai do campo, não a cada letra digitada.
+  protected readonly ligaTocado = signal(false);
+  protected readonly listaTocado = signal(false);
 
   protected readonly linkLigaMagicInvalido = computed(
     () => !!this.linkLigaMagic().trim() && !ehLinkLigaMagic(this.linkLigaMagic()),
