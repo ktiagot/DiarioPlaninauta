@@ -1,3 +1,5 @@
+-- NOTA: os DROP abaixo usam IF EXISTS porque esta migration foi gerada contra um banco local
+-- com tabelas legadas (PascalCase) que nao existem na producao. Mesmo SQL aplicado na VPS em 23/12/2026.
 /*
   Warnings:
 
@@ -30,155 +32,155 @@ CREATE TYPE "AnuncioCondicao" AS ENUM ('LACRADO', 'NOVO', 'SEMINOVO', 'USADO');
 CREATE TYPE "AnuncioEventoTipo" AS ENUM ('CRIADO', 'EDITADO', 'FOTO_ADICIONADA', 'FOTO_REMOVIDA', 'PAUSADO', 'REATIVADO', 'INTERESSE', 'VENDIDO', 'COMPRA_CONFIRMADA', 'COMPRA_RECUSADA', 'REMOVIDO_ADMIN');
 
 -- DropForeignKey
-ALTER TABLE "Favorito" DROP CONSTRAINT "Favorito_deUserId_fkey";
+ALTER TABLE IF EXISTS "Favorito" DROP CONSTRAINT IF EXISTS "Favorito_deUserId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Favorito" DROP CONSTRAINT "Favorito_paraUserId_fkey";
+ALTER TABLE IF EXISTS "Favorito" DROP CONSTRAINT IF EXISTS "Favorito_paraUserId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoOponente" DROP CONSTRAINT "HistoricoOponente_campeonatoId_fkey";
+ALTER TABLE IF EXISTS "HistoricoOponente" DROP CONSTRAINT IF EXISTS "HistoricoOponente_campeonatoId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoOponente" DROP CONSTRAINT "HistoricoOponente_jogador1Id_fkey";
+ALTER TABLE IF EXISTS "HistoricoOponente" DROP CONSTRAINT IF EXISTS "HistoricoOponente_jogador1Id_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoOponente" DROP CONSTRAINT "HistoricoOponente_jogador2Id_fkey";
+ALTER TABLE IF EXISTS "HistoricoOponente" DROP CONSTRAINT IF EXISTS "HistoricoOponente_jogador2Id_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoPartida" DROP CONSTRAINT "HistoricoPartida_campeonatoId_fkey";
+ALTER TABLE IF EXISTS "HistoricoPartida" DROP CONSTRAINT IF EXISTS "HistoricoPartida_campeonatoId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoPartida" DROP CONSTRAINT "HistoricoPartida_jogadorId_fkey";
+ALTER TABLE IF EXISTS "HistoricoPartida" DROP CONSTRAINT IF EXISTS "HistoricoPartida_jogadorId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoPartida" DROP CONSTRAINT "HistoricoPartida_mesaId_fkey";
+ALTER TABLE IF EXISTS "HistoricoPartida" DROP CONSTRAINT IF EXISTS "HistoricoPartida_mesaId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoPartida" DROP CONSTRAINT "HistoricoPartida_oponente1Id_fkey";
+ALTER TABLE IF EXISTS "HistoricoPartida" DROP CONSTRAINT IF EXISTS "HistoricoPartida_oponente1Id_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoPartida" DROP CONSTRAINT "HistoricoPartida_oponente1PreconId_fkey";
+ALTER TABLE IF EXISTS "HistoricoPartida" DROP CONSTRAINT IF EXISTS "HistoricoPartida_oponente1PreconId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoPartida" DROP CONSTRAINT "HistoricoPartida_oponente2Id_fkey";
+ALTER TABLE IF EXISTS "HistoricoPartida" DROP CONSTRAINT IF EXISTS "HistoricoPartida_oponente2Id_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoPartida" DROP CONSTRAINT "HistoricoPartida_oponente2PreconId_fkey";
+ALTER TABLE IF EXISTS "HistoricoPartida" DROP CONSTRAINT IF EXISTS "HistoricoPartida_oponente2PreconId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoPartida" DROP CONSTRAINT "HistoricoPartida_oponente3Id_fkey";
+ALTER TABLE IF EXISTS "HistoricoPartida" DROP CONSTRAINT IF EXISTS "HistoricoPartida_oponente3Id_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoPartida" DROP CONSTRAINT "HistoricoPartida_oponente3PreconId_fkey";
+ALTER TABLE IF EXISTS "HistoricoPartida" DROP CONSTRAINT IF EXISTS "HistoricoPartida_oponente3PreconId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "HistoricoPartida" DROP CONSTRAINT "HistoricoPartida_preconId_fkey";
+ALTER TABLE IF EXISTS "HistoricoPartida" DROP CONSTRAINT IF EXISTS "HistoricoPartida_preconId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Inscricao" DROP CONSTRAINT "Inscricao_campeonatoId_fkey";
+ALTER TABLE IF EXISTS "Inscricao" DROP CONSTRAINT IF EXISTS "Inscricao_campeonatoId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Inscricao" DROP CONSTRAINT "Inscricao_preconId_fkey";
+ALTER TABLE IF EXISTS "Inscricao" DROP CONSTRAINT IF EXISTS "Inscricao_preconId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Inscricao" DROP CONSTRAINT "Inscricao_userId_fkey";
+ALTER TABLE IF EXISTS "Inscricao" DROP CONSTRAINT IF EXISTS "Inscricao_userId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "LojaResgate" DROP CONSTRAINT "LojaResgate_produtoId_fkey";
+ALTER TABLE IF EXISTS "LojaResgate" DROP CONSTRAINT IF EXISTS "LojaResgate_produtoId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "LojaResgate" DROP CONSTRAINT "LojaResgate_userId_fkey";
+ALTER TABLE IF EXISTS "LojaResgate" DROP CONSTRAINT IF EXISTS "LojaResgate_userId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Mesa" DROP CONSTRAINT "Mesa_rodadaId_fkey";
+ALTER TABLE IF EXISTS "Mesa" DROP CONSTRAINT IF EXISTS "Mesa_rodadaId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Mesa" DROP CONSTRAINT "Mesa_segundoId_fkey";
+ALTER TABLE IF EXISTS "Mesa" DROP CONSTRAINT IF EXISTS "Mesa_segundoId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Mesa" DROP CONSTRAINT "Mesa_vencedorId_fkey";
+ALTER TABLE IF EXISTS "Mesa" DROP CONSTRAINT IF EXISTS "Mesa_vencedorId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "MesaCasual" DROP CONSTRAINT "MesaCasual_criadorId_fkey";
+ALTER TABLE IF EXISTS "MesaCasual" DROP CONSTRAINT IF EXISTS "MesaCasual_criadorId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "MesaCasualJogador" DROP CONSTRAINT "MesaCasualJogador_mesaCasualId_fkey";
+ALTER TABLE IF EXISTS "MesaCasualJogador" DROP CONSTRAINT IF EXISTS "MesaCasualJogador_mesaCasualId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "MesaCasualJogador" DROP CONSTRAINT "MesaCasualJogador_preconId_fkey";
+ALTER TABLE IF EXISTS "MesaCasualJogador" DROP CONSTRAINT IF EXISTS "MesaCasualJogador_preconId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "MesaCasualJogador" DROP CONSTRAINT "MesaCasualJogador_userId_fkey";
+ALTER TABLE IF EXISTS "MesaCasualJogador" DROP CONSTRAINT IF EXISTS "MesaCasualJogador_userId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "MesaJogador" DROP CONSTRAINT "MesaJogador_inscricaoId_fkey";
+ALTER TABLE IF EXISTS "MesaJogador" DROP CONSTRAINT IF EXISTS "MesaJogador_inscricaoId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "MesaJogador" DROP CONSTRAINT "MesaJogador_mesaId_fkey";
+ALTER TABLE IF EXISTS "MesaJogador" DROP CONSTRAINT IF EXISTS "MesaJogador_mesaId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Ponto" DROP CONSTRAINT "Ponto_userId_fkey";
+ALTER TABLE IF EXISTS "Ponto" DROP CONSTRAINT IF EXISTS "Ponto_userId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "PreconComandante" DROP CONSTRAINT "PreconComandante_preconId_fkey";
+ALTER TABLE IF EXISTS "PreconComandante" DROP CONSTRAINT IF EXISTS "PreconComandante_preconId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Rodada" DROP CONSTRAINT "Rodada_campeonatoId_fkey";
+ALTER TABLE IF EXISTS "Rodada" DROP CONSTRAINT IF EXISTS "Rodada_campeonatoId_fkey";
 
 -- AlterTable
 ALTER TABLE "campeonatos" ALTER COLUMN "edicao" DROP DEFAULT,
 ALTER COLUMN "dataInicio" DROP DEFAULT;
 
 -- DropTable
-DROP TABLE "Campeonato";
+DROP TABLE IF EXISTS "Campeonato";
 
 -- DropTable
-DROP TABLE "CodigoVerificacao";
+DROP TABLE IF EXISTS "CodigoVerificacao";
 
 -- DropTable
-DROP TABLE "Favorito";
+DROP TABLE IF EXISTS "Favorito";
 
 -- DropTable
-DROP TABLE "HistoricoOponente";
+DROP TABLE IF EXISTS "HistoricoOponente";
 
 -- DropTable
-DROP TABLE "HistoricoPartida";
+DROP TABLE IF EXISTS "HistoricoPartida";
 
 -- DropTable
-DROP TABLE "Inscricao";
+DROP TABLE IF EXISTS "Inscricao";
 
 -- DropTable
-DROP TABLE "LojaProduto";
+DROP TABLE IF EXISTS "LojaProduto";
 
 -- DropTable
-DROP TABLE "LojaResgate";
+DROP TABLE IF EXISTS "LojaResgate";
 
 -- DropTable
-DROP TABLE "Mesa";
+DROP TABLE IF EXISTS "Mesa";
 
 -- DropTable
-DROP TABLE "MesaCasual";
+DROP TABLE IF EXISTS "MesaCasual";
 
 -- DropTable
-DROP TABLE "MesaCasualJogador";
+DROP TABLE IF EXISTS "MesaCasualJogador";
 
 -- DropTable
-DROP TABLE "MesaJogador";
+DROP TABLE IF EXISTS "MesaJogador";
 
 -- DropTable
-DROP TABLE "Ponto";
+DROP TABLE IF EXISTS "Ponto";
 
 -- DropTable
-DROP TABLE "Precon";
+DROP TABLE IF EXISTS "Precon";
 
 -- DropTable
-DROP TABLE "PreconComandante";
+DROP TABLE IF EXISTS "PreconComandante";
 
 -- DropTable
-DROP TABLE "Rodada";
+DROP TABLE IF EXISTS "Rodada";
 
 -- DropTable
-DROP TABLE "Sessao";
+DROP TABLE IF EXISTS "Sessao";
 
 -- CreateTable
 CREATE TABLE "anuncios_bazar" (
