@@ -1,0 +1,207 @@
+<div class="bazar">
+  <header class="bazar__topo">
+    <div class="bazar__titulo">
+      <h1>Bazar</h1>
+      <p>Precons da comunidade, de jogador para jogador. Sem taxa e sem intermediário.</p>
+    </div>
+    <div class="bazar__acoes">
+      @if (logado()) {
+        <a class="btn btn--ghost" routerLink="/bazar/meus">
+          <mat-icon aria-hidden="true">inventory_2</mat-icon>
+          Meus anúncios
+        </a>
+      }
+      <button type="button" class="btn btn--primario" (click)="anunciar()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Anunciar deck
+      </button>
+    </div>
+  </header>
+
+  <div class="bazar__barra">
+    <label class="busca">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <span class="sr-only">Buscar</span>
+      <input
+        type="search"
+        placeholder="Deck, comandante ou coleção"
+        [ngModel]="busca()"
+        (ngModelChange)="busca.set($event)"
+      />
+    </label>
+
+    <label class="ordenar">
+      <span class="sr-only">Ordenar por</span>
+      <select [ngModel]="ordem()" (ngModelChange)="ordem.set($event)">
+        <option value="recentes">Mais recentes</option>
+        <option value="menor">Menor preço</option>
+        <option value="maior">Maior preço</option>
+        <option value="nome">Nome do deck</option>
+      </select>
+      <mat-icon aria-hidden="true">expand_more</mat-icon>
+    </label>
+
+    <button
+      type="button"
+      class="btn btn--ghost bazar__filtros-btn"
+      [attr.aria-expanded]="painelAberto()"
+      aria-controls="painel-filtros"
+      (click)="painelAberto.set(!painelAberto())"
+    >
+      <mat-icon aria-hidden="true">tune</mat-icon>
+      Filtros
+      @if (filtrosAtivos()) {
+        <span class="contador">{{ filtrosAtivos() }}</span>
+      }
+    </button>
+  </div>
+
+  <div class="bazar__corpo">
+    @if (painelAberto()) {
+      <button type="button" class="veu" aria-label="Fechar filtros" (click)="painelAberto.set(false)"></button>
+    }
+    <aside id="painel-filtros" class="filtros" [class.filtros--aberto]="painelAberto()" aria-label="Filtros">
+      <div class="filtros__cabeca">
+        <h2>Filtros</h2>
+        <button type="button" class="link" (click)="limparFiltros()" [disabled]="!filtrosAtivos() && !busca()">
+          Limpar
+        </button>
+      </div>
+
+      <fieldset class="grupo">
+        <legend>Cores do deck</legend>
+        <div class="mana-toggles">
+          @for (c of coresOpcoes; track c.s) {
+            <button
+              type="button"
+              class="mana"
+              [class.mana--on]="cores().includes(c.s)"
+              [attr.data-cor]="c.s"
+              [attr.aria-pressed]="cores().includes(c.s)"
+              [attr.aria-label]="c.nome"
+              (click)="alternar(cores, c.s)"
+            >
+              <img [src]="manaUrl(c.s)" alt="" width="28" height="28" />
+            </button>
+          }
+        </div>
+        <p class="dica">Mostra decks que têm todas as cores marcadas.</p>
+      </fieldset>
+
+      <fieldset class="grupo">
+        <legend>Preço (R$)</legend>
+        <div class="faixa">
+          <label>
+            <span class="sr-only">Mínimo</span>
+            <input
+              type="number"
+              inputmode="numeric"
+              min="0"
+              placeholder="Mín."
+              [ngModel]="precoMin()"
+              (ngModelChange)="precoMin.set(numero($event))"
+            />
+          </label>
+          <span aria-hidden="true">até</span>
+          <label>
+            <span class="sr-only">Máximo</span>
+            <input
+              type="number"
+              inputmode="numeric"
+              min="0"
+              placeholder="Máx."
+              [ngModel]="precoMax()"
+              (ngModelChange)="precoMax.set(numero($event))"
+            />
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="grupo">
+        <legend>Condição</legend>
+        <div class="chips">
+          @for (c of condicoesOpcoes; track c.valor) {
+            <button
+              type="button"
+              class="chip-btn"
+              [attr.aria-pressed]="condicoes().includes(c.valor)"
+              (click)="alternar(condicoes, c.valor)"
+            >
+              {{ c.rotulo }}
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="grupo">
+        <legend>Detalhes</legend>
+        <div class="chips">
+          @for (d of detalhesOpcoes; track d.valor) {
+            <button
+              type="button"
+              class="chip-btn"
+              [attr.aria-pressed]="detalhes().includes(d.valor)"
+              (click)="alternar(detalhes, d.valor)"
+            >
+              {{ d.rotulo }}
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <label class="interruptor">
+        <input type="checkbox" [ngModel]="incluirVendidos()" (ngModelChange)="incluirVendidos.set($event)" />
+        <span class="interruptor__trilho" aria-hidden="true"></span>
+        Mostrar vendidos
+      </label>
+
+      <button type="button" class="btn btn--primario filtros__ver" (click)="painelAberto.set(false)">
+        Ver {{ anuncios().length }} {{ anuncios().length === 1 ? 'resultado' : 'resultados' }}
+      </button>
+    </aside>
+
+    <section class="lista" aria-live="polite" [attr.aria-busy]="carregando()">
+      @if (erro(); as msg) {
+        <app-estado-erro titulo="Bazar indisponível" [mensagem]="msg" (tentar)="tentarDeNovo()" />
+      } @else if (carregando() && !anuncios().length) {
+        <div class="grade" role="status">
+          <span class="sr-only">Carregando anúncios</span>
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="esqueleto" aria-hidden="true">
+              <div class="esqueleto__arte"></div>
+              <div class="esqueleto__linha esqueleto__linha--curta"></div>
+              <div class="esqueleto__linha"></div>
+              <div class="esqueleto__linha esqueleto__linha--media"></div>
+            </div>
+          }
+        </div>
+      } @else if (!anuncios().length) {
+        <div class="vazio">
+          @if (filtrosAtivos() || busca()) {
+            <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+            <h2>Nenhum deck com esses filtros</h2>
+            <p>Tente tirar uma cor ou ampliar a faixa de preço.</p>
+            <button type="button" class="btn btn--ghost" (click)="limparFiltros()">Limpar filtros</button>
+          } @else {
+            <mat-icon aria-hidden="true">storefront</mat-icon>
+            <h2>O Bazar ainda está vazio</h2>
+            <p>Tem um precon parado na estante? Ele pode ser o primeiro da vitrine.</p>
+            <button type="button" class="btn btn--primario" (click)="anunciar()">Anunciar deck</button>
+          }
+        </div>
+      } @else {
+        <p class="lista__total" [class.lista__total--carregando]="carregando()">
+          @for (n of [totalAtivos()]; track n) {
+            <strong class="numero">{{ n }}</strong>
+          }
+          {{ totalAtivos() === 1 ? 'precon à venda' : 'precons à venda' }}
+        </p>
+        <div class="grade stagger">
+          @for (a of anuncios(); track a.id) {
+            <app-anuncio-card [anuncio]="a" />
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

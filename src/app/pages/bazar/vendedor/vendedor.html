@@ -1,0 +1,75 @@
+<div class="vendedor">
+  <a class="voltar" routerLink="/bazar">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    Bazar
+  </a>
+
+  @if (erro(); as msg) {
+    <app-estado-erro titulo="Vendedor indisponível" [mensagem]="msg" (tentar)="carregar()" />
+  } @else if (carregando() && !pagina()) {
+    <div class="esqueleto" role="status" aria-label="Carregando vendedor"></div>
+  } @else if (pagina(); as p) {
+    <header class="perfil">
+      @if (foto(); as src) {
+        <img class="avatar perfil__foto" [src]="src" alt="" width="96" height="96" />
+      } @else {
+        <span class="avatar avatar--inicial perfil__foto" aria-hidden="true">{{ p.nick.charAt(0).toUpperCase() }}</span>
+      }
+      <div class="perfil__texto">
+        <h1>{{ p.nick }}</h1>
+        <p>
+          @if (p.cidade) {
+            {{ p.cidade }}{{ p.estado ? ' - ' + p.estado : '' }}.
+          }
+          No portal desde {{ mesAno(p.membroDesde) }}.
+        </p>
+        <a class="link" [routerLink]="['/perfil', p.id]">Ver perfil de jogador</a>
+      </div>
+      <dl class="numeros">
+        <div>
+          <dt>Vendas confirmadas</dt>
+          <dd>{{ p.vendasConfirmadas }}</dd>
+        </div>
+        <div>
+          <dt>À venda agora</dt>
+          <dd>{{ p.anunciosAtivos }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="abas" role="tablist" aria-label="Anúncios do vendedor">
+      <button
+        type="button"
+        role="tab"
+        class="aba"
+        [attr.aria-selected]="aba() === 'venda'"
+        (click)="aba.set('venda')"
+      >
+        À venda <span class="aba__n">{{ p.aVenda.length }}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="aba"
+        [attr.aria-selected]="aba() === 'vendidos'"
+        (click)="aba.set('vendidos')"
+      >
+        Vendidos <span class="aba__n">{{ p.vendidos.length }}</span>
+      </button>
+    </div>
+
+    @if (lista().length) {
+      @for (k of [aba()]; track k) {
+        <div class="grade stagger" role="tabpanel">
+          @for (a of lista(); track a.id) {
+            <app-anuncio-card [anuncio]="a" [semVendedor]="true" />
+          }
+        </div>
+      }
+    } @else {
+      <p class="vazio" role="tabpanel">
+        {{ aba() === 'venda' ? 'Nada à venda no momento.' : 'Nenhuma venda registrada ainda.' }}
+      </p>
+    }
+  }
+</div>

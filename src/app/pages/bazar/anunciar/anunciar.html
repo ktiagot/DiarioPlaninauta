@@ -1,0 +1,275 @@
+<div class="anunciar">
+  <a class="voltar" [routerLink]="editandoId() ? ['/bazar/anuncio', editandoId()] : ['/bazar']">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    {{ editandoId() ? 'Voltar ao anúncio' : 'Bazar' }}
+  </a>
+
+  <h1 class="anunciar__titulo">{{ editandoId() ? 'Editar anúncio' : 'Anunciar deck' }}</h1>
+
+  @if (erroCarga(); as msg) {
+    <app-estado-erro titulo="Não dá para editar" [mensagem]="msg" />
+  } @else if (carregando()) {
+    <div class="esqueleto" role="status" aria-label="Carregando anúncio"></div>
+  } @else {
+    <ol class="passos" aria-label="Etapas">
+      @for (p of passos; track p; let i = $index) {
+        <li>
+          <button
+            type="button"
+            class="passo"
+            [attr.aria-label]="'Etapa ' + (i + 1) + ': ' + p"
+            [class.passo--feito]="i < passo()"
+            [attr.aria-current]="i === passo() ? 'step' : null"
+            [disabled]="(i === 0 && !!editandoId()) || (i > passo() && !passoValido())"
+            (click)="irPara(i)"
+          >
+            <span class="passo__n" aria-hidden="true">
+              @if (i < passo()) {
+                <mat-icon>check</mat-icon>
+              } @else {
+                {{ i + 1 }}
+              }
+            </span>
+            <span class="passo__rotulo">{{ p }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+
+    <div class="layout">
+      <form class="etapa" (ngSubmit)="proximo()" novalidate>
+        @switch (passo()) {
+          @case (0) {
+            <section class="bloco" aria-labelledby="t-deck">
+              <h2 id="t-deck">Qual precon você vai vender?</h2>
+              @if (precon(); as p) {
+                <div class="escolhido">
+                  @if (comandantePrincipal(); as c) {
+                    <img class="escolhido__arte" [src]="arte(c.comandante)" alt="" (error)="$any($event.target).style.visibility = 'hidden'" />
+                  }
+                  <div class="escolhido__info">
+                    <strong>{{ p.nome }}</strong>
+                    <span>{{ p.setNome }}, {{ p.ano }}</span>
+                    @if (comandantes().length) {
+                      <app-mana-pips [cores]="cores()" />
+                    }
+                  </div>
+                  <button type="button" class="link" (click)="trocarPrecon()">Trocar</button>
+                </div>
+
+                @if (comandantes().length > 1) {
+                  <fieldset class="grupo">
+                    <legend>Comandante que aparece na capa</legend>
+                    <div class="opcoes-comandante">
+                      @for (c of comandantes(); track c.id) {
+                        <label class="op-comandante" [class.op-comandante--on]="comandanteId() === c.id">
+                          <input type="radio" name="comandante" [value]="c.id" [checked]="comandanteId() === c.id" (change)="comandanteId.set(c.id)" />
+                          <img [src]="arte(c.comandante)" alt="" loading="lazy" (error)="$any($event.target).style.visibility = 'hidden'" />
+                          <span>{{ c.comandante }}</span>
+                        </label>
+                      }
+                    </div>
+                  </fieldset>
+                }
+              } @else {
+                <label class="campo">
+                  <span>Buscar no catálogo</span>
+                  <input
+                    type="search"
+                    name="busca"
+                    placeholder="Nome do deck ou coleção"
+                    autocomplete="off"
+                    [ngModel]="busca()"
+                    (ngModelChange)="busca.set($event)"
+                  />
+                </label>
+                <ul class="resultados" [attr.aria-busy]="buscando()">
+                  @for (r of resultados(); track r.id) {
+                    <li>
+                      <button type="button" class="resultado" (click)="escolherPrecon(r)">
+                        <strong>{{ r.nome }}</strong>
+                        <span>{{ r.setNome }}, {{ r.ano }}</span>
+                        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                      </button>
+                    </li>
+                  } @empty {
+                    @if (!buscando()) {
+                      <li class="resultados__vazio">Nenhum precon encontrado com esse nome.</li>
+                    }
+                  }
+                </ul>
+              }
+            </section>
+          }
+
+          @case (1) {
+            <section class="bloco" aria-labelledby="t-estado">
+              <h2 id="t-estado">Em que estado ele está?</h2>
+              <div class="condicoes" role="radiogroup" aria-label="Condição">
+                @for (c of condicoes; track c.valor) {
+                  <label class="condicao" [class.condicao--on]="condicao() === c.valor">
+                    <input type="radio" name="condicao" [value]="c.valor" [checked]="condicao() === c.valor" (change)="condicao.set(c.valor)" />
+                    <strong>{{ c.rotulo }}</strong>
+                    <span>{{ c.dica }}</span>
+                  </label>
+                }
+              </div>
+
+              <fieldset class="grupo">
+                <legend>Detalhes (marque o que vale)</legend>
+                <div class="chips">
+                  @for (d of detalhesOpcoes; track d.valor) {
+                    <button type="button" class="chip-btn" [attr.aria-pressed]="detalhes().includes(d.valor)" (click)="alternarDetalhe(d.valor)">
+                      {{ d.rotulo }}
+                    </button>
+                  }
+                </div>
+              </fieldset>
+            </section>
+          }
+
+          @case (2) {
+            <section class="bloco" aria-labelledby="t-fotos">
+              <h2 id="t-fotos">Fotos do seu deck</h2>
+              <p class="bloco__ajuda">
+                Até {{ maxFotos }} fotos. Mostre as cartas, a caixa e o estado real. A primeira vira a capa da galeria.
+                @if (!fotos().length) {
+                  Sem fotos, o anúncio usa a arte do comandante.
+                }
+              </p>
+
+              <ul class="fotos" aria-label="Fotos adicionadas">
+                @for (f of fotos(); track f.chave; let i = $index) {
+                  <li
+                    class="foto"
+                    [class.foto--arrastando]="arrastando() === i"
+                    draggable="true"
+                    (dragstart)="arrastando.set(i)"
+                    (dragend)="arrastando.set(null)"
+                    (dragover)="$event.preventDefault()"
+                    (drop)="soltar($event, i)"
+                  >
+                    <img [src]="f.url" [alt]="'Foto ' + (i + 1)" />
+                    @if (i === 0) {
+                      <span class="foto__capa">Capa</span>
+                    }
+                    <div class="foto__acoes">
+                      <button type="button" [attr.aria-label]="'Mover foto ' + (i + 1) + ' para a esquerda'" [disabled]="i === 0" (click)="mover(i, i - 1)">
+                        <mat-icon>chevron_left</mat-icon>
+                      </button>
+                      <button type="button" [attr.aria-label]="'Remover foto ' + (i + 1)" (click)="removerFoto(i)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                      <button type="button" [attr.aria-label]="'Mover foto ' + (i + 1) + ' para a direita'" [disabled]="i === fotos().length - 1" (click)="mover(i, i + 1)">
+                        <mat-icon>chevron_right</mat-icon>
+                      </button>
+                    </div>
+                  </li>
+                }
+                @if (fotos().length < maxFotos) {
+                  <li>
+                    <label class="adicionar" [class.adicionar--ocupado]="processandoFotos()">
+                      <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="adicionarFotos($event)" [disabled]="processandoFotos()" />
+                      <mat-icon aria-hidden="true">{{ processandoFotos() ? 'hourglass_top' : 'add_a_photo' }}</mat-icon>
+                      <span>{{ processandoFotos() ? 'Preparando...' : 'Adicionar fotos' }}</span>
+                    </label>
+                  </li>
+                }
+              </ul>
+              <p class="bloco__ajuda bloco__ajuda--miuda">
+                As fotos são reduzidas no seu aparelho e perdem os dados de localização antes de subir.
+              </p>
+            </section>
+          }
+
+          @case (3) {
+            <section class="bloco" aria-labelledby="t-preco">
+              <h2 id="t-preco">Preço e contato</h2>
+
+              <label class="campo campo--preco">
+                <span>Preço</span>
+                <div class="moeda">
+                  <span aria-hidden="true">R$</span>
+                  <input
+                    type="number"
+                    name="preco"
+                    inputmode="decimal"
+                    min="1"
+                    step="0.01"
+                    placeholder="0,00"
+                    required
+                    [ngModel]="preco()"
+                    (ngModelChange)="preco.set($event === '' || $event === null ? null : +$event)"
+                  />
+                </div>
+              </label>
+
+              <label class="campo">
+                <span>Descrição</span>
+                <textarea
+                  name="descricao"
+                  maxlength="2000"
+                  placeholder="Conte como o deck foi usado, o que acompanha, se tem alguma carta trocada..."
+                  [ngModel]="descricao()"
+                  (ngModelChange)="descricao.set($event)"
+                ></textarea>
+                <span class="ajuda contador">{{ descricao().length }}/2000</span>
+              </label>
+
+              <div class="linha">
+                <label class="campo">
+                  <span>Cidade</span>
+                  <input name="cidade" maxlength="80" [ngModel]="cidade()" (ngModelChange)="cidade.set($event)" />
+                </label>
+                <label class="campo campo--uf">
+                  <span>Estado</span>
+                  <input name="estado" maxlength="40" placeholder="SP" [ngModel]="estado()" (ngModelChange)="estado.set($event)" />
+                </label>
+              </div>
+
+              <label class="interruptor">
+                <input type="checkbox" name="whats" [ngModel]="contatoWhatsapp()" (ngModelChange)="contatoWhatsapp.set($event)" />
+                <span class="interruptor__trilho" aria-hidden="true"></span>
+                <span>
+                  Receber contato pelo WhatsApp
+                  <small>Interessados abrem uma conversa com você. Seu número nunca aparece no anúncio.</small>
+                </span>
+              </label>
+              @if (contatoWhatsapp() && semTelefone()) {
+                <p class="aviso" role="status">
+                  <mat-icon aria-hidden="true">warning</mat-icon>
+                  Seu perfil não tem telefone válido, então interessados só vão conseguir avisar pelo portal.
+                  <a routerLink="/perfil/editar">Adicionar telefone</a>
+                </p>
+              }
+            </section>
+          }
+        }
+
+        <div class="navegacao">
+          @if (passo() > (editandoId() ? 1 : 0)) {
+            <button type="button" class="btn btn--ghost" (click)="anterior()">Voltar</button>
+          }
+          <button type="submit" class="btn btn--primario" [disabled]="!passoValido() || salvando()">
+            @if (passo() < 3) {
+              Continuar
+            } @else if (salvando()) {
+              Salvando...
+            } @else {
+              {{ editandoId() ? 'Salvar alterações' : 'Publicar anúncio' }}
+            }
+          </button>
+        </div>
+      </form>
+
+      @if (previa(); as p) {
+        <aside class="previa" aria-label="Prévia do card">
+          <p class="previa__rotulo">Como vai aparecer no Bazar</p>
+          <div class="previa__card" inert>
+            <app-anuncio-card [anuncio]="p" [semVendedor]="true" [transicao]="false" />
+          </div>
+        </aside>
+      }
+    </div>
+  }
+</div>

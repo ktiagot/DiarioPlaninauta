@@ -1,0 +1,215 @@
+<div class="adm">
+  <div class="adm__barra">
+    <label class="adm__busca">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <span class="sr-only">Buscar</span>
+      <input
+        type="search"
+        placeholder="Deck, nick ou e-mail do vendedor, nick do comprador"
+        [ngModel]="q()"
+        (ngModelChange)="q.set($event)"
+      />
+    </label>
+    <div class="adm__status" role="group" aria-label="Filtrar por situação">
+      @for (s of status; track s.valor) {
+        <button type="button" [attr.aria-pressed]="filtroStatus() === s.valor" (click)="escolherStatus(s.valor)">
+          {{ s.rotulo }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (filtroUsuario(); as u) {
+    <p class="adm__filtro-usuario">
+      Mostrando tudo em que <strong>{{ u.nick }}</strong> vende, comprou ou demonstrou interesse.
+      <button type="button" (click)="filtrarUsuario(null)">Limpar</button>
+    </p>
+  }
+
+  <dl class="adm__resumo">
+    <div><dt>Na lista</dt><dd>{{ resumo().total }}</dd></div>
+    <div><dt>Ativos</dt><dd>{{ resumo().ativos }}</dd></div>
+    <div><dt>Vendidos</dt><dd>{{ resumo().vendidos }}</dd></div>
+    <div><dt>Aguardando comprador</dt><dd>{{ resumo().pendentes }}</dd></div>
+  </dl>
+
+  @if (erro(); as msg) {
+    <p class="adm__erro" role="alert">{{ msg }} <button type="button" (click)="carregar()">Tentar de novo</button></p>
+  } @else if (carregando() && !anuncios().length) {
+    <div class="adm__esqueleto" role="status" aria-label="Carregando"><span></span><span></span><span></span></div>
+  } @else if (!anuncios().length) {
+    <p class="adm__vazio">Nenhum anúncio com esses filtros.</p>
+  } @else {
+    <div class="tabela" [class.tabela--recarregando]="carregando()">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Deck</th>
+            <th scope="col">Vendedor</th>
+            <th scope="col">Situação</th>
+            <th scope="col" class="num">Preço</th>
+            <th scope="col" class="num">Interessados</th>
+            <th scope="col">Comprador</th>
+            <th scope="col">Atualizado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of anuncios(); track a.id) {
+            <tr [class.selecionada]="selecionado()?.id === a.id" (click)="abrir(a)">
+              <td>
+                <button type="button" class="tabela__deck" (click)="$event.stopPropagation(); abrir(a)">
+                  {{ a.precon.nome }}
+                </button>
+              </td>
+              <td>
+                <span class="tabela__usuario">{{ a.vendedor.nick }}</span>
+                <span class="tabela__email">{{ a.vendedor.email }}</span>
+              </td>
+              <td><span [class]="'status status--' + a.status">{{ rotuloStatus(a.status) }}</span></td>
+              <td class="num">{{ preco(a.preco) }}</td>
+              <td class="num">{{ a.totalInteressados }}</td>
+              <td>
+                @if (a.comprador) {
+                  {{ a.comprador.nick }}
+                  @if (!a.compraConfirmadaEm) {
+                    <span class="tabela__pendente">não confirmou</span>
+                  }
+                } @else {
+                  <span class="tabela__nada">-</span>
+                }
+              </td>
+              <td class="tabela__data">{{ a.atualizadoEm | date: 'dd/MM/yy HH:mm' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (selecionado(); as a) {
+  <div class="veu" (click)="fechar()" aria-hidden="true"></div>
+  <aside class="painel" role="dialog" aria-modal="true" aria-labelledby="painel-titulo" (keydown.escape)="fechar()">
+    <header class="painel__topo">
+      <div>
+        <h2 id="painel-titulo">{{ a.precon.nome }}</h2>
+        <span [class]="'status status--' + a.status">{{ rotuloStatus(a.status) }}</span>
+        <span class="painel__preco">{{ preco(a.preco) }}</span>
+      </div>
+      <button type="button" class="painel__fechar" aria-label="Fechar" #fecharBtn (click)="fechar()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+
+    <div class="painel__corpo">
+      <a class="painel__link" [routerLink]="['/bazar/anuncio', a.id]" target="_blank">
+        Abrir anúncio <mat-icon aria-hidden="true">open_in_new</mat-icon>
+      </a>
+
+      <section class="pessoas">
+        <div class="pessoa">
+          <span class="pessoa__papel">Vendedor</span>
+          <strong>{{ a.vendedor.nick }}</strong>
+          <span>{{ a.vendedor.nome }} {{ a.vendedor.sobrenome }}</span>
+          <span>{{ a.vendedor.email }}</span>
+          <span class="pessoa__acoes">
+            <a [routerLink]="['/perfil', a.vendedor.id]" target="_blank">Perfil</a>
+            <button type="button" (click)="filtrarUsuario({ id: a.vendedor.id, nick: a.vendedor.nick })">Tudo dele</button>
+          </span>
+        </div>
+        @if (a.comprador; as c) {
+          <div class="pessoa">
+            <span class="pessoa__papel">Comprador {{ a.compraConfirmadaEm ? '(confirmado)' : '(não confirmou)' }}</span>
+            <strong>{{ c.nick }}</strong>
+            <span>{{ c.nome }} {{ c.sobrenome }}</span>
+            <span>{{ c.email }}</span>
+            <span class="pessoa__acoes">
+              <a [routerLink]="['/perfil', c.id]" target="_blank">Perfil</a>
+              <button type="button" (click)="filtrarUsuario({ id: c.id, nick: c.nick })">Tudo dele</button>
+            </span>
+          </div>
+        }
+      </section>
+
+      @if (a.removidoMotivo) {
+        <p class="painel__motivo">Removido: {{ a.removidoMotivo }}</p>
+      }
+
+      @if (carregandoRastro()) {
+        <div class="adm__esqueleto" role="status" aria-label="Carregando rastro"><span></span><span></span></div>
+      } @else if (rastro(); as r) {
+        @if (r.fotos.length) {
+          <section>
+            <h3>Fotos</h3>
+            <div class="fotos">
+              @for (f of r.fotos; track f.id) {
+                <a [href]="foto(f.url)" target="_blank"><img [src]="foto(f.url)" alt="" loading="lazy" /></a>
+              }
+            </div>
+          </section>
+        }
+
+        <section>
+          <h3>Interessados ({{ r.interesses.length }})</h3>
+          @if (r.interesses.length) {
+            <ul class="interessados">
+              @for (i of r.interesses; track i.user.id) {
+                <li>
+                  <button type="button" (click)="filtrarUsuario({ id: i.user.id, nick: i.user.nick })">{{ i.user.nick }}</button>
+                  <span>{{ i.user.email }}</span>
+                  <time>{{ i.createdAt | date: 'dd/MM HH:mm' }}</time>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="painel__nada">Ninguém ainda.</p>
+          }
+        </section>
+
+        <section>
+          <h3>Linha do tempo</h3>
+          <ol class="linha">
+            @for (e of r.eventos; track e.id) {
+              <li [class]="'linha__item linha__item--' + e.tipo">
+                <time>{{ e.createdAt | date: 'dd/MM/yy HH:mm:ss' }}</time>
+                <p>
+                  <strong>{{ e.ator.nick }}</strong>
+                  @if (e.ator.isAdmin) {
+                    <span class="linha__admin">admin</span>
+                  }
+                  {{ rotuloEvento(e.tipo) }}
+                </p>
+                @for (d of detalhesEvento(e); track $index) {
+                  <span class="linha__dado">{{ d }}</span>
+                }
+              </li>
+            }
+          </ol>
+        </section>
+      }
+
+      @if (a.status !== 'REMOVIDO') {
+        <section class="remover">
+          <h3>Remover do Bazar</h3>
+          <label class="campo">
+            <span>Motivo (o vendedor recebe este texto)</span>
+            <textarea maxlength="300" rows="3" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)"></textarea>
+          </label>
+          @if (!confirmandoRemocao()) {
+            <button type="button" class="btn-perigo" [disabled]="motivo().trim().length < 5" (click)="confirmandoRemocao.set(true)">
+              Remover anúncio
+            </button>
+          } @else {
+            <div class="remover__confirmar">
+              <span>Tirar o anúncio do ar e avisar {{ a.vendedor.nick }}?</span>
+              <button type="button" class="btn-perigo" [disabled]="removendo()" (click)="remover()">
+                {{ removendo() ? 'Removendo...' : 'Sim, remover' }}
+              </button>
+              <button type="button" class="btn-ghost" (click)="confirmandoRemocao.set(false)">Cancelar</button>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  </aside>
+}

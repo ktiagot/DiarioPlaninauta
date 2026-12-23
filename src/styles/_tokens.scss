@@ -96,10 +96,19 @@ a.btn,
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+
+  // O `*` acima não alcança os pseudo-elementos das View Transitions do router
+  // (morph card → anúncio no Bazar): sem movimento, troca seca.
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 // Entrada de página e listas: curta (<300ms), só opacity/transform. Não anima ações
-// de teclado; o reduced-motion acima já neutraliza a duração.
+// de teclado; o reduced-motion acima já neutraliza a duração. "backwards": ao terminar
+// não sobra transform no elemento, o que quebraria position: fixed nos filhos.
 @keyframes pagina-entra {
   from {
     opacity: 0;
@@ -108,11 +117,11 @@ a.btn,
 }
 
 .portal-layout__main > :not(router-outlet) {
-  animation: pagina-entra var(--dur-base) var(--ease-out) both;
+  animation: pagina-entra var(--dur-base) var(--ease-out) backwards;
 }
 
 .stagger > * {
-  animation: pagina-entra var(--dur-base) var(--ease-out) both;
+  animation: pagina-entra var(--dur-base) var(--ease-out) backwards;
 
   @for $i from 2 through 8 {
     &:nth-child(#{$i}) {

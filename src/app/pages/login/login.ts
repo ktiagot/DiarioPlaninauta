@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -37,6 +37,7 @@ export class LoginComponent implements OnInit {
     private snackBar: MatSnackBar,
     private router: Router,
     private http: HttpClient,
+    private route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
@@ -46,6 +47,12 @@ export class LoginComponent implements OnInit {
         next: (c) => this.bannerUrl.set(bannerSrc(c?.bannerUrl)),
         error: () => this.bannerUrl.set(null),
       });
+  }
+
+  /** Só aceita caminho interno ("/bazar/..."), nunca URL externa. */
+  private destino(): string {
+    const voltar = this.route.snapshot.queryParamMap.get('voltar') ?? '';
+    return voltar.startsWith('/') && !voltar.startsWith('//') ? voltar : '/';
   }
 
   createAccount(): void {
@@ -70,7 +77,7 @@ export class LoginComponent implements OnInit {
           role: res.user.role,
           isAdmin: !!res.user.isAdmin,
         });
-        window.location.href = '/';
+        window.location.href = this.destino();
       },
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);

@@ -130,6 +130,12 @@ model User {
   analiseInscricoes AnaliseInscricao[]
   mesaoInscricoes   MesaoInscricao[]
 
+  // --- bazar (venda de precons entre jogadores) ---
+  anunciosBazar   AnuncioBazar[]     @relation("AnuncioVendedor")
+  comprasBazar    AnuncioBazar[]     @relation("AnuncioComprador")
+  interessesBazar AnuncioInteresse[]
+  eventosBazar    AnuncioEvento[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -157,6 +163,7 @@ model Precon {
   comandantes   PreconComandante[]
   inscricoes    Inscricao[]
   mesaJogadores MesaJogador[]
+  anunciosBazar AnuncioBazar[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -177,6 +184,7 @@ model PreconComandante {
   inscricoes         Inscricao[]   @relation("InscricaoComandante")
   inscricoesParceiro Inscricao[]   @relation("InscricaoComandante2")
   mesaJogadores      MesaJogador[]
+  anunciosBazar      AnuncioBazar[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -662,4 +670,122 @@ model MesaoInscricao {
   @@index([sessaoId, tipo, createdAt])
   @@index([userId])
   @@map("mesao_inscricoes")
+}
+
+// =============================================
+// BAZAR (venda de precons entre jogadores)
+// Tudo ligado a users com onDelete: Restrict: o rastro do anúncio
+// (vendedor, comprador, interessados, eventos) nunca some com o usuário.
+// =============================================
+
+enum AnuncioStatus {
+  ATIVO
+  PAUSADO
+  VENDIDO
+  REMOVIDO
+}
+
+enum AnuncioCondicao {
+  LACRADO
+  NOVO
+  SEMINOVO
+  USADO
+}
+
+enum AnuncioEventoTipo {
+  CRIADO
+  EDITADO
+  FOTO_ADICIONADA
+  FOTO_REMOVIDA
+  PAUSADO
+  REATIVADO
+  INTERESSE
+  VENDIDO
+  COMPRA_CONFIRMADA
+  COMPRA_RECUSADA
+  REMOVIDO_ADMIN
+}
+
+model AnuncioBazar {
+  id                    String          @id @default(uuid())
+  vendedorId            String
+  preconId              String
+  comandantePrincipalId String?
+  preco                 Int // centavos
+  condicao              AnuncioCondicao
+  detalhes              String[]        @default([])
+  descricao             String          @default("")
+  cidade                String?
+  estado                String?
+  contatoWhatsapp       Boolean         @default(true)
+  status                AnuncioStatus   @default(ATIVO)
+  compradorId           String?
+  vendidoEm             DateTime?
+  compraConfirmadaEm    DateTime?
+  removidoMotivo        String?
+
+  vendedor            User              @relation("AnuncioVendedor", fields: [vendedorId], references: [id], onDelete: Restrict)
+  comprador           User?             @relation("AnuncioComprador", fields: [compradorId], references: [id], onDelete: Restrict)
+  precon              Precon            @relation(fields: [preconId], references: [id], onDelete: Restrict)
+  comandantePrincipal PreconComandante? @relation(fields: [comandantePrincipalId], references: [id], onDelete: SetNull)
+
+  fotos      AnuncioFoto[]
+  interesses AnuncioInteresse[]
+  eventos    AnuncioEvento[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([vendedorId])
+  @@index([compradorId])
+  @@index([preconId])
+  @@index([createdAt])
+  @@map("anuncios_bazar")
+}
+
+model AnuncioFoto {
+  id        String @id @default(uuid())
+  anuncioId String
+  url       String
+  ordem     Int    @default(0)
+
+  anuncio AnuncioBazar @relation(fields: [anuncioId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([anuncioId])
+  @@map("anuncio_fotos")
+}
+
+model AnuncioInteresse {
+  id        String @id @default(uuid())
+  anuncioId String
+  userId    String
+
+  anuncio AnuncioBazar @relation(fields: [anuncioId], references: [id], onDelete: Restrict)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@unique([anuncioId, userId])
+  @@index([userId])
+  @@map("anuncio_interesses")
+}
+
+model AnuncioEvento {
+  id        String            @id @default(uuid())
+  anuncioId String
+  atorId    String
+  tipo      AnuncioEventoTipo
+  dados     Json?
+
+  anuncio AnuncioBazar @relation(fields: [anuncioId], references: [id], onDelete: Restrict)
+  ator    User         @relation(fields: [atorId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@index([anuncioId, createdAt])
+  @@index([atorId])
+  @@map("anuncio_eventos")
 }

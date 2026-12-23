@@ -1,4 +1,5 @@
 import { SkeletonComponent } from '../../shared/skeleton/skeleton';
+import { artUrl } from '../../core/scryfall/scryfall-art';
 import { EstadoErroComponent } from '../../shared/estado-erro/estado-erro';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
@@ -46,7 +47,7 @@ export class EstatisticasComponent implements OnInit {
 
   /** URL da arte do comandante no Scryfall (art_crop). */
   protected artUrl(comandante: string): string {
-    return `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(comandante)}&format=image&version=art_crop`;
+    return artUrl(comandante);
   }
 
   ngOnInit(): void {

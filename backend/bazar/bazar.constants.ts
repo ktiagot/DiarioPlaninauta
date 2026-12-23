@@ -1,0 +1,25 @@
+/** Catálogo fixo de detalhes que o vendedor marca no anúncio. */
+export const DETALHES_BAZAR = [
+  'SHIELDADO',
+  'COM_DECKBOX',
+  'CARTAS_PTBR',
+  'CARTAS_EN',
+  'COM_TOKENS',
+  'ACEITA_TROCA',
+  'APENAS_DINHEIRO',
+  'ENVIA_CORREIOS',
+  'RETIRADA_EM_MAOS',
+] as const;
+
+export type DetalheBazar = (typeof DETALHES_BAZAR)[number];
+
+/** Anúncios ATIVO + PAUSADO que um usuário pode ter ao mesmo tempo. */
+export const MAX_ANUNCIOS_ABERTOS = 20;
+
+export const MAX_FOTOS_POR_ANUNCIO = 6;
+
+/** Teto de anúncios lidos por consulta da vitrine (filtros de cor/busca rodam em memória). */
+export const LIMITE_VITRINE = 500;
+
+/** Ordem canônica das cores (WUBRG) para montar a identidade do deck. */
+export const ORDEM_CORES = ['W', 'U', 'B', 'R', 'G'];

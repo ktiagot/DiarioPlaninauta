@@ -44,6 +44,13 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
           Análises
         </a>
         <a
+          routerLink="/admin/bazar"
+          routerLinkActive="admin-layout__nav-link--active"
+          class="admin-layout__nav-link"
+        >
+          Bazar
+        </a>
+        <a
           routerLink="/admin/mesao-live"
           routerLinkActive="admin-layout__nav-link--active"
           class="admin-layout__nav-link"
@@ -73,8 +80,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
       &__nav {
         display: flex;
         gap: 0;
-        border-bottom: 2px solid var(--border-1);
         margin-bottom: 1.5rem;
+        // com 7 abas o menu passa da largura no celular: rola na horizontal
+        overflow-x: auto;
+        scrollbar-width: none;
+        // linha de base desenhada por dentro, para o overflow não cortar o sublinhado da aba ativa
+        box-shadow: inset 0 -2px 0 var(--border-1);
       }
 
       &__nav-link {
@@ -84,7 +95,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
         color: var(--text-3);
         text-decoration: none;
         border-bottom: 2px solid transparent;
-        margin-bottom: -2px;
+        flex: none;
+        white-space: nowrap;
         transition: color 0.2s, border-color 0.2s;
 
         &:hover {
