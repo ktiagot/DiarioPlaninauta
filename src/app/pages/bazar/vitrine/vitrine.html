@@ -1,12 +1,12 @@
 <div class="bazar">
   <header class="bazar__topo">
     <div class="bazar__titulo">
-      <h1>Bazar</h1>
+      <h1>Empório Planinauta</h1>
       <p>Decks e cartas da comunidade, de jogador para jogador. Sem taxa e sem intermediário.</p>
     </div>
     <div class="bazar__acoes">
       @if (logado()) {
-        <a class="btn btn--ghost" routerLink="/bazar/meus">
+        <a class="btn btn--ghost" routerLink="/emporio/meus">
           <mat-icon aria-hidden="true">inventory_2</mat-icon>
           Meus anúncios
         </a>
@@ -162,7 +162,7 @@
 
     <section class="lista" aria-live="polite" [attr.aria-busy]="carregando()">
       @if (erro(); as msg) {
-        <app-estado-erro titulo="Bazar indisponível" [mensagem]="msg" (tentar)="tentarDeNovo()" />
+        <app-estado-erro titulo="Empório Planinauta indisponível" [mensagem]="msg" (tentar)="tentarDeNovo()" />
       } @else if (carregando() && !anuncios().length) {
         <div class="grade" role="status">
           <span class="sr-only">Carregando anúncios</span>
@@ -184,7 +184,7 @@
             <button type="button" class="btn btn--ghost" (click)="limparFiltros()">Limpar filtros</button>
           } @else {
             <mat-icon aria-hidden="true">storefront</mat-icon>
-            <h2>O Bazar ainda está vazio</h2>
+            <h2>O Empório Planinauta ainda está vazio</h2>
             <p>Tem um deck ou uma carta parada na estante? Pode ser o primeiro da vitrine.</p>
             <button type="button" class="btn btn--primario" (click)="anunciar()">Anunciar deck</button>
           }

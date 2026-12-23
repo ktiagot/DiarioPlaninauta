@@ -61,7 +61,7 @@ export class HomeComponent {
     { label: 'Mesão ao Vivo', descricao: 'Jogue com o Thiago na live', icon: 'live_tv', path: '/mesao-live' },
     { label: 'Análise de Deck', descricao: 'Inscreva seu deck numa data', icon: 'query_stats', path: '/analises' },
     { label: 'Apoiadores', descricao: 'Encontre jogadores da comunidade', icon: 'groups', path: '/comunidade' },
-    { label: 'Bazar', descricao: 'Compre e venda precons da comunidade', icon: 'storefront', path: '/bazar' },
+    { label: 'Empório Planinauta', descricao: 'Compre e venda decks e cartas da comunidade', icon: 'storefront', path: '/emporio' },
   ];
 
   protected readonly nick = computed(() => this.perfil()?.nick ?? '');

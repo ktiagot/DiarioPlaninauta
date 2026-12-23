@@ -87,40 +87,47 @@ export const routes: Routes = [
           ),
         data: { title: 'Estatísticas' },
       },
-      // ── Bazar: vitrine e detalhe públicos; o resto exige login ──
+      // ── Empório Planinauta: vitrine e detalhe públicos; o resto exige login ──
+      // Endereços antigos do Bazar (links já compartilhados) levam ao Empório.
+      { path: 'bazar', redirectTo: 'emporio', pathMatch: 'full' },
+      { path: 'bazar/anuncio/:id', redirectTo: 'emporio/anuncio/:id', pathMatch: 'full' },
+      { path: 'bazar/anuncio/:id/editar', redirectTo: 'emporio/anuncio/:id/editar', pathMatch: 'full' },
+      { path: 'bazar/anunciar', redirectTo: 'emporio/anunciar', pathMatch: 'full' },
+      { path: 'bazar/meus', redirectTo: 'emporio/meus', pathMatch: 'full' },
+      { path: 'bazar/vendedor/:userId', redirectTo: 'emporio/vendedor/:userId', pathMatch: 'full' },
       {
-        path: 'bazar',
+        path: 'emporio',
         loadComponent: () => import('./pages/bazar/vitrine/vitrine').then((m) => m.BazarVitrineComponent),
-        data: { title: 'Bazar' },
+        data: { title: 'Empório Planinauta' },
       },
       {
-        path: 'bazar/anuncio/:id',
+        path: 'emporio/anuncio/:id',
         loadComponent: () => import('./pages/bazar/detalhe/detalhe').then((m) => m.BazarDetalheComponent),
-        data: { title: 'Anúncio do Bazar' },
+        data: { title: 'Anúncio do Empório Planinauta' },
       },
       {
-        path: 'bazar/anunciar',
+        path: 'emporio/anunciar',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/bazar/anunciar/anunciar').then((m) => m.BazarAnunciarComponent),
         data: { title: 'Anunciar deck' },
       },
       {
-        path: 'bazar/anuncio/:id/editar',
+        path: 'emporio/anuncio/:id/editar',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/bazar/anunciar/anunciar').then((m) => m.BazarAnunciarComponent),
         data: { title: 'Editar anúncio' },
       },
       {
-        path: 'bazar/meus',
+        path: 'emporio/meus',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/bazar/meus/meus').then((m) => m.BazarMeusComponent),
         data: { title: 'Meus anúncios' },
       },
       {
-        path: 'bazar/vendedor/:userId',
+        path: 'emporio/vendedor/:userId',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/bazar/vendedor/vendedor').then((m) => m.BazarVendedorComponent),
-        data: { title: 'Vendedor do Bazar' },
+        data: { title: 'Vendedor do Empório Planinauta' },
       },
       {
         path: 'mesoes',
@@ -216,10 +223,11 @@ export const routes: Routes = [
               ),
             data: { title: 'Admin — Mesão ao Vivo' },
           },
+          { path: 'bazar', redirectTo: 'emporio', pathMatch: 'full' },
           {
-            path: 'bazar',
+            path: 'emporio',
             loadComponent: () => import('./pages/admin/bazar/admin-bazar').then((m) => m.AdminBazarComponent),
-            data: { title: 'Admin — Bazar' },
+            data: { title: 'Admin — Empório Planinauta' },
           },
           {
             path: 'denuncias',

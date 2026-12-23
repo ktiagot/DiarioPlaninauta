@@ -1,7 +1,7 @@
 <div class="detalhe">
-  <a class="voltar" routerLink="/bazar">
+  <a class="voltar" routerLink="/emporio">
     <mat-icon aria-hidden="true">arrow_back</mat-icon>
-    Bazar
+    Empório Planinauta
   </a>
 
   @if (erro(); as msg) {
@@ -118,7 +118,7 @@
             </p>
             @if (a.status === 'ATIVO' || a.status === 'PAUSADO') {
               <div class="acoes__grade">
-                <a class="btn btn--ghost" [routerLink]="['/bazar/anuncio', a.id, 'editar']">
+                <a class="btn btn--ghost" [routerLink]="['/emporio/anuncio', a.id, 'editar']">
                   <mat-icon aria-hidden="true">edit</mat-icon>
                   Editar
                 </a>
@@ -133,7 +133,7 @@
                     Reativar
                   </button>
                 }
-                <a class="btn btn--primario acoes__largo" routerLink="/bazar/meus" [queryParams]="{ vender: a.id }">
+                <a class="btn btn--primario acoes__largo" routerLink="/emporio/meus" [queryParams]="{ vender: a.id }">
                   <mat-icon aria-hidden="true">sell</mat-icon>
                   Marcar como vendido
                 </a>
@@ -249,7 +249,7 @@
       <h2 id="titulo-vendedor">Quem vende</h2>
       @if (a.vendedorPerfil; as v) {
         <div class="vendedor__cartao">
-          <a class="vendedor__perfil" [routerLink]="['/bazar/vendedor', v.id]">
+          <a class="vendedor__perfil" [routerLink]="['/emporio/vendedor', v.id]">
             @if (fotoVendedor(); as foto) {
               <img class="avatar" [src]="foto" alt="" width="64" height="64" />
             } @else {
@@ -282,7 +282,7 @@
           <div class="outros">
             <div class="outros__cabeca">
               <h3>Mais do {{ v.nick }}</h3>
-              <a class="link" [routerLink]="['/bazar/vendedor', v.id]">Ver todos</a>
+              <a class="link" [routerLink]="['/emporio/vendedor', v.id]">Ver todos</a>
             </div>
             <div class="outros__faixa">
               @for (o of a.outrosDoVendedor; track o.id) {

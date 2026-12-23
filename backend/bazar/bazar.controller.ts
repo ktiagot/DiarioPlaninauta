@@ -37,7 +37,7 @@ import {
 type Req = { user: AuthUser };
 type ReqOpcional = { user?: AuthUser };
 
-@ApiTags('Bazar')
+@ApiTags('Empório Planinauta')
 @Controller('bazar')
 export class BazarController {
   constructor(

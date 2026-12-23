@@ -167,10 +167,10 @@
           }
 
           <div class="atalhos">
-            <a [routerLink]="['/bazar/anuncio', d.anuncio.id]" target="_blank">
+            <a [routerLink]="['/emporio/anuncio', d.anuncio.id]" target="_blank">
               Abrir anúncio <mat-icon aria-hidden="true">open_in_new</mat-icon>
             </a>
-            <a routerLink="/admin/bazar" [queryParams]="{ anuncio: d.anuncio.id }">Linha do tempo no admin do Bazar</a>
+            <a routerLink="/admin/emporio" [queryParams]="{ anuncio: d.anuncio.id }">Linha do tempo no admin do Empório Planinauta</a>
           </div>
         </section>
 
@@ -204,7 +204,7 @@
             </dl>
             <span class="pessoa__acoes">
               <a [routerLink]="['/perfil', d.vendedor.id]" target="_blank">Perfil</a>
-              <a routerLink="/admin/bazar" [queryParams]="{ usuario: d.vendedor.id, nick: d.vendedor.nick }">Tudo dele no Bazar</a>
+              <a routerLink="/admin/emporio" [queryParams]="{ usuario: d.vendedor.id, nick: d.vendedor.nick }">Tudo dele no Empório Planinauta</a>
             </span>
           </article>
 
@@ -232,7 +232,7 @@
             </dl>
             <span class="pessoa__acoes">
               <a [routerLink]="['/perfil', d.denunciante.id]" target="_blank">Perfil</a>
-              <a routerLink="/admin/bazar" [queryParams]="{ usuario: d.denunciante.id, nick: d.denunciante.nick }">Tudo dele no Bazar</a>
+              <a routerLink="/admin/emporio" [queryParams]="{ usuario: d.denunciante.id, nick: d.denunciante.nick }">Tudo dele no Empório Planinauta</a>
             </span>
           </article>
         </section>

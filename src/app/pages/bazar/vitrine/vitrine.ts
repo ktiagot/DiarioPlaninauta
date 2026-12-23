@@ -97,7 +97,7 @@ export class BazarVitrineComponent {
         switchMap((f) =>
           this.bazar.listar(f).pipe(
             catchError((err) => {
-              this.erro.set(mensagemErro(err, 'Não foi possível carregar o Bazar.'));
+              this.erro.set(mensagemErro(err, 'Não foi possível carregar o Empório Planinauta.'));
               return of<AnuncioResumo[]>([]);
             }),
           ),
@@ -140,9 +140,9 @@ export class BazarVitrineComponent {
 
   protected anunciar(): void {
     if (this.logado()) {
-      this.router.navigate(['/bazar/anunciar']);
+      this.router.navigate(['/emporio/anunciar']);
     } else {
-      this.router.navigate(['/login'], { queryParams: { voltar: '/bazar/anunciar' } });
+      this.router.navigate(['/login'], { queryParams: { voltar: '/emporio/anunciar' } });
     }
   }
 }

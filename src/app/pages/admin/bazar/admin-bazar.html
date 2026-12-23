@@ -102,7 +102,7 @@
     </header>
 
     <div class="painel__corpo">
-      <a class="painel__link" [routerLink]="['/bazar/anuncio', a.id]" target="_blank">
+      <a class="painel__link" [routerLink]="['/emporio/anuncio', a.id]" target="_blank">
         Abrir anúncio <mat-icon aria-hidden="true">open_in_new</mat-icon>
       </a>
 
@@ -190,7 +190,7 @@
 
       @if (a.status !== 'REMOVIDO') {
         <section class="remover">
-          <h3>Remover do Bazar</h3>
+          <h3>Remover do Empório Planinauta</h3>
           <label class="campo">
             <span>Motivo (o vendedor recebe este texto)</span>
             <textarea maxlength="300" rows="3" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)"></textarea>
