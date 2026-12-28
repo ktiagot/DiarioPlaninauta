@@ -79,6 +79,7 @@ describe('BazarService', () => {
       precon: modelo(),
       preconComandante: modelo(),
       user: modelo(),
+      notificacao: { updateMany: jest.fn() },
       $transaction: jest.fn(),
     } as never;
     prisma.$transaction.mockImplementation((arg: unknown) =>
@@ -233,8 +234,86 @@ describe('BazarService', () => {
     );
     await service.responderCompra('a1', false, comprador);
     expect(prisma.anuncioBazar.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: { status: AnuncioStatus.ATIVO, compradorId: null, vendidoEm: null } }),
+      expect.objectContaining({
+        data: expect.objectContaining({ status: AnuncioStatus.ATIVO, compradorId: null, vendidoEm: null, compraExpiradaEm: null }),
+      }),
     );
+  });
+
+  describe('confirmação da compra', () => {
+    const vendido = (over: Record<string, unknown> = {}) =>
+      anuncioCompleto({ status: AnuncioStatus.VENDIDO, compradorId: comprador.id, vendidoEm: new Date(), ...over });
+    const eventoCriado = (tipo: AnuncioEventoTipo) =>
+      expect.objectContaining({ data: expect.objectContaining({ tipo }) });
+
+    it('recusa guarda o motivo no rastro e apaga os botões do sino', async () => {
+      prisma.anuncioBazar.findUnique.mockResolvedValue(vendido());
+      await service.responderCompra('a1', false, comprador, 'NAO_NEGOCIEI');
+      expect(prisma.anuncioEvento.create).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ tipo: AnuncioEventoTipo.COMPRA_RECUSADA, dados: { motivo: 'NAO_NEGOCIEI' } }) }),
+      );
+      expect(prisma.notificacao.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: expect.objectContaining({ userId: comprador.id, tipo: 'bazar_compra', referenciaId: 'a1' }) }),
+      );
+    });
+
+    it('depois do prazo de 7 dias ainda confirma (até 30), e o rastro marca fora do prazo', async () => {
+      const ha10dias = new Date(Date.now() - 10 * 86_400_000);
+      prisma.anuncioBazar.findUnique.mockResolvedValue(vendido({ vendidoEm: ha10dias, compraExpiradaEm: new Date() }));
+      await service.responderCompra('a1', true, comprador);
+      expect(prisma.anuncioBazar.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ compraExpiradaEm: null }) }),
+      );
+      expect(prisma.anuncioEvento.create).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ dados: { foraDoPrazo: true } }) }),
+      );
+    });
+
+    it('depois de 30 dias não responde mais', async () => {
+      prisma.anuncioBazar.findUnique.mockResolvedValue(vendido({ vendidoEm: new Date(Date.now() - 31 * 86_400_000) }));
+      await expect(service.responderCompra('a1', true, comprador)).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('vendedor troca o comprador: o antigo é avisado e o novo recebe o pedido', async () => {
+      prisma.anuncioBazar.findUnique.mockResolvedValue(vendido({ compradorId: 'u-antigo' }));
+      prisma.anuncioInteresse.findUnique.mockResolvedValue({ userId: comprador.id });
+      await service.marcarVendido('a1', { compradorId: comprador.id }, vendedor);
+      expect(notificacoes.criar).toHaveBeenCalledWith(expect.objectContaining({ userId: 'u-antigo', titulo: 'Venda desfeita na Feira do Rolo' }));
+      expect(notificacoes.criar).toHaveBeenCalledWith(expect.objectContaining({ userId: comprador.id, tipo: 'bazar_compra' }));
+    });
+
+    it('vendedor desfaz a venda: volta para a vitrine e deixa rastro', async () => {
+      prisma.anuncioBazar.findUnique.mockResolvedValue(vendido());
+      await service.cancelarVenda('a1', vendedor);
+      expect(prisma.anuncioBazar.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ status: AnuncioStatus.ATIVO, compradorId: null }) }),
+      );
+      expect(prisma.anuncioEvento.create).toHaveBeenCalledWith(eventoCriado(AnuncioEventoTipo.VENDA_CANCELADA));
+    });
+
+    it('não desfaz venda já confirmada', async () => {
+      prisma.anuncioBazar.findUnique.mockResolvedValue(vendido({ compraConfirmadaEm: new Date() }));
+      await expect(service.cancelarVenda('a1', vendedor)).rejects.toBeInstanceOf(ConflictException);
+      await expect(service.marcarVendido('a1', {}, vendedor)).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('agendador encerra o prazo de 7 dias e lembra no 3º dia', async () => {
+      prisma.anuncioBazar.findMany
+        .mockResolvedValueOnce([{ id: 'a1', vendedorId: vendedor.id, compradorId: comprador.id }])
+        .mockResolvedValueOnce([{ id: 'a2', compradorId: comprador.id, vendedor: { nick: 'vendedor' } }]);
+      const r = await service.processarConfirmacoesPendentes(new Date('2026-12-20T10:00:00Z'));
+      expect(r).toEqual({ lembretes: 1, expiradas: 1 });
+      expect(prisma.anuncioBazar.update).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: 'a1' }, data: { compraExpiradaEm: expect.any(Date) } }),
+      );
+      expect(prisma.anuncioEvento.create).toHaveBeenCalledWith(eventoCriado(AnuncioEventoTipo.COMPRA_EXPIRADA));
+      expect(notificacoes.criar).toHaveBeenCalledWith(expect.objectContaining({ userId: comprador.id, tipo: 'bazar_compra', titulo: 'Lembrete: confirme sua compra' }));
+      expect(notificacoes.criar).toHaveBeenCalledWith(expect.objectContaining({ userId: vendedor.id, titulo: 'Comprador não confirmou a compra' }));
+      // Janela do lembrete: entre 3 e 7 dias, só quem ainda não recebeu.
+      expect(prisma.anuncioBazar.findMany.mock.calls[1][0].where).toEqual(
+        expect.objectContaining({ lembreteCompraEm: null, compraExpiradaEm: null, compraConfirmadaEm: null }),
+      );
+    });
   });
 
   it('admin remove com motivo e deixa rastro', async () => {

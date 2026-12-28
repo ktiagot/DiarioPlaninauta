@@ -18,20 +18,23 @@ import {
   AnuncioStatus,
   MeuAnuncio,
   MinhaCompra,
+  MotivoRecusaCompra,
   ROTULO_STATUS,
   formatarPreco,
+  podeResponderCompra,
 } from '../../../core/bazar/bazar.models';
 import { BazarService } from '../../../core/bazar/bazar.service';
 import { bannerSrc } from '../../../core/config/api.config';
 import { artUrl } from '../../../core/scryfall/scryfall-art';
 import { mensagemErro } from '../../../core/util/data-hora';
 import { EstadoErroComponent } from '../../../shared/estado-erro/estado-erro';
+import { MotivoRecusaComponent } from '../motivo-recusa/motivo-recusa';
 
 type Filtro = 'abertos' | 'VENDIDO' | 'REMOVIDO';
 
 @Component({
   selector: 'app-bazar-meus',
-  imports: [DatePipe, FormsModule, RouterLink, MatIconModule, EstadoErroComponent],
+  imports: [DatePipe, FormsModule, RouterLink, MatIconModule, EstadoErroComponent, MotivoRecusaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './meus.html',
   styleUrl: './meus.scss',
@@ -49,6 +52,8 @@ export class BazarMeusComponent {
   protected readonly ocupadoId = signal<string | null>(null);
   protected readonly filtro = signal<Filtro>('abertos');
   protected readonly abertoId = signal<string | null>(null);
+  /** Compra em que cliquei "Não comprei" (mostra os motivos). */
+  protected readonly recusandoId = signal<string | null>(null);
 
   // diálogo de venda
   private readonly dialogo = viewChild<ElementRef<HTMLDialogElement>>('dialogoVenda');
@@ -71,7 +76,9 @@ export class BazarMeusComponent {
     );
   });
 
-  protected readonly comprasPendentes = computed(() => this.compras().filter((c) => !c.compraConfirmadaEm));
+  protected readonly comprasPendentes = computed(() =>
+    this.compras().filter((c) => !c.compraConfirmadaEm && podeResponderCompra(c.vendidoEm)),
+  );
   protected readonly comprasConfirmadas = computed(() => this.compras().filter((c) => !!c.compraConfirmadaEm));
 
   constructor() {
@@ -90,7 +97,7 @@ export class BazarMeusComponent {
         if (vender) {
           const a = r.anuncios.find((x) => x.id === vender);
           this.router.navigate([], { queryParams: {}, replaceUrl: true });
-          if (a && (a.status === 'ATIVO' || a.status === 'PAUSADO')) setTimeout(() => this.abrirVenda(a));
+          if (a && (a.status === 'ATIVO' || a.status === 'PAUSADO' || this.vendaPendente(a))) setTimeout(() => this.abrirVenda(a));
         }
       },
       error: (err) => {
@@ -120,7 +127,11 @@ export class BazarMeusComponent {
     const data = `Publicado em ${formatDate(a.createdAt, "dd/MM/yyyy", "en-US")}`;
     if (a.status !== "VENDIDO") return data + ".";
     if (!a.comprador) return `${data}. Vendido fora do portal.`;
-    const conf = a.compraConfirmadaEm ? "compra confirmada" : "aguardando confirmação";
+    const conf = a.compraConfirmadaEm
+      ? "compra confirmada"
+      : a.compraExpiradaEm
+        ? "não confirmou no prazo de 7 dias"
+        : "aguardando confirmação";
     return `${data}. Vendido para ${a.comprador.nick} (${conf}).`;
   }
 
@@ -132,14 +143,24 @@ export class BazarMeusComponent {
     this.executar(a.id, this.bazar.alterarStatus(a.id, acao), acao === 'pausar' ? 'Anúncio pausado.' : 'Anúncio reativado.');
   }
 
-  protected responderCompra(c: MinhaCompra, confirmar: boolean): void {
-    this.executar(c.id, this.bazar.responderCompra(c.id, confirmar), confirmar ? 'Compra confirmada.' : 'Avisamos o vendedor.');
+  protected responderCompra(c: MinhaCompra, confirmar: boolean, motivo?: MotivoRecusaCompra): void {
+    this.recusandoId.set(null);
+    this.executar(c.id, this.bazar.responderCompra(c.id, confirmar, motivo), confirmar ? 'Compra confirmada.' : 'Avisamos o vendedor.');
+  }
+
+  /** Vendido para alguém do portal e ainda sem confirmação: dá para trocar o comprador ou desfazer. */
+  protected vendaPendente(a: MeuAnuncio): boolean {
+    return a.status === 'VENDIDO' && !a.compraConfirmadaEm;
+  }
+
+  protected desfazerVenda(a: MeuAnuncio): void {
+    this.executar(a.id, this.bazar.cancelarVenda(a.id), 'Venda desfeita. O anúncio voltou para a Feira do Rolo.');
   }
 
   // ── venda ──
   protected abrirVenda(a: MeuAnuncio): void {
     this.vendendo.set(a);
-    this.compradorEscolhido.set(a.interessados[0]?.id ?? 'fora');
+    this.compradorEscolhido.set(a.comprador?.id ?? a.interessados[0]?.id ?? 'fora');
     this.dialogo()?.nativeElement.showModal();
   }
 

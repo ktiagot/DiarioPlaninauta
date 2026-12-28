@@ -72,7 +72,7 @@
                 @if (a.comprador) {
                   {{ a.comprador.nick }}
                   @if (!a.compraConfirmadaEm) {
-                    <span class="tabela__pendente">não confirmou</span>
+                    <span class="tabela__pendente">{{ a.compraExpiradaEm ? 'prazo vencido' : 'aguardando' }}</span>
                   }
                 } @else {
                   <span class="tabela__nada">-</span>
@@ -119,7 +119,7 @@
         </div>
         @if (a.comprador; as c) {
           <div class="pessoa">
-            <span class="pessoa__papel">Comprador {{ a.compraConfirmadaEm ? '(confirmado)' : '(não confirmou)' }}</span>
+            <span class="pessoa__papel">Comprador {{ a.compraConfirmadaEm ? '(confirmado)' : a.compraExpiradaEm ? '(não confirmou no prazo)' : '(aguardando)' }}</span>
             <strong>{{ c.nick }}</strong>
             <span>{{ c.nome }} {{ c.sobrenome }}</span>
             <span>{{ c.email }}</span>

@@ -13,7 +13,15 @@ import { NotificacoesService } from '../notificacoes/notificacoes.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ArquivoUpload, BazarFotosStorage } from './bazar-fotos.storage';
 import { TagUsuario, tagsDoUsuario } from './bazar-tags';
-import { LIMITE_VITRINE, MAX_ANUNCIOS_ABERTOS, MAX_FOTOS_POR_ANUNCIO } from './bazar.constants';
+import {
+  DIAS_LEMBRETE_COMPRA,
+  DIAS_LIMITE_CONFIRMACAO,
+  DIAS_PRAZO_COMPRA,
+  LIMITE_VITRINE,
+  MAX_ANUNCIOS_ABERTOS,
+  MAX_FOTOS_POR_ANUNCIO,
+  MotivoRecusaCompra,
+} from './bazar.constants';
 import {
   AnuncioComIncludes,
   AnuncioResumo,
@@ -34,6 +42,10 @@ import {
 type Tx = Prisma.TransactionClient;
 
 const ABERTOS: AnuncioStatus[] = [AnuncioStatus.ATIVO, AnuncioStatus.PAUSADO];
+/** Notificação que pede ao comprador para confirmar (o sino mostra os botões). */
+const TIPO_NOTIF_COMPRA = 'bazar_compra';
+/** Zera o acompanhamento da confirmação ao vender, trocar o comprador ou desfazer a venda. */
+const SEM_CONFIRMACAO = { compraConfirmadaEm: null, lembreteCompraEm: null, compraExpiradaEm: null };
 
 export interface VendedorResumo extends UsuarioPublico {
   cidade: string | null;
@@ -56,6 +68,7 @@ export interface AnuncioDetalhe extends AnuncioResumo {
   souComprador: boolean;
   jaTenhoInteresse: boolean;
   compraConfirmadaEm: Date | null;
+  compraExpiradaEm: Date | null;
   /** Denúncia que o usuário logado já fez deste anúncio. */
   minhaDenuncia?: { motivo: string; createdAt: Date } | null;
   totalInteressados?: number;
@@ -164,7 +177,7 @@ export class BazarService {
       souDono,
       souComprador,
       jaTenhoInteresse: false,
-      compraConfirmadaEm: a.compraConfirmadaEm,
+      compraConfirmadaEm: a.compraConfirmadaEm, compraExpiradaEm: a.compraExpiradaEm,
     };
     if (!user) return base;
 
@@ -235,10 +248,10 @@ export class BazarService {
         ...toResumo(a, true),
         removidoMotivo: a.removidoMotivo,
         comprador: a.comprador,
-        compraConfirmadaEm: a.compraConfirmadaEm,
+        compraConfirmadaEm: a.compraConfirmadaEm, compraExpiradaEm: a.compraExpiradaEm,
         interessados: a.interesses.map((i) => ({ ...i.user, createdAt: i.createdAt })),
       })),
-      compras: compras.map((a) => ({ ...toResumo(a, true), compraConfirmadaEm: a.compraConfirmadaEm })),
+      compras: compras.map((a) => ({ ...toResumo(a, true), compraConfirmadaEm: a.compraConfirmadaEm, compraExpiradaEm: a.compraExpiradaEm })),
     };
   }
 
@@ -397,7 +410,10 @@ export class BazarService {
 
   async marcarVendido(id: string, dto: MarcarVendidoDto, user: AuthUser): Promise<AnuncioDetalhe> {
     const a = await this.doDono(id, user);
-    this.exigirAberto(a.status);
+    // Vendido e ainda sem confirmação: o vendedor pode trocar o comprador.
+    const troca = a.status === AnuncioStatus.VENDIDO;
+    if (troca && a.compraConfirmadaEm) throw new ConflictException('A compra já foi confirmada pelo comprador.');
+    if (!troca) this.exigirAberto(a.status);
     if (dto.compradorId) {
       const interessado = await this.prisma.anuncioInteresse.findUnique({
         where: { anuncioId_userId: { anuncioId: id, userId: dto.compradorId } },
@@ -412,17 +428,97 @@ export class BazarService {
           status: AnuncioStatus.VENDIDO,
           compradorId: dto.compradorId ?? null,
           vendidoEm: new Date(),
-          compraConfirmadaEm: null,
+          ...SEM_CONFIRMACAO,
         },
       });
-      await this.evento(tx, id, user.id, AnuncioEventoTipo.VENDIDO, { compradorId: dto.compradorId ?? null });
+      await this.evento(tx, id, user.id, AnuncioEventoTipo.VENDIDO, {
+        compradorId: dto.compradorId ?? null,
+        ...(troca ? { compradorAnterior: a.compradorId } : {}),
+      });
     });
 
-    if (dto.compradorId) {
-      const deck = await this.nomeDeck(id);
-      await this.notificar(dto.compradorId, 'Confirme sua compra na Feira do Rolo', `${user.nick} marcou você como comprador do ${deck}. Confirme se a compra aconteceu.`, id);
+    const deck = await this.nomeDeck(id);
+    if (troca && a.compradorId && a.compradorId !== dto.compradorId) {
+      await this.avisarVendaDesfeita(a.compradorId, deck, user.nick, id);
+    }
+    if (dto.compradorId && dto.compradorId !== (troca ? a.compradorId : null)) {
+      await this.notificar(dto.compradorId, 'Confirme sua compra na Feira do Rolo', `${user.nick} marcou você como comprador do ${deck}. Confirme se a compra aconteceu.`, id, TIPO_NOTIF_COMPRA);
     }
     return this.detalhe(id, user);
+  }
+
+  /** Vendedor desfaz a venda ainda não confirmada: o anúncio volta para a vitrine. */
+  async cancelarVenda(id: string, user: AuthUser): Promise<AnuncioDetalhe> {
+    const a = await this.doDono(id, user);
+    if (a.status !== AnuncioStatus.VENDIDO) throw new ConflictException('Este anúncio não está marcado como vendido.');
+    if (a.compraConfirmadaEm) throw new ConflictException('A compra já foi confirmada pelo comprador.');
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.anuncioBazar.update({
+        where: { id },
+        data: { status: AnuncioStatus.ATIVO, compradorId: null, vendidoEm: null, ...SEM_CONFIRMACAO },
+      });
+      await this.evento(tx, id, user.id, AnuncioEventoTipo.VENDA_CANCELADA, { compradorId: a.compradorId });
+    });
+    if (a.compradorId) await this.avisarVendaDesfeita(a.compradorId, await this.nomeDeck(id), user.nick, id);
+    return this.detalhe(id, user);
+  }
+
+  private async avisarVendaDesfeita(compradorId: string, deck: string, vendedorNick: string, id: string) {
+    await this.fecharPedidosDeConfirmacao(compradorId, id);
+    await this.notificar(compradorId, 'Venda desfeita na Feira do Rolo', `${vendedorNick} desfez a venda do ${deck} para você. Não é preciso confirmar.`, id);
+  }
+
+  /** Some com os botões de confirmar no sino depois que o pedido deixou de valer. */
+  private async fecharPedidosDeConfirmacao(compradorId: string, anuncioId: string) {
+    await this.prisma.notificacao.updateMany({
+      where: { userId: compradorId, tipo: TIPO_NOTIF_COMPRA, referenciaId: anuncioId, lida: false },
+      data: { lida: true },
+    });
+  }
+
+  /**
+   * Rodado pelo agendador: lembra o comprador no 3º dia e encerra o prazo no 7º.
+   * Depois do prazo a venda não conta no perfil, mas o comprador ainda pode confirmar até o 30º dia.
+   */
+  async processarConfirmacoesPendentes(agora = new Date()): Promise<{ lembretes: number; expiradas: number }> {
+    const dias = (n: number) => new Date(agora.getTime() - n * 86_400_000);
+    const pendente = { status: AnuncioStatus.VENDIDO, compradorId: { not: null }, compraConfirmadaEm: null, compraExpiradaEm: null };
+
+    const expirar = await this.prisma.anuncioBazar.findMany({
+      where: { ...pendente, vendidoEm: { lte: dias(DIAS_PRAZO_COMPRA) } },
+      select: { id: true, vendedorId: true, compradorId: true },
+    });
+    for (const a of expirar) {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.anuncioBazar.update({ where: { id: a.id }, data: { compraExpiradaEm: agora } });
+        await this.evento(tx, a.id, a.compradorId!, AnuncioEventoTipo.COMPRA_EXPIRADA, { automatico: true });
+      });
+      const deck = await this.nomeDeck(a.id);
+      await this.notificar(
+        a.vendedorId,
+        'Comprador não confirmou a compra',
+        `O prazo de ${DIAS_PRAZO_COMPRA} dias para confirmar a compra do ${deck} terminou. A venda continua registrada, mas só conta no seu perfil se o comprador confirmar.`,
+        a.id,
+      );
+    }
+
+    const lembrar = await this.prisma.anuncioBazar.findMany({
+      where: { ...pendente, lembreteCompraEm: null, vendidoEm: { lte: dias(DIAS_LEMBRETE_COMPRA), gt: dias(DIAS_PRAZO_COMPRA) } },
+      select: { id: true, compradorId: true, vendedor: { select: { nick: true } } },
+    });
+    for (const a of lembrar) {
+      await this.prisma.anuncioBazar.update({ where: { id: a.id }, data: { lembreteCompraEm: agora } });
+      const deck = await this.nomeDeck(a.id);
+      await this.notificar(
+        a.compradorId!,
+        'Lembrete: confirme sua compra',
+        `${a.vendedor.nick} marcou você como comprador do ${deck}. Confirme se a compra aconteceu.`,
+        a.id,
+        TIPO_NOTIF_COMPRA,
+      );
+    }
+    return { lembretes: lembrar.length, expiradas: expirar.length };
   }
 
   // ───────────────────────── comprador / interessado ─────────────────────────
@@ -460,27 +556,32 @@ export class BazarService {
     };
   }
 
-  async responderCompra(id: string, confirmar: boolean, user: AuthUser): Promise<AnuncioDetalhe> {
+  async responderCompra(id: string, confirmar: boolean, user: AuthUser, motivo?: MotivoRecusaCompra): Promise<AnuncioDetalhe> {
     const a = await this.prisma.anuncioBazar.findUnique({ where: { id } });
     if (!a || a.status !== AnuncioStatus.VENDIDO || a.compradorId !== user.id) {
       throw new ForbiddenException('Você não foi indicado como comprador deste anúncio.');
     }
     if (a.compraConfirmadaEm) throw new ConflictException('Esta compra já foi confirmada.');
+    if (a.vendidoEm && a.vendidoEm.getTime() < Date.now() - DIAS_LIMITE_CONFIRMACAO * 86_400_000) {
+      throw new ConflictException(`O prazo de ${DIAS_LIMITE_CONFIRMACAO} dias para responder esta compra terminou.`);
+    }
 
     await this.prisma.$transaction(async (tx) => {
       await tx.anuncioBazar.update({
         where: { id },
         data: confirmar
-          ? { compraConfirmadaEm: new Date() }
-          : { status: AnuncioStatus.ATIVO, compradorId: null, vendidoEm: null },
+          ? { compraConfirmadaEm: new Date(), compraExpiradaEm: null }
+          : { status: AnuncioStatus.ATIVO, compradorId: null, vendidoEm: null, ...SEM_CONFIRMACAO },
       });
       await this.evento(
         tx,
         id,
         user.id,
         confirmar ? AnuncioEventoTipo.COMPRA_CONFIRMADA : AnuncioEventoTipo.COMPRA_RECUSADA,
+        confirmar ? (a.compraExpiradaEm ? { foraDoPrazo: true } : undefined) : motivo ? { motivo } : undefined,
       );
     });
+    await this.fecharPedidosDeConfirmacao(user.id, id);
 
     const deck = await this.nomeDeck(id);
     await this.notificar(
@@ -496,9 +597,17 @@ export class BazarService {
 
   // ───────────────────────── admin ─────────────────────────
 
-  async listarAdmin(q?: string, status?: AnuncioStatus, userId?: string) {
+  async listarAdmin(q?: string, status?: AnuncioStatus, userId?: string, confirmacao?: 'AGUARDANDO' | 'NAO_CONFIRMADA') {
     const where: Prisma.AnuncioBazarWhereInput = {};
     if (status) where.status = status;
+    if (confirmacao) {
+      Object.assign(where, {
+        status: AnuncioStatus.VENDIDO,
+        compradorId: { not: null },
+        compraConfirmadaEm: null,
+        compraExpiradaEm: confirmacao === 'AGUARDANDO' ? null : { not: null },
+      });
+    }
     if (userId) {
       where.OR = [{ vendedorId: userId }, { compradorId: userId }, { interesses: { some: { userId } } }];
     }
@@ -530,7 +639,7 @@ export class BazarService {
       ...toResumo(a, true),
       vendedor: a.vendedor,
       comprador: a.comprador,
-      compraConfirmadaEm: a.compraConfirmadaEm,
+      compraConfirmadaEm: a.compraConfirmadaEm, compraExpiradaEm: a.compraExpiradaEm,
       removidoMotivo: a.removidoMotivo,
       totalInteressados: a._count.interesses,
       atualizadoEm: a.updatedAt,
@@ -581,7 +690,7 @@ export class BazarService {
     return {
       usuario,
       anuncios: anuncios.map((a) => toResumo(a, true)),
-      compras: compras.map((a) => ({ ...toResumo(a, true), compraConfirmadaEm: a.compraConfirmadaEm })),
+      compras: compras.map((a) => ({ ...toResumo(a, true), compraConfirmadaEm: a.compraConfirmadaEm, compraExpiradaEm: a.compraExpiradaEm })),
       interesses: interesses.map((i) => ({ createdAt: i.createdAt, anuncio: toResumo(i.anuncio, true) })),
     };
   }
@@ -661,11 +770,11 @@ export class BazarService {
   }
 
   /** Notificação nunca derruba a operação principal. */
-  private async notificar(userId: string, titulo: string, mensagem: string, anuncioId: string) {
+  private async notificar(userId: string, titulo: string, mensagem: string, anuncioId: string, tipo = 'bazar') {
     try {
       await this.notificacoes.criar({
         userId,
-        tipo: 'bazar',
+        tipo,
         titulo,
         mensagem,
         referenciaTipo: 'anuncio_bazar',

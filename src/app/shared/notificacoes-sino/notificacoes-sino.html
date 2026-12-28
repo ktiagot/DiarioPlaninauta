@@ -50,7 +50,7 @@
             <div
               class="notificacoes-sino__item"
               [class.notificacoes-sino__item--nao-lida]="!notificacao.lida"
-              (click)="marcarComoLida(notificacao)"
+              (click)="abrir(notificacao)"
               role="menuitem"
             >
               @if (!notificacao.lida) {
@@ -59,6 +59,37 @@
               <div class="notificacoes-sino__content">
                 <span class="notificacoes-sino__item-titulo">{{ notificacao.titulo }}</span>
                 <span class="notificacoes-sino__item-msg">{{ notificacao.mensagem }}</span>
+
+                @if (ehPedidoCompra(notificacao)) {
+                  <div class="notificacoes-sino__compra" (click)="$event.stopPropagation()">
+                    @if (recusandoId() === notificacao.id) {
+                      <app-motivo-recusa
+                        [ocupado]="respondendo() === notificacao.id"
+                        (escolher)="responderCompra(notificacao, false, $event)"
+                        (voltar)="recusandoId.set(null)"
+                      />
+                    } @else {
+                      <div class="notificacoes-sino__acoes">
+                        <button
+                          type="button"
+                          class="notificacoes-sino__aceitar"
+                          [disabled]="respondendo() === notificacao.id"
+                          (click)="responderCompra(notificacao, true)"
+                        >
+                          Confirmar compra
+                        </button>
+                        <button
+                          type="button"
+                          class="notificacoes-sino__rejeitar"
+                          [disabled]="respondendo() === notificacao.id"
+                          (click)="recusandoId.set(notificacao.id)"
+                        >
+                          Não comprei
+                        </button>
+                      </div>
+                    }
+                  </div>
+                }
 
                 @if (ehConviteAcionavel(notificacao)) {
                   <div class="notificacoes-sino__acoes">

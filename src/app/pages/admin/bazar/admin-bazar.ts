@@ -45,6 +45,14 @@ const ROTULO_EVENTO: Record<string, string> = {
   REMOVIDO_ADMIN: 'removeu o anúncio (admin)',
   DENUNCIADO: 'denunciou o anúncio',
   DENUNCIA_ANALISADA: 'analisou uma denúncia',
+  VENDA_CANCELADA: 'desfez a venda',
+  COMPRA_EXPIRADA: 'não confirmou a compra no prazo de 7 dias',
+};
+
+const ROTULO_RECUSA: Record<string, string> = {
+  NAO_NEGOCIEI: 'Não negociou com o vendedor',
+  DESISTIMOS: 'Desistiram da negociação',
+  NAO_RECEBI: 'Não recebeu o produto',
 };
 
 const ROTULO_MOTIVO_EVENTO: Record<string, string> = {
@@ -67,7 +75,7 @@ const ROTULO_CAMPO: Record<string, string> = {
   linkListaCartas: 'Link da lista de cartas',
 };
 
-type FiltroStatus = AnuncioStatus | '';
+type FiltroStatus = AnuncioStatus | '' | 'AGUARDANDO' | 'NAO_CONFIRMADA';
 
 @Component({
   selector: 'app-admin-bazar',
@@ -87,6 +95,8 @@ export class AdminBazarComponent {
     { valor: 'PAUSADO', rotulo: 'Pausados' },
     { valor: 'VENDIDO', rotulo: 'Vendidos' },
     { valor: 'REMOVIDO', rotulo: 'Removidos' },
+    { valor: 'AGUARDANDO', rotulo: 'Aguardando comprador' },
+    { valor: 'NAO_CONFIRMADA', rotulo: 'Não confirmadas' },
   ];
 
   protected readonly q = signal('');
@@ -137,7 +147,7 @@ export class AdminBazarComponent {
     this.carregando.set(true);
     this.erro.set(null);
     this.bazar
-      .listarAdmin({ q: this.q(), status: this.filtroStatus(), userId: this.filtroUsuario()?.id })
+      .listarAdmin({ q: this.q(), userId: this.filtroUsuario()?.id, ...this.filtroApi() })
       .subscribe({
         next: (lista) => {
           this.anuncios.set(lista);
@@ -153,6 +163,11 @@ export class AdminBazarComponent {
           this.carregando.set(false);
         },
       });
+  }
+
+  private filtroApi(): { status?: AnuncioStatus | ''; confirmacao?: 'AGUARDANDO' | 'NAO_CONFIRMADA' } {
+    const f = this.filtroStatus();
+    return f === 'AGUARDANDO' || f === 'NAO_CONFIRMADA' ? { confirmacao: f } : { status: f };
   }
 
   protected escolherStatus(s: FiltroStatus): void {
@@ -235,7 +250,18 @@ export class AdminBazarComponent {
       case 'FOTO_ADICIONADA':
         return [`${d['quantidade']} foto(s)`];
       case 'VENDIDO':
-        return [d['compradorId'] ? `Comprador: ${this.nickDe(String(d['compradorId']))}` : 'Vendido fora do portal'];
+        return [
+          d['compradorId'] ? `Comprador: ${this.nickDe(String(d['compradorId']))}` : 'Vendido fora do portal',
+          ...(d['compradorAnterior'] ? [`Trocou o comprador (antes: ${this.nickDe(String(d['compradorAnterior']))})`] : []),
+        ];
+      case 'COMPRA_RECUSADA':
+        return d['motivo'] ? [`Motivo: ${ROTULO_RECUSA[String(d['motivo'])] ?? d['motivo']}`] : [];
+      case 'COMPRA_CONFIRMADA':
+        return d['foraDoPrazo'] ? ['Confirmou depois do prazo de 7 dias'] : [];
+      case 'COMPRA_EXPIRADA':
+        return ['Registrado automaticamente'];
+      case 'VENDA_CANCELADA':
+        return d['compradorId'] ? [`Comprador era ${this.nickDe(String(d['compradorId']))}`] : [];
       case 'REMOVIDO_ADMIN':
         return [`Motivo: ${d['motivo']}`];
       case 'DENUNCIADO':

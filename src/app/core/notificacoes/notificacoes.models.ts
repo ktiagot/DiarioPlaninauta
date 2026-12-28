@@ -11,6 +11,8 @@ export interface Notificacao {
     | 'checkin_lembrete'
     | 'analise_vaga'
     | 'convite_mesa'
+    | 'bazar'
+    | 'bazar_compra'
     | 'geral';
   titulo: string;
   mensagem: string;

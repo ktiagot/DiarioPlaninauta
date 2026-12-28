@@ -34,16 +34,27 @@
               <span>
                 <strong>{{ c.titulo }}</strong>
                 <span>{{ c.vendedor?.nick }} marcou você como comprador, por {{ preco(c.preco) }}.</span>
+                @if (c.compraExpiradaEm) {
+                  <span class="pendente__prazo">O prazo de 7 dias acabou, mas você ainda pode confirmar.</span>
+                }
               </span>
             </a>
-            <div class="pendente__acoes">
-              <button type="button" class="btn btn--primario" [disabled]="ocupadoId() === c.id" (click)="responderCompra(c, true)">
-                Sim, comprei
-              </button>
-              <button type="button" class="btn btn--ghost" [disabled]="ocupadoId() === c.id" (click)="responderCompra(c, false)">
-                Não comprei
-              </button>
-            </div>
+            @if (recusandoId() === c.id) {
+              <app-motivo-recusa
+                [ocupado]="ocupadoId() === c.id"
+                (escolher)="responderCompra(c, false, $event)"
+                (voltar)="recusandoId.set(null)"
+              />
+            } @else {
+              <div class="pendente__acoes">
+                <button type="button" class="btn btn--primario" [disabled]="ocupadoId() === c.id" (click)="responderCompra(c, true)">
+                  Sim, comprei
+                </button>
+                <button type="button" class="btn btn--ghost" [disabled]="ocupadoId() === c.id" (click)="recusandoId.set(c.id)">
+                  Não comprei
+                </button>
+              </div>
+            }
           </article>
         }
       </section>
@@ -79,6 +90,19 @@
               </div>
               <span class="item__preco">{{ preco(a.preco) }}</span>
               <span class="item__meta">{{ situacao(a) }}</span>
+              @if (vendaPendente(a)) {
+                <div class="item__acoes">
+                  <span class="item__espaco"></span>
+                  @if (a.interessados.length) {
+                    <button type="button" class="btn btn--ghost btn--mini" [disabled]="ocupadoId() === a.id" (click)="abrirVenda(a)">
+                      Trocar comprador
+                    </button>
+                  }
+                  <button type="button" class="btn btn--ghost btn--mini" [disabled]="ocupadoId() === a.id" (click)="desfazerVenda(a)">
+                    Desfazer venda
+                  </button>
+                </div>
+              }
               @if (a.status === 'REMOVIDO' && a.removidoMotivo) {
                 <p class="item__motivo">Removido pela organização: {{ a.removidoMotivo }}</p>
               }

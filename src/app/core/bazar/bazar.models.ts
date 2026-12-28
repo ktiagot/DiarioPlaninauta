@@ -55,6 +55,20 @@ export interface UsuarioBazar {
 export type AnuncioTipo = 'PRECON' | 'MONTADO' | 'CARTA';
 
 /** Brackets oficiais de Commander (nome usado pela Wizards). */
+/** Por que o comprador disse que não comprou (opcional; vai para o rastro do admin). */
+export type MotivoRecusaCompra = 'NAO_NEGOCIEI' | 'DESISTIMOS' | 'NAO_RECEBI';
+export const MOTIVOS_RECUSA_COMPRA: { valor: MotivoRecusaCompra; rotulo: string }[] = [
+  { valor: 'NAO_NEGOCIEI', rotulo: 'Não negociei com essa pessoa' },
+  { valor: 'DESISTIMOS', rotulo: 'Desistimos da negociação' },
+  { valor: 'NAO_RECEBI', rotulo: 'Não recebi o produto' },
+];
+
+/** O comprador pode responder até 30 dias depois de marcado (igual ao backend). */
+export const DIAS_LIMITE_CONFIRMACAO = 30;
+export function podeResponderCompra(vendidoEm: string | null): boolean {
+  return !vendidoEm || Date.now() - new Date(vendidoEm).getTime() < DIAS_LIMITE_CONFIRMACAO * 86_400_000;
+}
+
 export const BRACKETS = [
   { valor: 1, rotulo: 'Exhibition' },
   { valor: 2, rotulo: 'Core' },
@@ -187,6 +201,7 @@ export interface AnuncioDetalhe extends AnuncioResumo {
   souComprador: boolean;
   jaTenhoInteresse: boolean;
   compraConfirmadaEm: string | null;
+  compraExpiradaEm: string | null;
   minhaDenuncia?: { motivo: DenunciaMotivo; createdAt: string } | null;
   totalInteressados?: number;
   comprador?: UsuarioBazar | null;
@@ -207,11 +222,13 @@ export interface MeuAnuncio extends AnuncioResumo {
   removidoMotivo: string | null;
   comprador: UsuarioBazar | null;
   compraConfirmadaEm: string | null;
+  compraExpiradaEm: string | null;
   interessados: Interessado[];
 }
 
 export interface MinhaCompra extends AnuncioResumo {
   compraConfirmadaEm: string | null;
+  compraExpiradaEm: string | null;
 }
 
 export interface MeusAnuncios {
@@ -260,6 +277,7 @@ export interface AnuncioAdmin extends AnuncioResumo {
   vendedor: UsuarioAdmin & { cidade: string | null; estado: string | null };
   comprador: UsuarioAdmin | null;
   compraConfirmadaEm: string | null;
+  compraExpiradaEm: string | null;
   removidoMotivo: string | null;
   totalInteressados: number;
   atualizadoEm: string;
