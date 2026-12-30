@@ -40,16 +40,119 @@
 
 .precompeonato-tabela__empty {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: var(--space-3);
   padding: 4rem 1rem;
   text-align: center;
 }
 
-.precompeonato-tabela__empty-message {
+.precompeonato-tabela__empty-titulo {
   margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.precompeonato-tabela__empty-message {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--text-2);
   font-size: var(--fs-base);
-  color: var(--text-3);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+// Guia acima da tabela: zonas, formato e glossário. Texto curto, linhas de até ~70 caracteres.
+.precompeonato-tabela__guia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.precompeonato-tabela__aviso {
+  max-width: 42rem;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.precompeonato-tabela__formato {
+  max-width: 42rem;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    color: var(--text-1);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--sys-color-primary) 55%, transparent);
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--sys-color-primary);
+    }
+  }
+
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: var(--space-1) 0 0;
+    padding-left: 1.25rem;
+  }
+
+  li::marker {
+    color: var(--sys-color-primary);
+    font-weight: 700;
+  }
+}
+
+.precompeonato-tabela__glossario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  max-width: 64rem;
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+
+  div {
+    display: flex;
+    gap: 0.35rem;
+    max-width: 34rem;
+  }
+
+  dt {
+    flex-shrink: 0;
+    color: var(--text-1);
+    font-weight: 700;
+  }
+
+  dt::after {
+    content: ':';
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.precompeonato-tabela__table abbr {
+  text-decoration: none;
+  cursor: help;
 }
 
 .precompeonato-tabela__wrap {
@@ -57,9 +160,7 @@
   overflow-x: auto;
   border-radius: 1rem;
   border: 1px solid var(--border-2);
-  background: rgba(217, 217, 217, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--surface-1);
 }
 
 .precompeonato-tabela__table {
@@ -69,8 +170,8 @@
 
   --mat-table-background-color: transparent;
   --mat-table-header-headline-color: var(--sys-color-primary);
-  --mat-table-row-item-label-text-color: rgba(255, 255, 255, 0.9);
-  --mat-table-row-item-outline-color: rgba(255, 255, 255, 0.1);
+  --mat-table-row-item-label-text-color: var(--text-1);
+  --mat-table-row-item-outline-color: var(--border-1);
 }
 
 .precompeonato-tabela__table .mat-mdc-header-cell {
@@ -84,7 +185,7 @@
 
 .precompeonato-tabela__table .mat-mdc-cell {
   font-size: var(--fs-sm);
-  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  border-bottom-color: var(--border-1) !important;
 }
 
 .precompeonato-tabela__table .mat-mdc-row:hover .mat-mdc-cell {
@@ -93,23 +194,17 @@
 
 .precompeonato-tabela__row--primeiro {
   .mat-mdc-cell {
-    background: rgba(212, 160, 23, 0.18);
+    background: color-mix(in srgb, var(--color-gold) 14%, transparent);
   }
 
   &:hover .mat-mdc-cell {
-    background: rgba(212, 160, 23, 0.28);
+    background: color-mix(in srgb, var(--color-gold) 22%, transparent);
   }
 
-  .precompeonato-tabela__posicao {
-    color: #ffd700;
-  }
-
-  .precompeonato-tabela__nome {
-    color: #ffd700;
-  }
-
+  .precompeonato-tabela__posicao,
+  .precompeonato-tabela__nome,
   .precompeonato-tabela__pontos {
-    color: #ffd700;
+    color: var(--color-gold);
   }
 }
 
@@ -150,7 +245,7 @@
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--sys-color-primary) 55%, transparent);
   text-underline-offset: 0.2em;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out);
 
   &:hover {
     color: var(--sys-color-primary);
@@ -160,7 +255,7 @@
 
 .precompeonato-tabela__pontos {
   font-weight: 700;
-  color: var(--sys-color-primary, var(--sys-color-primary));
+  color: var(--sys-color-primary);
 }
 
 .precompeonato-tabela__filtros {
@@ -192,12 +287,6 @@
   }
 }
 
-.precompeonato-tabela__legenda {
-  margin: 0.25rem 0 0;
-  font-size: var(--fs-xs);
-  color: var(--text-3);
-}
-
 .precompeonato-tabela__row--playoff {
   .mat-mdc-cell {
     background: var(--surface-1);
@@ -211,7 +300,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
-  margin: 0.5rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--fs-xs);
@@ -231,12 +320,79 @@
   border-radius: 3px;
 
   &--final {
-    background: rgba(212, 160, 23, 0.6);
+    background: color-mix(in srgb, var(--color-gold) 60%, transparent);
   }
   &--semi {
     background: color-mix(in srgb, var(--sys-color-primary) 45%, transparent);
   }
   &--playoff {
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--surface-3);
+    outline: 1px solid var(--border-2);
   }
+}
+
+// Linha de corte entre zonas: traço grosso na cor da zona acima, com o texto
+// da vaga. A zona fica escrita, não só colorida.
+.precompeonato-tabela__table .precompeonato-tabela__corte {
+  height: auto;
+
+  .mat-mdc-cell {
+    padding-block: var(--space-1);
+    border-top: 2px solid var(--corte-cor);
+    border-bottom: 0 !important;
+    background: transparent !important;
+  }
+
+  &[data-zona='final'] {
+    --corte-cor: var(--color-gold);
+  }
+
+  &[data-zona='semifinal'] {
+    --corte-cor: var(--sys-color-primary);
+  }
+
+  &[data-zona='playoff'] {
+    --corte-cor: var(--text-3);
+  }
+
+  &:hover .mat-mdc-cell {
+    background: transparent !important;
+  }
+}
+
+.precompeonato-tabela__corte-texto {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--corte-cor);
+}
+
+// Linha do jogador logado: contorno claro e selo "Você", por cima da cor da zona.
+.precompeonato-tabela__table .precompeonato-tabela__row--eu .mat-mdc-cell {
+  box-shadow:
+    inset 0 1px 0 var(--text-1),
+    inset 0 -1px 0 var(--text-1);
+
+  &:first-child {
+    box-shadow:
+      inset 1px 1px 0 var(--text-1),
+      inset 0 -1px 0 var(--text-1);
+  }
+
+  &:last-child {
+    box-shadow:
+      inset -1px 1px 0 var(--text-1),
+      inset 0 -1px 0 var(--text-1);
+  }
+}
+
+.precompeonato-tabela__voce {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--text-1);
+  color: var(--sys-color-bg);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  vertical-align: middle;
 }

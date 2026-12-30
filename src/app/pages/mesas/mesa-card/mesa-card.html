@@ -1,13 +1,16 @@
-<mat-card class="mesa-card">
+<mat-card class="mesa-card" [class.mesa-card--sua]="souDaMesa() === true">
   <mat-card-header class="mesa-card__header">
     <span mat-card-avatar class="mesa-card__title-icon">
       <mat-icon>groups</mat-icon>
     </span>
-    <mat-card-title class="mesa-card__title">MESA {{ mesa().numeroMesa }}</mat-card-title>
+    <mat-card-title class="mesa-card__title">Mesa {{ mesa().numeroMesa }}</mat-card-title>
     <mat-card-subtitle class="mesa-card__subtitle">
       {{ mesa().jogadores.length }} jogadores
     </mat-card-subtitle>
     <div class="mesa-card__header-actions">
+      @if (souDaMesa() === true) {
+        <span class="mesa-card__sua">Sua mesa</span>
+      }
       @if (linkPartidaSalvo()) {
         <a
           class="mesa-card__watch-tag"
@@ -72,7 +75,7 @@
     @if (mostrarResultado()) {
       <div class="mesa-card__drag-hint-row">
         <p class="mesa-card__drag-hint">
-          {{ resultadoEmpate() ? 'Marque quem empatou' : 'Arraste para definir posições' }}
+          {{ resultadoEmpate() ? 'Marque quem empatou' : 'Arraste ou use as setas para definir as posições' }}
         </p>
         <mat-slide-toggle
           class="mesa-card__empate-toggle"
@@ -152,6 +155,31 @@
                 {{ jogador.deckNome }}
               </span>
             }
+          }
+
+          @if (mostrarResultado() && !somenteLeitura() && !resultadoEmpate()) {
+            <div class="mesa-jogador__mover" role="group" [attr.aria-label]="'Mover ' + displayNome(jogador)">
+              <button
+                mat-icon-button
+                type="button"
+                class="mesa-jogador__mover-btn"
+                [disabled]="i === 0"
+                [attr.aria-label]="'Subir ' + displayNome(jogador) + ' para ' + i + 'º'"
+                (click)="mover(i, -1); $event.stopPropagation()"
+              >
+                <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                class="mesa-jogador__mover-btn"
+                [disabled]="i === jogadoresOrdenados().length - 1"
+                [attr.aria-label]="'Descer ' + displayNome(jogador) + ' para ' + (i + 2) + 'º'"
+                (click)="mover(i, 1); $event.stopPropagation()"
+              >
+                <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+              </button>
+            </div>
           }
 
           @if (mostrarResultado() && resultadoEmpate()) {

@@ -1,0 +1,212 @@
+:host {
+  display: block;
+  width: min(100%, 56rem);
+}
+
+.sua-rodada {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  text-align: left;
+
+  // $bp-md
+  @media (min-width: 768px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-8);
+    padding: var(--space-6);
+  }
+}
+
+// Rodada valendo: o cartão esquenta com a cor da marca.
+.sua-rodada--ao-vivo {
+  border-color: var(--border-accent);
+  background: color-mix(in srgb, var(--sys-color-primary) 8%, var(--surface-1));
+}
+
+.sua-rodada__agora {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.sua-rodada__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.sua-rodada__ao-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--sys-color-primary) 18%, transparent);
+  color: var(--sys-color-primary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.sua-rodada__pulso {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: sua-rodada-pulso 1.8s var(--ease-out) infinite;
+}
+
+@keyframes sua-rodada-pulso {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--sys-color-primary) 60%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.5rem transparent;
+  }
+}
+
+.sua-rodada__texto,
+.sua-rodada__nota {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  max-width: 60ch;
+}
+
+.sua-rodada__nota {
+  color: var(--text-3);
+}
+
+.sua-rodada__adversarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sua-rodada__adversario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.sua-rodada__nick {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sua-rodada__comandante {
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sua-rodada__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-1);
+
+  .mat-mdc-button-base {
+    min-height: var(--target-min);
+  }
+
+  mat-icon {
+    margin-right: var(--space-1);
+  }
+}
+
+// Classificação: número com a cor da zona e o rótulo sempre escrito
+// (a cor nunca é a única pista).
+.sua-rodada__posicao {
+  --zona-cor: var(--text-2);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-1);
+
+  // $bp-md
+  @media (min-width: 768px) {
+    min-width: 13rem;
+    padding-top: 0;
+    padding-left: var(--space-6);
+    border-top: 0;
+    border-left: 1px solid var(--border-1);
+  }
+
+  &[data-zona='final'] {
+    --zona-cor: var(--color-gold);
+  }
+
+  &[data-zona='semifinal'] {
+    --zona-cor: var(--sys-color-primary);
+  }
+
+  &[data-zona='playoff'] {
+    --zona-cor: var(--text-1);
+  }
+}
+
+.sua-rodada__posicao-linha {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.sua-rodada__ranking {
+  color: var(--zona-cor);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.sua-rodada__de {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.sua-rodada__zona {
+  margin: 0;
+  color: var(--zona-cor);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.sua-rodada__corte {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}

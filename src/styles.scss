@@ -293,11 +293,13 @@ textarea:not(.mat-mdc-input-element) {
   }
 }
 
+// Texto sobre a primária segue o token do tema: no padrão é preto (branco sobre
+// #f58220 dá 2,6:1, abaixo do mínimo de 4,5:1); no tema personalizado o admin escolhe.
 .mat-mdc-unelevated-button.mat-primary:not(:disabled):not(.mat-mdc-button-disabled) {
   --mat-button-filled-container-color: var(--sys-color-primary);
-  --mat-button-filled-label-text-color: #{$sys-color-white};
-  --mat-button-filled-state-layer-color: #{$sys-color-white};
-  --mat-button-filled-ripple-color: color-mix(in srgb, #{$sys-color-white} 12%, transparent);
+  --mat-button-filled-label-text-color: var(--sys-color-on-primary);
+  --mat-button-filled-state-layer-color: var(--sys-color-on-primary);
+  --mat-button-filled-ripple-color: color-mix(in srgb, var(--sys-color-on-primary) 12%, transparent);
 }
 
 .mat-mdc-unelevated-button.mat-secondary:not(:disabled):not(.mat-mdc-button-disabled),

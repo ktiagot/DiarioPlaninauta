@@ -3,9 +3,11 @@
 }
 
 .precompeonato-hero {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   gap: var(--space-3);
   padding: var(--space-2) 0 0;
 }
@@ -20,10 +22,20 @@
 }
 
 .precompeonato-hero__banner {
+  display: block;
   max-width: 100%;
-  max-height: 220px;
-  object-fit: cover;
+  height: auto;
+  /* Teto de altura = faixa 3:1 da largura do hero. A imagem nunca é cortada: só reduz e fica centralizada. */
+  max-height: calc(100cqi / 3);
   border-radius: var(--radius-md);
+}
+
+.precompeonato-hero__placeholder {
+  /* Mesmo teto do banner: enquanto o campeonato carrega, o espaço já fica reservado. */
+  width: 100%;
+  height: calc(100cqi / 3);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
 }
 
 .precompeonato-hero__subtitle {
@@ -57,12 +69,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3);
 }
 
 .precompeonato-hero__stats {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-1) var(--space-6);
   margin: 0;
   color: var(--text-3);
@@ -183,99 +197,18 @@
   text-align: center;
 }
 
-.precompeonato-empty__message {
+.precompeonato-empty__titulo {
   margin: 0;
-  font-size: var(--fs-base);
-  color: var(--text-3);
-}
-
-// Timer countdown
-.timer-section {
-  text-align: center;
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
-  background: var(--surface-1);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--border-1);
-  border-radius: 16px;
-  width: 100%;
-  max-width: 28rem;
-}
-
-.timer-label {
-  color: var(--sys-color-primary);
+  color: var(--text-1);
+  font-size: var(--fs-lg);
   font-weight: 700;
-  margin-bottom: 1rem;
 }
 
-.timer-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
-
-  @media (max-width: 480px) {
-    gap: 0.4rem;
-  }
-}
-
-.timer-unit {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-  background: var(--surface-1);
-  border-radius: 12px;
-  padding: 1rem;
-
-  @media (max-width: 480px) {
-    padding: 0.6rem 0.35rem;
-  }
-}
-
-.timer-num {
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--sys-color-primary);
-  line-height: 1;
-
-  @media (max-width: 480px) {
-    font-size: 1.4rem;
-  }
-}
-
-.timer-txt {
-  font-size: var(--fs-xs);
-  color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-// Aviso de rodada
-.notif-rodada {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-accent);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--sys-color-primary) 10%, transparent);
-
-  strong {
-    color: var(--text-1);
-  }
-
-  p {
-    margin: 2px 0 0;
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-  }
-}
-
-.notif-icon {
-  flex-shrink: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--sys-color-primary);
-  font-size: var(--fs-2xl);
+.precompeonato-empty__message {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  text-wrap: pretty;
 }

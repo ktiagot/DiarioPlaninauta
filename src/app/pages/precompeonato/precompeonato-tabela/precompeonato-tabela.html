@@ -1,25 +1,68 @@
 <section class="precompeonato-tabela" aria-label="Tabela de classificação">
   <header class="precompeonato-tabela__header">
     <h2 class="precompeonato-tabela__title">Classificação</h2>
-    <p class="precompeonato-tabela__subtitle">
-      {{ dataSource().length }}
-      {{ dataSource().length === 1 ? 'jogador' : 'jogadores' }}
-      @if (searchQuery().trim()) {
-        encontrados
+    @if (totalBase()) {
+      <p class="precompeonato-tabela__subtitle">
+        @if (buscaAtiva()) {
+          {{ dataSource().length }} de {{ totalBase() }} {{ totalBase() === 1 ? 'jogador' : 'jogadores' }}
+        } @else {
+          {{ totalBase() }} {{ totalBase() === 1 ? 'jogador' : 'jogadores' }}
+        }
+      </p>
+    }
+  </header>
+
+  @if (mostrarZonas() && totalBase()) {
+    <div class="precompeonato-tabela__guia">
+      @if (!classificacaoIniciada()) {
+        <p class="precompeonato-tabela__aviso">
+          A pontuação começa a contar quando a Rodada 1 for finalizada. Até lá, todos estão empatados com 0 ponto.
+        </p>
       }
-    </p>
-    <p class="precompeonato-tabela__legenda">
-      Desempate: pontos, eliminações, PC e OPC. PC = pontos de cada rodada x peso da rodada;
-      OPC = soma do PC dos oponentes enfrentados.
-    </p>
-    @if (mostrarZonas()) {
+
       <ul class="precompeonato-tabela__zonas" aria-label="Zonas de classificação">
         <li><span class="precompeonato-tabela__zona precompeonato-tabela__zona--final"></span>1º: direto na final</li>
         <li><span class="precompeonato-tabela__zona precompeonato-tabela__zona--semi"></span>2º ao {{ SEMIFINAL_ATE }}º: semifinais</li>
-        <li><span class="precompeonato-tabela__zona precompeonato-tabela__zona--playoff"></span>{{ SEMIFINAL_ATE + 1 }}º ao {{ PLAYOFF_ATE }}º: playoffs</li>
+        <li><span class="precompeonato-tabela__zona precompeonato-tabela__zona--playoff"></span>{{ SEMIFINAL_ATE + 1 }}º ao {{ PLAYOFF_ATE }}º: repescagem</li>
       </ul>
-    }
-  </header>
+
+      <details class="precompeonato-tabela__formato">
+        <summary>Como funciona o torneio</summary>
+        <ol>
+          <li>
+            São {{ TOTAL_SUICAS }} rodadas no formato suíço. A cada rodada, as mesas são sorteadas
+            e cada jogador soma pontos pela posição em que terminou.
+          </li>
+          <li>
+            Depois da última rodada suíça, o 1º colocado vai direto para a final. Do 2º ao
+            {{ SEMIFINAL_ATE }}º, os jogadores entram nas semifinais.
+          </li>
+          <li>
+            Do {{ SEMIFINAL_ATE + 1 }}º ao {{ PLAYOFF_ATE }}º, os jogadores disputam a repescagem.
+            O vencedor de cada mesa ganha uma vaga numa semifinal.
+          </li>
+          <li>Os vencedores das semifinais encontram o 1º colocado na final.</li>
+        </ol>
+      </details>
+    </div>
+  }
+
+  @if (totalBase()) {
+    <dl class="precompeonato-tabela__glossario">
+      <div>
+        <dt>Desempate</dt>
+        <dd>pontos, depois eliminações, PC e OPC.</dd>
+      </div>
+      <div>
+        <dt>PC</dt>
+        <dd>pontos de cada rodada multiplicados pelo peso dela (Rodada 1 vale 4, Rodada 2 vale 3…).</dd>
+      </div>
+      <div>
+        <dt>OPC</dt>
+        <dd>soma do PC dos adversários que você enfrentou.</dd>
+      </div>
+    </dl>
+  }
 
   <div class="precompeonato-tabela__filtros">
     <mat-form-field appearance="outline" class="precompeonato-tabela__campeonato">
@@ -36,41 +79,61 @@
       </mat-select>
     </mat-form-field>
 
-    <mat-form-field appearance="outline" class="precompeonato-tabela__search">
-      <fa-icon matPrefix [icon]="faMagnifyingGlass" class="precompeonato-tabela__search-icon" />
-      <input
-        matInput
-        type="search"
-        placeholder="Buscar por posição, nome, nick, comandante ou pontos..."
-        [ngModel]="searchQuery()"
-        (ngModelChange)="onSearchChange($event)"
-        aria-label="Filtrar tabela de classificação"
-      />
-    </mat-form-field>
+    @if (totalBase()) {
+      <mat-form-field appearance="outline" class="precompeonato-tabela__search">
+        <fa-icon matPrefix [icon]="faMagnifyingGlass" class="precompeonato-tabela__search-icon" />
+        <input
+          matInput
+          type="search"
+          placeholder="Posição, jogador ou comandante"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="onSearchChange($event)"
+          aria-label="Filtrar a classificação por posição, jogador, comandante ou pontos"
+        />
+      </mat-form-field>
+    }
   </div>
 
   @if (carregandoRanking()) {
+    <app-skeleton forma="linha" [quantidade]="6" rotulo="Carregando classificação…" />
+  } @else if (erroRanking()) {
+    <app-estado-erro titulo="Classificação indisponível" [mensagem]="erroRanking()!" (tentar)="onFiltroChange(filtroCampeonato())" />
+  } @else if (!totalBase()) {
     <div class="precompeonato-tabela__empty">
-      <p class="precompeonato-tabela__empty-message">Carregando ranking...</p>
+      <p class="precompeonato-tabela__empty-titulo">Classificação vazia</p>
+      <p class="precompeonato-tabela__empty-message">
+        @if (filtroCampeonato() === FILTRO_ATUAL) {
+          Ainda não há inscritos neste campeonato. A tabela aparece quando o primeiro jogador se inscrever.
+        } @else {
+          Não há jogadores pontuados neste campeonato.
+        }
+      </p>
     </div>
   } @else if (dataSource().length === 0) {
     <div class="precompeonato-tabela__empty">
-      <p class="precompeonato-tabela__empty-message">Nenhum resultado para o filtro atual.</p>
+      <p class="precompeonato-tabela__empty-message">Nenhum jogador com “{{ searchQuery().trim() }}”.</p>
+      <button mat-stroked-button type="button" (click)="onSearchChange('')">Limpar busca</button>
     </div>
   } @else {
     <div class="precompeonato-tabela__wrap">
-      <table mat-table [dataSource]="dataSource()" class="precompeonato-tabela__table">
+      <table mat-table [dataSource]="linhas()" class="precompeonato-tabela__table">
         <ng-container matColumnDef="posicao">
-          <th mat-header-cell *matHeaderCellDef>Posições</th>
+          <th mat-header-cell *matHeaderCellDef>Posição</th>
           <td mat-cell *matCellDef="let jogador">
             <span class="precompeonato-tabela__posicao">#{{ jogador.ranking }}</span>
+            @if (rotuloZona(jogador); as zona) {
+              <span class="sr-only">, {{ zona }}</span>
+            }
           </td>
         </ng-container>
 
         <ng-container matColumnDef="jogador">
-          <th mat-header-cell *matHeaderCellDef>Primeiro nome / Nick discord</th>
+          <th mat-header-cell *matHeaderCellDef>Jogador</th>
           <td mat-cell *matCellDef="let jogador">
             <span class="precompeonato-tabela__nome">{{ displayNome(jogador) }}</span>
+            @if (ehEu(jogador)) {
+              <span class="precompeonato-tabela__voce">Você</span>
+            }
           </td>
         </ng-container>
 
@@ -101,33 +164,33 @@
         </ng-container>
 
         <ng-container matColumnDef="eliminacoes">
-          <th mat-header-cell *matHeaderCellDef>Eliminação</th>
+          <th mat-header-cell *matHeaderCellDef>Eliminações</th>
           <td mat-cell *matCellDef="let jogador">{{ jogador.eliminacoes }}</td>
         </ng-container>
 
         <ng-container matColumnDef="pc">
-          <th
-            mat-header-cell
-            *matHeaderCellDef
-            title="PC (pontos de confronto): pontos de cada rodada multiplicados pelo peso da rodada (R1 vale 4, R2 vale 3...). Desempate do formato suíço."
-          >
-            PC
-          </th>
+          <th mat-header-cell *matHeaderCellDef><abbr title="Pontos de confronto">PC</abbr></th>
           <td mat-cell *matCellDef="let jogador">{{ jogador.pc ?? '—' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="opc">
-          <th
-            mat-header-cell
-            *matHeaderCellDef
-            title="OPC (PC dos oponentes): soma do PC de todos os adversários que você enfrentou. Desempate do formato suíço."
-          >
-            OPC
-          </th>
+          <th mat-header-cell *matHeaderCellDef><abbr title="PC dos oponentes">OPC</abbr></th>
           <td mat-cell *matCellDef="let jogador">{{ jogador.opc ?? '—' }}</td>
         </ng-container>
 
+        <ng-container matColumnDef="corte">
+          <td mat-cell *matCellDef="let linha" [attr.colspan]="displayedColumns.length">
+            <span class="precompeonato-tabela__corte-texto">{{ linha.texto }}</span>
+          </td>
+        </ng-container>
+
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let linha; columns: ['corte']; when: ehCorte"
+          class="precompeonato-tabela__corte"
+          [attr.data-zona]="linha.zona"
+        ></tr>
         <tr
           mat-row
           *matRowDef="let row; columns: displayedColumns"

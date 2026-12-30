@@ -47,8 +47,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--target-min);
+  height: var(--target-min);
   border-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--sys-color-primary) 45%, transparent);
   background: color-mix(in srgb, var(--sys-color-primary) 15%, transparent);
@@ -71,8 +71,8 @@
 
 .jogador-card__link-placeholder {
   flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--target-min);
+  height: var(--target-min);
 }
 
 .jogador-card__comandante {

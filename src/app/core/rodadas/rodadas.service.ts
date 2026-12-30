@@ -9,6 +9,7 @@ import { catchError } from 'rxjs/operators';
 
 
 import { API_URL } from '../config/api.config';
+import { mensagemDeErro } from '../util/mensagem-erro';
 
 import { SessionService } from '../auth/session.service';
 
@@ -97,13 +98,18 @@ export class RodadasService {
 
     return this.http
 
-      .put<void>(`${API_URL}/mesas/${mesaId}/link`, payload, { headers: this.authHeaders() })
+      // Mesa de torneio (MesaTorneio): o endpoint `/mesas/:id/link` é das mesas casuais.
+      .put<void>(`${API_URL}/precompeonato/mesas/${mesaId}/link`, payload, { headers: this.authHeaders() })
 
       .pipe(
 
-        catchError(() =>
+        catchError((err: HttpErrorResponse) =>
 
-          throwError(() => new Error('Não foi possível salvar o link da partida.')),
+          throwError(() => new Error(
+            err.status === 400
+              ? 'Link inválido. Cole o endereço completo da partida.'
+              : mensagemDeErro(err, 'Não foi possível salvar o link da partida.'),
+          )),
 
         ),
 
@@ -127,19 +133,7 @@ export class RodadasService {
 
         map((rodada) => mapRodadaAtual(rodada)),
 
-        catchError((err) => {
-
-          const message =
-
-            err?.error?.message ??
-
-            err?.message ??
-
-            'Não foi possível confirmar as posições.';
-
-          return throwError(() => new Error(Array.isArray(message) ? message.join(' ') : message));
-
-        }),
+        catchError((err) => throwError(() => new Error(mensagemDeErro(err, 'Não foi possível confirmar as posições.')))),
 
       );
 
@@ -165,19 +159,7 @@ export class RodadasService {
 
         map((rodada) => mapRodadaAtual(rodada)),
 
-        catchError((err) => {
-
-          const message =
-
-            err?.error?.message ??
-
-            err?.message ??
-
-            'Não foi possível finalizar a rodada.';
-
-          return throwError(() => new Error(Array.isArray(message) ? message.join(' ') : message));
-
-        }),
+        catchError((err) => throwError(() => new Error(mensagemDeErro(err, 'Não foi possível finalizar a rodada.')))),
 
       );
 

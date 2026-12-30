@@ -11,8 +11,8 @@
         [href]="jogador.deckUrl"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Ver lista"
-        matTooltip="Ver lista"
+        [attr.aria-label]="'Ver lista do deck de ' + nomeExibicao() + ' (abre em nova aba)'"
+        matTooltip="Ver lista do deck"
       >
         <fa-icon [icon]="faDeck" />
       </a>
@@ -21,7 +21,7 @@
     }
   </header>
 
-  <p class="jogador-card__comandante">{{ jogador.comandante }}</p>
+  <p class="jogador-card__comandante"><span class="sr-only">Comandante: </span>{{ jogador.comandante }}</p>
 
   <div class="jogador-card__tags jogador-card__tags--primary">
     @if (jogador.deckNome) {

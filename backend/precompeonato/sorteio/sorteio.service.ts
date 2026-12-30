@@ -524,6 +524,46 @@ export class SorteioService {
     };
   }
 
+  /**
+   * Salva só o link da partida de uma mesa de torneio. Mesmas regras de quem
+   * pode gravar o resultado: jogador da mesa ou admin; rodada finalizada só admin.
+   */
+  async salvarLinkMesa(
+    mesaId: string,
+    linkPartida: string,
+    actor: ResultadoActor,
+  ): Promise<RodadaAtualDto> {
+    const mesa = await this.prisma.mesaTorneio.findUnique({
+      where: { id: mesaId },
+      include: {
+        jogadores: { include: { inscricao: { select: { userId: true } } } },
+        rodada: true,
+      },
+    });
+
+    if (!mesa) {
+      throw new NotFoundException('Mesa não encontrada.');
+    }
+
+    if (mesa.rodada.finalizada && !actor.isAdmin) {
+      throw new ConflictException('A rodada já foi finalizada.');
+    }
+
+    const naMesa = mesa.jogadores.some((j) => j.inscricao.userId === actor.id);
+    if (!actor.isAdmin && !naMesa) {
+      throw new ForbiddenException(
+        'Apenas jogadores desta mesa ou admin podem alterar o link.',
+      );
+    }
+
+    await this.prisma.mesaTorneio.update({
+      where: { id: mesaId },
+      data: { linkPartida: linkPartida.trim() },
+    });
+
+    return this.buildRodadaDto(mesa.rodada);
+  }
+
   async submitMesaResultado(
     mesaId: string,
     dto: SubmitTorneioMesaResultadoDto,
