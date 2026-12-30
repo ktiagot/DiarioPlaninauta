@@ -1,0 +1,92 @@
+<section class="sua-rodada" [class.sua-rodada--ao-vivo]="!!mesa()" aria-labelledby="sua-rodada-titulo">
+  <div class="sua-rodada__agora">
+    @if (rodada() && mesa()) {
+      <h2 id="sua-rodada-titulo" class="sua-rodada__titulo">
+        Sua mesa: Mesa {{ mesa()!.numeroMesa }}
+        <span class="sua-rodada__ao-vivo">
+          <span class="sua-rodada__pulso" aria-hidden="true"></span>
+          {{ tituloRodada() }} em andamento
+        </span>
+      </h2>
+
+      @if (adversarios().length) {
+        <ul class="sua-rodada__adversarios" aria-label="Seus adversários">
+          @for (j of adversarios(); track j.inscricaoId) {
+            <li class="sua-rodada__adversario">
+              <span class="sua-rodada__nick">{{ nome(j) }}</span>
+              @if (j.comandante) {
+                <span class="sua-rodada__comandante">{{ j.comandante }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="sua-rodada__acoes">
+        @if (mesa()!.linkPartida; as link) {
+          <a mat-flat-button color="primary" [href]="link" target="_blank" rel="noopener noreferrer">
+            <mat-icon aria-hidden="true">open_in_new</mat-icon>
+            Abrir partida
+          </a>
+        }
+        <button mat-stroked-button type="button" (click)="verMesa.emit()">
+          {{ mesa()!.validada ? 'Ver resultado da mesa' : 'Ver mesa e lançar resultado' }}
+        </button>
+      </div>
+      @if (!mesa()!.linkPartida && !mesa()!.validada) {
+        <p class="sua-rodada__nota">O link da partida ainda não foi enviado. Quem abrir a sala cola o link na mesa.</p>
+      }
+    } @else if (rodada()) {
+      <h2 id="sua-rodada-titulo" class="sua-rodada__titulo">
+        {{ tituloRodada() }} em andamento
+      </h2>
+      <p class="sua-rodada__texto">Você não está em nenhuma mesa desta rodada.</p>
+    } @else {
+      <h2 id="sua-rodada-titulo" class="sua-rodada__titulo">
+        {{ avisoProximaRodada() ?? 'Nenhuma rodada marcada' }}
+      </h2>
+      <p class="sua-rodada__texto">
+        {{ avisoCheckIn() ?? 'Avisamos no sino e por e-mail quando a próxima rodada abrir o check-in.' }}
+      </p>
+    }
+
+    @if (!mesa() && mostrarCheckIn()) {
+      <div class="sua-rodada__acoes">
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          [disabled]="checkInLoading()"
+          (click)="alternarCheckIn.emit()"
+        >
+          @if (!checkInLoading()) {
+            <mat-icon aria-hidden="true">{{ checkIn()?.checkIn ? 'event_busy' : 'how_to_reg' }}</mat-icon>
+          }
+          @if (checkInLoading()) {
+            <mat-spinner diameter="20" />
+          } @else {
+            <span>
+              {{ checkIn()?.checkIn ? 'Cancelar check-in' : 'Fazer check-in' }}
+              @if (checkIn()?.rodadaNumero; as n) {
+                da Rodada {{ n }}
+              }
+            </span>
+          }
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (posicao(); as p) {
+    <div class="sua-rodada__posicao" [attr.data-zona]="p.zona ?? 'fora'">
+      <p class="sua-rodada__posicao-linha">
+        <span class="sua-rodada__ranking">{{ p.ranking }}º</span>
+        <span class="sua-rodada__de">de {{ totalJogadores() }} · {{ p.pontos }} pts</span>
+      </p>
+      <p class="sua-rodada__zona">{{ p.rotuloZona }}</p>
+      @if (p.corte) {
+        <p class="sua-rodada__corte">{{ p.corte }}</p>
+      }
+    </div>
+  }
+</section>

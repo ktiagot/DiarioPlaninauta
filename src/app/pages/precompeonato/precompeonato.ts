@@ -1,25 +1,18 @@
+import { AbasTecladoDirective } from '../../shared/a11y/abas-teclado.directive';
+import { EstadoErroComponent } from '../../shared/estado-erro/estado-erro';
 import { SkeletonComponent } from '../../shared/skeleton/skeleton';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import {
-  faCheck,
-  faLayerGroup,
-  faMagnifyingGlass,
-  faTableCells,
-  faTableList,
-  faUserCheck,
-  faUserGroup,
-  faUserPlus,
-  faWandSparkles,
-} from '@fortawesome/free-solid-svg-icons';
+import { faMagnifyingGlass, faUserPlus } from '@fortawesome/free-solid-svg-icons';
 
 import { API_URL, bannerSrc } from '../../core/config/api.config';
 import { SessionService } from '../../core/auth/session.service';
@@ -27,15 +20,23 @@ import { JogadorInscrito } from '../../core/inscricoes/inscricoes.models';
 import { InscricoesService } from '../../core/inscricoes/inscricoes.service';
 import { ProximaRodada, Rodada } from '../../core/rodadas/rodadas.models';
 import { RodadasService } from '../../core/rodadas/rodadas.service';
+import { UsersService } from '../../core/users/users.service';
 import { CheckInStatus } from '../../core/sorteio/sorteio.models';
 import { SorteioService } from '../../core/sorteio/sorteio.service';
 import { MesasComponent } from '../mesas/mesas';
 import { InscricaoFormComponent } from './inscricao-form/inscricao-form';
 import { JogadorCardComponent } from './jogador-card/jogador-card';
-import { ChaveMataMataComponent } from './chave-mata-mata/chave-mata-mata';
 import { PrecompeonatoTabelaComponent } from './precompeonato-tabela/precompeonato-tabela';
+import { SuaRodadaComponent } from './sua-rodada/sua-rodada';
 
-type PrecompeonatoViewMode = 'jogadores' | 'mesas' | 'tabela' | 'chave';
+type PrecompeonatoViewMode = 'tabela' | 'mesas' | 'jogadores';
+
+/** Nome de cada aba na URL (a aba interna 'mesas' aparece como Rodadas). */
+const ABA_NA_URL: Record<PrecompeonatoViewMode, string> = {
+  tabela: 'tabela',
+  mesas: 'rodadas',
+  jogadores: 'jogadores',
+};
 
 interface CampeonatoAtual {
   id: string;
@@ -51,19 +52,19 @@ interface CampeonatoAtual {
 @Component({
   selector: 'app-precompeonato',
   imports: [
+    AbasTecladoDirective,
+    EstadoErroComponent,
     SkeletonComponent,
     FormsModule,
     FaIconComponent,
     MatButtonModule,
     MatFormFieldModule,
-    MatIconModule,
     MatInputModule,
-    MatProgressSpinnerModule,
     JogadorCardComponent,
     InscricaoFormComponent,
     MesasComponent,
     PrecompeonatoTabelaComponent,
-    ChaveMataMataComponent,
+    SuaRodadaComponent,
   ],
   templateUrl: './precompeonato.html',
   styleUrl: './precompeonato.scss',
@@ -75,20 +76,18 @@ export class PrecompeonatoComponent implements OnInit {
   private readonly sorteioService = inject(SorteioService);
   private readonly session = inject(SessionService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly usersService = inject(UsersService);
 
   protected readonly bannerSrc = bannerSrc;
 
-  protected readonly faTableCells = faTableCells;
-  protected readonly faTableList = faTableList;
-  protected readonly faUserGroup = faUserGroup;
   protected readonly faUserPlus = faUserPlus;
-  protected readonly faLayerGroup = faLayerGroup;
-  protected readonly faWandSparkles = faWandSparkles;
   protected readonly faMagnifyingGlass = faMagnifyingGlass;
-  protected readonly faUserCheck = faUserCheck;
-  protected readonly faCheck = faCheck;
 
-  protected readonly viewMode = signal<PrecompeonatoViewMode>('jogadores');
+  protected readonly viewMode = signal<PrecompeonatoViewMode>('tabela');
   protected readonly loading = signal(true);
   protected readonly campeonato = signal<CampeonatoAtual | null>(null);
   protected readonly campeonatoLoading = signal(true);
@@ -101,6 +100,8 @@ export class PrecompeonatoComponent implements OnInit {
 
   // Rodada ativa notification
   protected readonly rodadaAtiva = signal<Rodada | null>(null);
+  /** Evita o cartão "Sua rodada" piscar com o estado errado antes da rodada carregar. */
+  protected readonly rodadaAtivaCarregada = signal(false);
 
   // Aviso de próxima rodada agendada (pode não existir)
   protected readonly proximaRodada = signal<ProximaRodada | null>(null);
@@ -113,27 +114,6 @@ export class PrecompeonatoComponent implements OnInit {
     if (p.diasRestantes === 1) return `${nome}: amanhã.`;
     return `${nome}: começa em ${p.diasRestantes} dias.`;
   });
-
-  protected readonly isAdmin = computed(() => {
-    this.session.authRevision();
-    return this.session.isAdmin();
-  });
-
-  protected readonly ctaMesasLabel = computed(() =>
-    this.viewMode() === 'mesas' ? 'Ver Planeswalkers' : 'Ver Mesas da Rodada Atual',
-  );
-
-  protected readonly ctaMesasIcon = computed(() =>
-    this.viewMode() === 'mesas' ? this.faUserGroup : this.faTableCells,
-  );
-
-  protected readonly ctaTabelaLabel = computed(() =>
-    this.viewMode() === 'tabela' ? 'Ver Planeswalkers' : 'Ver tabela',
-  );
-
-  protected readonly ctaTabelaIcon = computed(() =>
-    this.viewMode() === 'tabela' ? this.faUserGroup : this.faTableList,
-  );
 
   protected readonly filteredJogadores = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -203,12 +183,59 @@ export class PrecompeonatoComponent implements OnInit {
     return !!status?.jaInscrito && status.podeCheckIn;
   });
 
+  /**
+   * Nick do jogador logado. É único e é o mesmo da inscrição, então serve para
+   * achar a mesa e a linha dele na classificação sem endpoint novo.
+   */
+  protected readonly meuNick = signal<string | null>(null);
+
+  private ehEu(nick: string | null | undefined): boolean {
+    const meu = this.meuNick()?.trim().toLowerCase();
+    return !!meu && nick?.trim().toLowerCase() === meu;
+  }
+
+  protected readonly minhaMesa = computed(
+    () => this.rodadaAtiva()?.mesas.find((m) => m.jogadores.some((j) => this.ehEu(j.nickname))) ?? null,
+  );
+
+  protected readonly euNaTabela = computed(
+    () => this.jogadores().find((j) => this.ehEu(j.nickname)) ?? null,
+  );
+
+  protected readonly classificacaoIniciada = computed(() => this.jogadores().some((j) => j.pontos > 0));
+
   ngOnInit(): void {
+    this.lerAbaDaUrl();
     this.carregarCampeonato();
     this.carregarJogadores();
     this.carregarCheckIn();
     this.carregarRodadaAtiva();
     this.carregarProximaRodada();
+    this.carregarMeuNick();
+  }
+
+  private carregarMeuNick(): void {
+    const userId = this.session.getUserId();
+    if (!userId) return;
+    this.usersService
+      .findById(userId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (u) => this.meuNick.set(u.nick),
+        error: () => this.meuNick.set(null),
+      });
+  }
+
+  /** "Ver mesa" do cartão: abre a aba Rodadas na rodada em andamento. */
+  protected abrirMinhaMesa(): void {
+    const rodada = this.rodadaAtiva();
+    if (!rodada) return;
+    const fase = rodada.fase ?? 'SUICA';
+    const chave = fase === 'SUICA' ? String(rodada.numero) : fase.toLowerCase();
+    this.viewMode.set('mesas');
+    this.rodadaDaUrl.set(chave);
+    this.escreverUrl({ aba: ABA_NA_URL.mesas, rodada: chave });
+    document.getElementById('precompeonato-abas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   private carregarProximaRodada(): void {
@@ -219,26 +246,45 @@ export class PrecompeonatoComponent implements OnInit {
   }
 
   protected readonly views: { id: PrecompeonatoViewMode; label: string }[] = [
-    { id: 'jogadores', label: 'Jogadores' },
-    { id: 'mesas', label: 'Mesas' },
     { id: 'tabela', label: 'Tabela' },
-    { id: 'chave', label: 'Mata-mata' },
+    { id: 'mesas', label: 'Rodadas' },
+    { id: 'jogadores', label: 'Jogadores' },
   ];
+
+  /** Sub-aba de Rodadas pedida pela URL (`?rodada=3`, `?rodada=final`). */
+  protected readonly rodadaDaUrl = signal<string | null>(null);
 
   protected setView(mode: PrecompeonatoViewMode): void {
     this.viewMode.set(mode);
+    this.rodadaDaUrl.set(null);
+    this.escreverUrl({ aba: mode === 'tabela' ? null : ABA_NA_URL[mode], rodada: null });
   }
 
-  protected toggleMesasView(): void {
-    this.viewMode.update((mode) => (mode === 'mesas' ? 'jogadores' : 'mesas'));
+  protected onRodadaSelecionada(rodada: string): void {
+    this.escreverUrl({ aba: ABA_NA_URL.mesas, rodada });
   }
 
-  protected toggleChaveView(): void {
-    this.viewMode.update((mode) => (mode === 'chave' ? 'jogadores' : 'chave'));
+  /**
+   * `?aba=rodadas&rodada=3` abre direto na sub-aba; links do Discord caem no lugar certo.
+   * Acompanha a URL também com a página já aberta (ex.: link de notificação).
+   */
+  private lerAbaDaUrl(): void {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const aba = Object.entries(ABA_NA_URL).find(([, slug]) => slug === params.get('aba'))?.[0];
+      this.viewMode.set((aba as PrecompeonatoViewMode | undefined) ?? 'tabela');
+      this.rodadaDaUrl.set(aba === 'mesas' ? params.get('rodada') : null);
+    });
   }
 
-  protected toggleTabelaView(): void {
-    this.viewMode.update((mode) => (mode === 'tabela' ? 'jogadores' : 'tabela'));
+  /**
+   * Troca de aba não cria navegação: substitui a URL atual sem rolar a página
+   * nem empilhar histórico (voltar sai do Precompeonato, como esperado).
+   */
+  private escreverUrl(queryParams: Record<string, string | null>): void {
+    const url = this.router
+      .createUrlTree([], { relativeTo: this.route, queryParams, queryParamsHandling: 'merge' })
+      .toString();
+    this.location.replaceState(url);
   }
 
   protected carregarJogadores(): void {
@@ -251,7 +297,7 @@ export class PrecompeonatoComponent implements OnInit {
         this.loading.set(false);
       },
       error: (err: Error) => {
-        this.error.set(err.message ?? 'Erro ao carregar jogadores.');
+        this.error.set(err.message || 'Não foi possível carregar os jogadores. Tente de novo em instantes.');
         this.loading.set(false);
       },
     });
@@ -335,8 +381,12 @@ export class PrecompeonatoComponent implements OnInit {
         } else {
           this.rodadaAtiva.set(null);
         }
+        this.rodadaAtivaCarregada.set(true);
       },
-      error: () => this.rodadaAtiva.set(null),
+      error: () => {
+        this.rodadaAtiva.set(null);
+        this.rodadaAtivaCarregada.set(true);
+      },
     });
   }
 

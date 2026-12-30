@@ -104,57 +104,99 @@
 
 
 
-.mesas-empty__message {
-
+.mesas-empty__titulo {
   margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
 
+.mesas-empty__message {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--text-2);
   font-size: var(--fs-base);
-
-  color: var(--text-3);
-
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 // Abas de histórico de rodadas.
+// Sub-abas em dois grupos (Suíço e Mata-mata), cada um com o rótulo na mesma linha.
 .mesas-tabs {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mesas-tabs__grupo {
+  display: grid;
+  gap: var(--space-2);
+
+  @media (min-width: 768px) { // $bp-md
+    grid-template-columns: 5.5rem 1fr;
+    align-items: start;
+    gap: var(--space-3);
+  }
+}
+
+.mesas-tabs__rotulo {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-2);
+
+  @media (min-width: 768px) { // $bp-md
+    // Alinha com o texto da primeira linha de abas.
+    padding-top: 0.7rem;
+  }
+}
+
+.mesas-tabs__lista {
+  display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .mesas-tab {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: var(--target-min);
   padding: 0.4rem 0.9rem;
   border-radius: 9999px;
   border: 1px solid var(--border-2);
-  background: rgba(217, 217, 217, 0.1);
+  background: var(--surface-2);
   color: var(--text-2);
   font: inherit;
   font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 
-  &:hover:not(:disabled) {
-    background: rgba(217, 217, 217, 0.18);
-    border-color: rgba(255, 255, 255, 0.35);
-    color: var(--sys-color-white, #fff);
+  &:hover:not(:disabled):not([aria-disabled='true']) {
+    background: var(--surface-3);
+    border-color: var(--text-3);
+    color: var(--text-1);
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
     cursor: wait;
     opacity: 0.7;
   }
 
   &--ativa,
-  &--ativa:hover:not(:disabled) {
-    background: var(--sys-color-primary, #f58220);
-    border-color: var(--sys-color-primary, #f58220);
-    color: var(--sys-color-white, #fff);
+  &--ativa:hover:not(:disabled):not([aria-disabled='true']) {
+    background: var(--sys-color-primary);
+    border-color: var(--sys-color-primary);
+    color: var(--sys-color-on-primary);
+
+    // Selo clareia o laranja em vez de escurecer: mantém o texto escuro legível.
+    .mesas-tab__badge {
+      background: rgba(255, 255, 255, 0.35);
+    }
   }
 }
 
@@ -162,12 +204,117 @@
   padding: 0.05rem 0.45rem;
   border-radius: 9999px;
   background: rgba(0, 0, 0, 0.25);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
+
+  // Rodada atual: ponto pulsando, o mesmo sinal do cartão "Sua rodada".
+  &--ao-vivo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+
+    &::before {
+      content: '';
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 50%;
+      background: currentColor;
+      animation: mesas-tab-pulso 1.6s var(--ease-out, ease-out) infinite;
+    }
+  }
+}
+
+// Prevista: ainda não existe, então fica mais apagada que as sorteadas.
+.mesas-tab--prevista:not(.mesas-tab--ativa) {
+  border-style: dashed;
+  background: transparent;
+}
+
+@keyframes mesas-tab-pulso {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mesas-tab__badge--ao-vivo::before {
+    animation: none;
+  }
 }
 
 .mesas-grid--carregando {
   opacity: 0.5;
   pointer-events: none;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* Fase do mata-mata ainda não criada: jogadores previstos pela classificação. */
+.mesa-prevista {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--surface-1);
+  border: 1px dashed var(--border-2);
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+}
+
+.mesa-prevista__titulo {
+  margin: 0 0 0.6rem;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.mesa-prevista__vaga {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--surface-1);
+
+  &--vazia {
+    opacity: 0.55;
+    font-style: italic;
+  }
+}
+
+.mesa-prevista__rotulo {
+  flex-shrink: 0;
+  min-width: 2.6rem;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--sys-color-primary);
+}
+
+.mesa-prevista__nome {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+
+  small {
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    color: var(--text-3);
+  }
+}
+
+.mesa-prevista__cabeca {
+  flex-shrink: 0;
+  padding: 0.05rem 0.5rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--sys-color-primary) 25%, transparent);
+  color: var(--sys-color-primary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
 }

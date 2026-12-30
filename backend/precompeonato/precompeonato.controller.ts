@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Patch,
+  Put,
   Delete,
   Body,
   Query,
@@ -58,6 +59,7 @@ import { AdminCheckInDto } from './dto/admin-checkin.dto';
 import { RodadasListResponseDto } from './dto/rodadas-list.dto';
 import { RodadaAtualDto } from './dto/rodada-atual.dto';
 import { SubmitTorneioMesaResultadoDto } from './dto/submit-torneio-mesa-resultado.dto';
+import { UpdateMesaLinkDto } from '../mesas/dto/update-mesa-link.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../auth/guards/admin.guard';
 import { AuthUser } from '../auth/strategies/jwt.strategy';
@@ -303,6 +305,31 @@ export class PrecompeonatoController {
     @Req() req: { user: AuthUser },
   ): Promise<RodadaAtualDto> {
     return this.sorteioService.submitMesaResultado(mesaId, dto, {
+      id: req.user.id,
+      isAdmin: req.user.isAdmin,
+    });
+  }
+
+  @Put('mesas/:mesaId/link')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Salvar o link da partida de uma mesa de torneio',
+    description: 'Jogador da mesa ou admin. Rodada finalizada: só admin.',
+  })
+  @ApiParam({ name: 'mesaId', description: 'UUID da MesaTorneio' })
+  @ApiOkResponse({ description: 'Rodada atualizada.', type: RodadaAtualDto })
+  @ApiBadRequestResponse()
+  @ApiConflictResponse()
+  @ApiNotFoundResponse()
+  @ApiUnauthorizedResponse()
+  @ApiForbiddenResponse()
+  salvarLinkMesa(
+    @Param('mesaId') mesaId: string,
+    @Body() dto: UpdateMesaLinkDto,
+    @Req() req: { user: AuthUser },
+  ): Promise<RodadaAtualDto> {
+    return this.sorteioService.salvarLinkMesa(mesaId, dto.linkPartida, {
       id: req.user.id,
       isAdmin: req.user.isAdmin,
     });

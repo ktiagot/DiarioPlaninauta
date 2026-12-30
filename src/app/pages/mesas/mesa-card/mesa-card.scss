@@ -55,8 +55,6 @@
   font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--sys-color-white);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 
 .mesa-card__subtitle {
@@ -194,7 +192,7 @@
 
 .mesa-card__drag-hint {
   margin: 0;
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -569,7 +567,7 @@
 
 .mesa-card__kills-summary-title {
   margin: 0;
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -626,8 +624,91 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--sys-color-primary) 22%, transparent);
   color: var(--sys-color-primary);
-  font-size: 0.65rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   text-transform: uppercase;
   vertical-align: middle;
+}
+
+// Mesa do jogador logado: borda e selo com a cor da marca.
+.mesa-card--sua {
+  border-color: var(--border-accent);
+  background-color: color-mix(in srgb, var(--sys-color-primary) 7%, rgba(217, 217, 217, 0.1));
+}
+
+.mesa-card__sua {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--sys-color-primary) 18%, transparent);
+  color: var(--sys-color-primary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+// Setas ↑/↓: alternativa ao arrastar, com alvo de toque de 44px.
+.mesa-jogador__mover {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.mesa-jogador__mover-btn.mat-mdc-icon-button {
+  --mdc-icon-button-state-layer-size: var(--target-min);
+  --mat-icon-button-state-layer-size: var(--target-min);
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  color: var(--text-2);
+
+  &:disabled {
+    color: var(--text-3);
+    opacity: 0.4;
+  }
+}
+
+// No celular a linha quebra: as setas descem para baixo do nome, à direita.
+@media (max-width: 479px) {
+  .mesa-jogador {
+    flex-wrap: wrap;
+  }
+
+  .mesa-jogador__info {
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+}
+
+// Tela estreita: selo "Sua mesa" e "Assistir" descem para baixo do título.
+@media (max-width: 479px) {
+  .mesa-card__header {
+    flex-wrap: wrap;
+  }
+
+  .mesa-card__header-actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+    padding-top: var(--space-2);
+  }
+}
+
+// Alvos de toque de pelo menos 44px (o visual continua compacto).
+.mesa-card__watch-tag,
+.mesa-card__kill-add-btn,
+.mesa-card__confirm-btn {
+  min-height: var(--target-min);
+}
+
+.mesa-card__link-send-btn.mat-mdc-button-base {
+  height: var(--target-min);
+}
+
+.mesa-card__empate-toggle,
+.mesa-jogador__empatou-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
 }

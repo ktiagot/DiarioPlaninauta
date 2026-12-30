@@ -3,8 +3,18 @@
   <section class="precompeonato-hero" aria-label="Campeonato">
     @if (campeonato(); as camp) {
       @if (bannerSrc(camp.bannerUrl); as src) {
-        <!-- Com banner, o próprio banner já traz nome/edição. -->
-        <img class="precompeonato-hero__banner" [src]="src" [alt]="camp.nome" />
+        <!-- Com banner, o próprio banner já traz nome/edição; o h1 fica só para leitor de tela. -->
+        <h1 class="sr-only">{{ camp.nome }}</h1>
+        <!-- width/height só dão a proporção provisória (3:1, a mesma do teto de altura): o espaço fica reservado antes da imagem chegar. -->
+        <img
+          class="precompeonato-hero__banner"
+          [src]="src"
+          alt=""
+          width="1500"
+          height="500"
+          fetchpriority="high"
+          decoding="async"
+        />
       } @else {
         <h1 class="precompeonato-hero__title">{{ camp.nome }}</h1>
         <p class="precompeonato-hero__subtitle">{{ camp.edicao }}</p>
@@ -12,35 +22,39 @@
       @if (camp.descricao) {
         <p class="precompeonato-hero__descricao">{{ camp.descricao }}</p>
       }
-    } @else if (!campeonatoLoading()) {
+    } @else if (campeonatoLoading()) {
+      <div class="precompeonato-hero__placeholder" role="status">
+        <span class="sr-only">Carregando campeonato…</span>
+      </div>
+    } @else {
       <h1 class="precompeonato-hero__title">Precompeonato</h1>
       <p class="precompeonato-hero__subtitle precompeonato-hero__subtitle--vazio">Ainda não há campeonato aberto. Avisamos por notificação quando houver.</p>
     }
 
     @if (totalJogadores()) {
       <p class="precompeonato-hero__stats">
-        <span><strong>{{ totalJogadores() }}</strong> jogadores</span>
-        <span><strong>{{ totalDecksUnicos() || '—' }}</strong> decks únicos</span>
-        <span><strong>{{ totalCommanders() || '—' }}</strong> commanders</span>
+        <span><strong>{{ totalJogadores() }}</strong> {{ totalJogadores() === 1 ? 'jogador' : 'jogadores' }}</span>
+        <span><strong>{{ totalDecksUnicos() || '—' }}</strong> {{ totalDecksUnicos() === 1 ? 'deck único' : 'decks únicos' }}</span>
+        <span><strong>{{ totalCommanders() || '—' }}</strong> {{ totalCommanders() === 1 ? 'comandante' : 'comandantes' }}</span>
       </p>
     }
 
-    @if (rodadaAtiva() && jaInscrito()) {
-      <div class="notif-rodada" role="status">
-        <mat-icon class="notif-icon" aria-hidden="true">notifications_active</mat-icon>
-        <div>
-          <strong>{{ rodadaAtiva()!.titulo ?? 'Rodada ' + rodadaAtiva()!.numero }} em andamento</strong>
-          <p>Confira sua mesa e registre o resultado.</p>
-        </div>
-      </div>
-    } @else if (avisoProximaRodada() && jaInscrito()) {
-      <div class="notif-rodada" role="status">
-        <mat-icon class="notif-icon" aria-hidden="true">event_upcoming</mat-icon>
-        <div>
-          <strong>{{ avisoProximaRodada() }}</strong>
-          <p>Fique de olho para o check-in quando a rodada abrir.</p>
-        </div>
-      </div>
+    @if (jaInscrito() && rodadaAtivaCarregada()) {
+      <app-sua-rodada
+        [rodada]="rodadaAtiva()"
+        [mesa]="minhaMesa()"
+        [meuNick]="meuNick()"
+        [eu]="euNaTabela()"
+        [totalJogadores]="totalJogadores()"
+        [classificacaoIniciada]="classificacaoIniciada()"
+        [avisoProximaRodada]="avisoProximaRodada()"
+        [avisoCheckIn]="avisoCheckIn()"
+        [checkIn]="checkInStatus()"
+        [mostrarCheckIn]="showCheckInButton()"
+        [checkInLoading]="checkInLoading()"
+        (alternarCheckIn)="toggleCheckIn()"
+        (verMesa)="abrirMinhaMesa()"
+      />
     }
 
     @if (inscricoesAbertas() && !jaInscrito()) {
@@ -52,42 +66,17 @@
       </div>
     }
 
-    @if (showCheckInButton()) {
-      <div class="precompeonato-hero__ctas">
-        <button
-          mat-flat-button
-          color="primary"
-          type="button"
-          (click)="toggleCheckIn()"
-          [disabled]="checkInLoading()"
-        >
-          @if (checkInLoading()) {
-            <mat-spinner diameter="20" />
-          } @else {
-            <fa-icon
-              [icon]="checkInStatus()?.checkIn ? faCheck : faUserCheck"
-              class="precompeonato-hero__cta-icon"
-            />
-            {{ checkInStatus()?.checkIn ? 'Cancelar check-in' : 'Fazer check-in' }}
-            @if (checkInStatus()?.rodadaNumero; as n) {
-              (R{{ n }})
-            }
-          }
-        </button>
-      </div>
-    }
-
-    @if (avisoCheckIn(); as aviso) {
-      <p class="precompeonato-hero__descricao">{{ aviso }}</p>
-    }
   </section>
 
-  <div class="precompeonato-tabs" role="tablist" aria-label="Visão do campeonato">
+  <div id="precompeonato-abas" class="precompeonato-tabs" role="tablist" aria-label="Visão do campeonato" appAbasTeclado>
     @for (v of views; track v.id) {
       <button
         type="button"
         role="tab"
         class="precompeonato-tabs__tab"
+        [id]="'aba-' + v.id"
+        aria-controls="precompeonato-painel"
+        [attr.tabindex]="viewMode() === v.id ? 0 : -1"
         [class.precompeonato-tabs__tab--active]="viewMode() === v.id"
         [attr.aria-selected]="viewMode() === v.id"
         (click)="setView(v.id)"
@@ -97,84 +86,89 @@
     }
   </div>
 
-  @if (viewMode() === 'mesas') {
-    @defer (on immediate) {
-      <app-mesas />
-    } @placeholder {
-      <div class="flex flex-1 items-center justify-center py-24">
-        <mat-spinner diameter="48" />
-      </div>
-    }
-  } @else if (viewMode() === 'chave') {
-    @defer (on immediate) {
-      <app-chave-mata-mata />
-    } @placeholder {
-      <div class="flex flex-1 items-center justify-center py-24">
-        <mat-spinner diameter="48" />
-      </div>
-    }
-  } @else if (viewMode() === 'tabela') {
-    @if (loading()) {
-      <app-skeleton forma="linha" [quantidade]="6" rotulo="Carregando jogadores…" />
+  <div
+    id="precompeonato-painel"
+    class="flex flex-col gap-8"
+    role="tabpanel"
+    [attr.aria-labelledby]="'aba-' + viewMode()"
+  >
+    @if (viewMode() === 'mesas') {
+      @defer (on immediate) {
+        <app-mesas [meuNick]="meuNick()" [rodadaInicial]="rodadaDaUrl()" (rodadaSelecionada)="onRodadaSelecionada($event)" />
+      } @placeholder {
+        <app-skeleton forma="card" [quantidade]="3" rotulo="Carregando rodadas…" />
+      }
+    } @else if (viewMode() === 'tabela') {
+      @if (loading()) {
+        <app-skeleton forma="linha" [quantidade]="6" rotulo="Carregando classificação…" />
+      } @else if (error()) {
+        <app-estado-erro titulo="Classificação indisponível" [mensagem]="error()!" (tentar)="carregarJogadores()" />
+      } @else {
+        @defer (on immediate) {
+          <app-precompeonato-tabela [jogadores]="jogadores()" [meuNick]="meuNick()" />
+        } @placeholder {
+          <app-skeleton forma="linha" [quantidade]="6" rotulo="Carregando classificação…" />
+        }
+      }
+    } @else if (loading()) {
+      <app-skeleton forma="card" [quantidade]="6" rotulo="Carregando jogadores…" />
     } @else if (error()) {
+      <app-estado-erro titulo="Jogadores indisponíveis" [mensagem]="error()!" (tentar)="carregarJogadores()" />
+    } @else if (jogadores().length === 0) {
       <div class="precompeonato-empty">
-        <p class="precompeonato-empty__message">{{ error() }}</p>
-        <button mat-flat-button color="primary" (click)="carregarJogadores()">Tentar novamente</button>
+        <p class="precompeonato-empty__titulo">Ninguém inscrito ainda</p>
+        <p class="precompeonato-empty__message">
+          @if (inscricoesAbertas()) {
+            As inscrições estão abertas. Os jogadores e seus decks aparecem aqui assim que se inscreverem.
+          } @else {
+            Os jogadores e seus decks aparecem aqui quando as inscrições abrirem.
+          }
+        </p>
+        @if (inscricoesAbertas() && !jaInscrito()) {
+          <button mat-flat-button color="primary" type="button" (click)="abrirInscricao()">Inscrever-se</button>
+        }
       </div>
     } @else {
-      @defer (on immediate) {
-        <app-precompeonato-tabela [jogadores]="jogadores()" />
-      } @placeholder {
-        <div class="flex flex-1 items-center justify-center py-24">
-          <mat-spinner diameter="48" />
+      <header class="precompeonato-header">
+        <h2 class="precompeonato-header__title">Jogadores</h2>
+        <p class="precompeonato-header__subtitle">
+          @if (searchQuery().trim()) {
+            {{ filteredJogadores().length }} de {{ totalJogadores() }}
+            {{ totalJogadores() === 1 ? 'jogador' : 'jogadores' }}
+          } @else {
+            {{ totalJogadores() }} {{ totalJogadores() === 1 ? 'jogador inscrito' : 'jogadores inscritos' }}
+          }
+        </p>
+      </header>
+
+      <section class="precompeonato-filters" aria-label="Busca de jogadores">
+        <mat-form-field appearance="outline" class="precompeonato-search w-full">
+          <fa-icon matPrefix [icon]="faMagnifyingGlass" class="precompeonato-search__icon" />
+          <input
+            matInput
+            type="search"
+            placeholder="Jogador, comandante ou deck"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="onSearchChange($event)"
+            aria-label="Buscar por jogador, comandante ou deck"
+          />
+        </mat-form-field>
+      </section>
+
+      @if (filteredJogadores().length === 0) {
+        <div class="precompeonato-empty">
+          <p class="precompeonato-empty__message">Nenhum jogador, comandante ou deck com “{{ searchQuery().trim() }}”.</p>
+          <button mat-stroked-button type="button" (click)="onSearchChange('')">Limpar busca</button>
+        </div>
+      } @else {
+        <div class="precompeonato-grid">
+          @for (jogador of filteredJogadores(); track jogador.id) {
+            <app-jogador-card [jogador]="jogador" />
+          }
         </div>
       }
     }
-  } @else if (loading()) {
-    <div class="flex flex-1 items-center justify-center py-24">
-      <mat-spinner diameter="48" />
-    </div>
-  } @else if (error()) {
-    <div class="precompeonato-empty">
-      <p class="precompeonato-empty__message">{{ error() }}</p>
-      <button mat-flat-button color="primary" (click)="carregarJogadores()">Tentar novamente</button>
-    </div>
-  } @else {
-    <header class="precompeonato-header">
-      <h2 class="precompeonato-header__title">Planeswalkers</h2>
-      <p class="precompeonato-header__subtitle">
-        {{ filteredJogadores().length }}
-        {{ filteredJogadores().length === 1 ? 'jogador encontrado' : 'jogadores encontrados' }}
-      </p>
-    </header>
-
-    <section class="precompeonato-filters" aria-label="Filtros de jogadores">
-      <mat-form-field appearance="outline" class="precompeonato-search w-full">
-        <fa-icon matPrefix [icon]="faMagnifyingGlass" class="precompeonato-search__icon" />
-        <input
-          matInput
-          type="search"
-          placeholder="Buscar jogador, commander ou deck..."
-          [ngModel]="searchQuery()"
-          (ngModelChange)="onSearchChange($event)"
-          aria-label="Buscar jogador, commander ou deck"
-        />
-      </mat-form-field>
-
-    </section>
-
-    @if (filteredJogadores().length === 0) {
-      <div class="precompeonato-empty">
-        <p class="precompeonato-empty__message">Nenhum jogador encontrado com os filtros atuais.</p>
-      </div>
-    } @else {
-      <div class="precompeonato-grid">
-        @for (jogador of filteredJogadores(); track jogador.id) {
-          <app-jogador-card [jogador]="jogador" />
-        }
-      </div>
-    }
-  }
+  </div>
 
   @if (inscricaoAberta()) {
     @defer (on immediate) {

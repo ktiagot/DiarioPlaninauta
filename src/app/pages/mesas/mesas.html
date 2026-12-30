@@ -1,77 +1,190 @@
 <section class="mesas-section flex w-full flex-col gap-6">
 
   @if (loading()) {
-    <div class="flex flex-1 items-center justify-center py-24">
-      <mat-spinner diameter="48" />
-    </div>
+    <app-skeleton forma="card" [quantidade]="3" rotulo="Carregando rodadas…" />
   } @else if (error()) {
-    <div class="mesas-empty">
-      <p class="mesas-empty__message">{{ error() }}</p>
-      <button mat-flat-button color="primary" (click)="carregarRodada()">Tentar novamente</button>
-    </div>
-  } @else if (!rodada()) {
-    <div class="mesas-empty">
-      <p class="mesas-empty__message">As mesas aparecem aqui quando a primeira rodada for sorteada.</p>
-    </div>
+    <app-estado-erro titulo="Rodadas indisponíveis" [mensagem]="error()!" (tentar)="carregarRodada()" />
   } @else {
-    @if (rodadas().length > 1) {
-      <nav class="mesas-tabs" role="tablist" aria-label="Rodadas do campeonato">
-        @for (r of rodadas(); track r.id) {
-          <button
-            type="button"
-            role="tab"
-            class="mesas-tab"
-            [class.mesas-tab--ativa]="r.numero === numeroSelecionado()"
-            [attr.aria-selected]="r.numero === numeroSelecionado()"
-            [disabled]="carregandoRodada()"
-            (click)="selecionarRodada(r.numero)"
-          >
-            {{ r.titulo ?? 'Rodada ' + r.numero }}
-            @if (!r.finalizada) {
-              <span class="mesas-tab__badge">em andamento</span>
-            }
-          </button>
+    @if (totalAbas() > 1) {
+      <div class="mesas-tabs">
+        @if (suicasSorteadas().length || suicasPrevistas().length) {
+          <div class="mesas-tabs__grupo">
+            <span class="mesas-tabs__rotulo" id="mesas-tabs-suico">Suíço</span>
+            <nav class="mesas-tabs__lista" role="tablist" aria-labelledby="mesas-tabs-suico" appAbasTeclado>
+              @for (r of suicasSorteadas(); track r.id) {
+                <ng-container *ngTemplateOutlet="abaSorteada; context: { $implicit: r, grupo: 'suico' }" />
+              }
+              @for (s of suicasPrevistas(); track s.key) {
+                <ng-container *ngTemplateOutlet="abaPrevista; context: { key: s.key, titulo: s.titulo, grupo: 'suico' }" />
+              }
+            </nav>
+          </div>
         }
-      </nav>
-    }
-
-    <header class="mesas-header">
-      <div class="mesas-header__text">
-        <h2 class="mesas-header__title">Mesas — {{ rodada()!.titulo ?? 'Rodada ' + rodada()!.numero }}</h2>
-        <p class="mesas-header__subtitle">
-          @if (rodada()!.finalizada) {
-            {{ ehSuica() ? 'Rodada finalizada · classificação atualizada' : 'Fase finalizada' }}
-          } @else {
-            {{ totalMesas() }} {{ totalMesas() === 1 ? 'mesa ativa' : 'mesas ativas' }} · Arraste para definir posições
-          }
-        </p>
+        @if (fasesSorteadas().length || fasesPrevistas().length) {
+          <div class="mesas-tabs__grupo">
+            <span class="mesas-tabs__rotulo" id="mesas-tabs-mata">Mata-mata</span>
+            <nav class="mesas-tabs__lista" role="tablist" aria-labelledby="mesas-tabs-mata" appAbasTeclado>
+              @for (r of fasesSorteadas(); track r.id) {
+                <ng-container *ngTemplateOutlet="abaSorteada; context: { $implicit: r, grupo: 'mata' }" />
+              }
+              @for (f of fasesPrevistas(); track f.fase) {
+                <ng-container *ngTemplateOutlet="abaPrevista; context: { key: f.fase, titulo: f.titulo, grupo: 'mata' }" />
+              }
+            </nav>
+          </div>
+        }
       </div>
 
-      @if (podeFinalizar()) {
+      <ng-template #abaSorteada let-r let-grupo="grupo">
         <button
-          mat-flat-button
-          color="primary"
-          class="mesas-header__finalizar"
-          [disabled]="finalizando()"
-          (click)="finalizarRodada()"
+          type="button"
+          role="tab"
+          class="mesas-tab"
+          [id]="'sub-aba-r' + r.numero"
+          aria-controls="mesas-painel"
+          [attr.tabindex]="tabIndexAba(grupo, 'r' + r.numero)"
+          [class.mesas-tab--ativa]="!previstaAtiva() && r.numero === numeroSelecionado()"
+          [attr.aria-selected]="!previstaAtiva() && r.numero === numeroSelecionado()"
+          [attr.aria-disabled]="carregandoRodada()"
+          (click)="selecionarRodada(r.numero)"
         >
-          @if (finalizando()) {
-            <mat-spinner diameter="20" />
-          } @else {
-            Finalizar rodada
+          {{ r.titulo ?? 'Rodada ' + r.numero }}
+          @if (r.id === emAndamentoId()) {
+            <span class="mesas-tab__badge mesas-tab__badge--ao-vivo">em andamento</span>
+          } @else if (r.finalizada) {
+            <span class="mesas-tab__badge">encerrada</span>
           }
         </button>
-      }
-    </header>
+      </ng-template>
 
-    <div class="mesas-grid" [class.mesas-grid--carregando]="carregandoRodada()">
-      @for (mesa of rodada()!.mesas; track mesa.id) {
-        <app-mesa-card
-          [mesa]="mesa"
-          [rodadaFinalizada]="!!rodada()!.finalizada"
-          (mesaAtualizada)="onMesaAtualizada($event)"
-          (rodadaAtualizada)="onRodadaAtualizada($event)"
-        />
+      <ng-template #abaPrevista let-key="key" let-titulo="titulo" let-grupo="grupo">
+        <button
+          type="button"
+          role="tab"
+          class="mesas-tab mesas-tab--prevista"
+          [id]="'sub-aba-' + key"
+          aria-controls="mesas-painel"
+          [attr.tabindex]="tabIndexAba(grupo, key)"
+          [class.mesas-tab--ativa]="previstaAtiva() === key"
+          [attr.aria-selected]="previstaAtiva() === key"
+          [attr.aria-disabled]="carregandoRodada()"
+          (click)="selecionarPrevista(key)"
+        >
+          {{ titulo }}
+          <span class="mesas-tab__badge">prevista</span>
+        </button>
+      </ng-template>
+    }
+
+    <div
+      id="mesas-painel"
+      class="flex flex-col gap-6"
+      [attr.role]="totalAbas() > 1 ? 'tabpanel' : null"
+      [attr.aria-labelledby]="totalAbas() > 1 ? 'sub-aba-' + abaAtivaChave() : null"
+    >
+      @if (suicaPrevista(); as s) {
+        <header class="mesas-header">
+          <div class="mesas-header__text">
+            <h2 class="mesas-header__title">Mesas — {{ s.titulo }}</h2>
+            <p class="mesas-header__subtitle">Prevista · ainda não sorteada</p>
+          </div>
+        </header>
+        <div class="mesas-empty">
+          <p class="mesas-empty__message">As mesas desta rodada aparecem aqui quando ela for sorteada.</p>
+        </div>
+      } @else if (fasePrevista(); as f) {
+        <header class="mesas-header">
+          <div class="mesas-header__text">
+            <h2 class="mesas-header__title">Mesas — {{ f.titulo }}</h2>
+            <p class="mesas-header__subtitle">
+              @if (chave()?.disponivel) {
+                Prevista · jogadores pela classificação atual
+              } @else {
+                Prevista · a chave fica definida ao fim das {{ chave()?.totalRodadasSuicas }} rodadas suíças
+                ({{ chave()?.rodadasSuicasFinalizadas }}/{{ chave()?.totalRodadasSuicas }} finalizadas)
+              }
+            </p>
+          </div>
+        </header>
+
+        @if (f.mesas.length) {
+          <div class="mesas-grid">
+            @for (m of f.mesas; track m.numeroMesa) {
+              <article class="mesa-prevista">
+                <p class="mesa-prevista__titulo">Mesa {{ m.numeroMesa }}</p>
+                <ul>
+                  @for (v of m.vagas; track $index) {
+                    <li class="mesa-prevista__vaga" [class.mesa-prevista__vaga--vazia]="!v.inscricaoId">
+                      <span class="mesa-prevista__rotulo">{{ v.rotulo }}</span>
+                      <span class="mesa-prevista__nome">
+                        {{ v.nick ?? 'A definir' }}
+                        @if (v.comandante) {
+                          <small>{{ v.comandante }}</small>
+                        }
+                      </span>
+                      @if (v.cabecaChave) {
+                        <span class="mesa-prevista__cabeca">Cabeça de chave</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="mesas-empty">
+            <p class="mesas-empty__message">As mesas desta fase aparecem quando a chave for definida.</p>
+          </div>
+        }
+      } @else if (!rodada()) {
+        <div class="mesas-empty">
+          <p class="mesas-empty__titulo">Nenhuma rodada sorteada ainda</p>
+          <p class="mesas-empty__message">
+            As mesas da Rodada 1 aparecem aqui assim que a organização fizer o sorteio. Quem estiver inscrito e
+            com check-in feito entra no sorteio.
+          </p>
+        </div>
+      } @else {
+        <header class="mesas-header">
+          <div class="mesas-header__text">
+            <h2 class="mesas-header__title">Mesas — {{ rodada()!.titulo ?? 'Rodada ' + rodada()!.numero }}</h2>
+            <p class="mesas-header__subtitle">
+              @if (rodada()!.finalizada) {
+                {{ ehSuica() ? 'Rodada finalizada · classificação atualizada' : 'Fase finalizada' }}
+              } @else {
+                {{ totalMesas() }} {{ totalMesas() === 1 ? 'mesa ativa' : 'mesas ativas' }}
+              }
+            </p>
+          </div>
+
+          @if (podeFinalizar()) {
+            <button
+              mat-flat-button
+              color="primary"
+              class="mesas-header__finalizar"
+              [disabled]="finalizando()"
+              (click)="finalizarRodada()"
+            >
+              @if (finalizando()) {
+                <mat-spinner diameter="20" />
+              } @else {
+                Finalizar rodada
+              }
+            </button>
+          }
+        </header>
+
+        <div class="mesas-grid" [class.mesas-grid--carregando]="carregandoRodada()">
+          @for (mesa of mesasOrdenadas(); track mesa.id) {
+            <app-mesa-card
+              [mesa]="mesa"
+              [rodadaFinalizada]="!!rodada()!.finalizada"
+              [souDaMesa]="souDaMesa(mesa)"
+              (mesaAtualizada)="onMesaAtualizada($event)"
+              (rodadaAtualizada)="onRodadaAtualizada($event)"
+            />
+          }
+        </div>
       }
     </div>
   }

@@ -55,6 +55,12 @@ export class MesaCardComponent {
   readonly avisoAntesDeSalvar = input<string | null>(null);
   readonly mesaAtualizada = output<Mesa>();
   readonly rodadaAtualizada = output<Rodada>();
+  /**
+   * Se o usuário logado joga nesta mesa. `null` = não informado (ex.: painel
+   * admin), e aí vale só a regra de admin/validada. O backend também recusa
+   * resultado de quem não é da mesa; aqui só não oferecemos a ação.
+   */
+  readonly souDaMesa = input<boolean | null>(null);
 
   protected readonly jogadoresOrdenados = signal<MesaJogador[]>([]);
   protected readonly linkPartidaInput = signal('');
@@ -70,7 +76,9 @@ export class MesaCardComponent {
   protected readonly somenteLeitura = computed(() => {
     if (this.rodadaFinalizada()) return true;
     const admin = this.modoAdmin() || this.session.isAdmin();
-    return this.mesa().validada === true && !admin;
+    if (admin) return false;
+    if (this.souDaMesa() === false) return true;
+    return this.mesa().validada === true;
   });
 
   protected readonly botaoConfirmarLabel = computed(() => {
@@ -135,6 +143,16 @@ export class MesaCardComponent {
 
     const jogadores = [...this.jogadoresOrdenados()];
     moveItemInArray(jogadores, event.previousIndex, event.currentIndex);
+    this.jogadoresOrdenados.set(jogadores);
+  }
+
+  /** Alternativa ao arrastar: teclado, leitor de tela e toque sem disputar com a rolagem. */
+  protected mover(index: number, delta: -1 | 1): void {
+    if (this.somenteLeitura() || this.resultadoEmpate()) return;
+    const destino = index + delta;
+    const jogadores = [...this.jogadoresOrdenados()];
+    if (destino < 0 || destino >= jogadores.length) return;
+    moveItemInArray(jogadores, index, destino);
     this.jogadoresOrdenados.set(jogadores);
   }
 
@@ -269,7 +287,7 @@ export class MesaCardComponent {
           });
         },
         error: (err: Error) => {
-          this.snackBar.open(err.message || 'Erro ao salvar o link.', 'Fechar', {
+          this.snackBar.open(err.message || 'Não foi possível salvar o link da partida.', 'Fechar', {
             duration: 5000,
           });
         },
@@ -336,7 +354,7 @@ export class MesaCardComponent {
           );
         },
         error: (err: Error) => {
-          this.snackBar.open(err.message || 'Erro ao confirmar posições.', 'Fechar', {
+          this.snackBar.open(err.message || 'Não foi possível confirmar as posições.', 'Fechar', {
             duration: 5000,
           });
         },
